@@ -7856,6 +7856,19 @@ html.a11y-no-motion #about .ab-read .about-mq__src > * { display: inline-block; 
 @media (max-width: 767.98px) {
   #careers .careers-row { grid-template-columns: 1fr; gap: 14px; }
 }
+/* דסקטופ: 5 הכרטיסים ב-75% מהגודל (רוחב, ריווח, עיגול, כתב, תג וכפתור — באותו יחס), ממורכזים, כולם על המסך.
+   רוחב כרטיס = 75% מחמישית השורה (בניכוי 4 רווחים של 16px), לפחות 120px. כותרות לא נשברות באמצע מילה */
+@media (min-width: 1024px) {
+  #careers .careers-row { grid-template-columns: repeat(5, max(120px, calc((100% - 64px) * .15))); justify-content: center; }
+  #careers .careers-row .role-card { gap: .375rem; padding: .9375rem .84375rem .84375rem; border-radius: 12px; }
+  #careers .careers-row .role-group { padding: .09375rem .46875rem; font-size: .5625rem; }
+  #careers .careers-row .role-icon { width: 36px; height: 36px; margin-bottom: 1.5px; }
+  #careers .careers-row .role-icon svg { width: 18px; height: 18px; }
+  html[dir] body #main #careers#careers .careers-row .role-card h3 { font-size: calc(var(--ch-fs) * .75) !important; overflow-wrap: break-word; word-break: normal; }
+  #careers .careers-row .role-card p { margin-bottom: .28125rem; font-size: .675rem; overflow-wrap: break-word; }
+  #careers .careers-row .role-btn { gap: .375rem; min-height: 33px; padding: 0 .9375rem; font-size: .7125rem; }
+  #careers .careers-row .role-btn__arrow { width: 12px; height: 12px; }
+}
 
 /* חלונות 4–5 (צוות / קבלן בית) יושבים בתוך #careers — אותו מראה בדיוק כמו חלון התפקיד */
 #careers .cw-modal .role-modal__head .role-icon { width: 64px; height: 64px; margin: 0; }
