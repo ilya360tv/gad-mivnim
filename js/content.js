@@ -326,8 +326,8 @@
             '<div><button type="button" class="adm-btn adm-btn-sm" id="ctGen" hidden>יצירת תמונת פתיחה מהסרטון</button></div>' +
             '<span class="adm-note" id="ctPosterNote" role="status"></span></div>' +
           '<div class="adm-row">' +
-            '<div class="adm-field" data-fe-host><label for="ctTitle">כותרת *</label><input id="ctTitle" class="adm-input" maxlength="80" value="' + esc(v.title) + '"></div>' +
-            '<div class="adm-field" data-fe-host><label for="ctAdv">שם המפרסם *</label><input id="ctAdv" class="adm-input" maxlength="80" value="' + esc(v.advertiser) + '"></div>' +
+            '<div class="adm-field" data-fe-host><label for="ctTitle">כותרת (לא חובה)</label><input id="ctTitle" class="adm-input" maxlength="80" value="' + esc(v.title) + '"><span class="adm-note">לניהול ולקוראי מסך בלבד — לא מוצגת באתר. ריקה = שם הקובץ.</span></div>' +
+            '<div class="adm-field" data-fe-host><label for="ctAdv">שם המפרסם (לא חובה)</label><input id="ctAdv" class="adm-input" maxlength="80" placeholder="GAD MIVNIM" value="' + esc(v.advertiser) + '"></div>' +
           '</div>' +
           '<div><label class="adm-switch"><input type="checkbox" id="ctTextIn"' + (v.text_in_media ? ' checked' : '') + '><span>הטקסט כבר בתוך התמונה</span></label>' +
             '<span class="adm-note">בדף הבית לא תוצג הכותרת ליד התמונה או הסרטון.</span></div>' +
@@ -417,6 +417,20 @@
     function bulletsNow() { return ['ctB1', 'ctB2', 'ctB3'].map(function (id) { return $(id).value.trim(); }).filter(Boolean); }
     ['ctTitle', 'ctLink', 'ctCta', 'ctAdv', 'ctB1', 'ctB2', 'ctB3'].forEach(function (id) { $(id).addEventListener('input', paint); });
 
+    // כותרת לא חובה: אם ריקה — שם הקובץ בלי הסיומת (עד 80 תווים), כי במסד הנתונים הכותרת חובה
+    var clip = function (text, max) { return Array.from(String(text || '').trim()).slice(0, max).join('').trim(); };
+    var fileName = function () { return pick.media ? pick.media.name.replace(/\.[^.]*$/, '') : ''; };
+    var titleNow = function () { return clip($('ctTitle').value, 80) || clip(fileName(), 80) || (a ? a.title : '') || 'פרסומת'; };
+    // alt נשאר חובה, אבל מתמלא מראש מהכותרת / שם הקובץ — כל עוד לא נכתב ביד
+    var altAuto = !v.alt_text;
+    function fillAlt() {
+      if (!altAuto) { return; }
+      $('ctAlt').value = clip($('ctTitle').value, 150) || clip(fileName(), 150);
+      if ($('ctAlt').value) { FE.clear($('ctAlt')); }
+    }
+    $('ctAlt').addEventListener('input', function () { altAuto = !this.value.trim(); });
+    $('ctTitle').addEventListener('input', fillAlt);
+
     function dropAuto() {
       genRun++;                                                     // תוצאה של ריצה קודמת — מתעלמים ממנה
       genWait = null;
@@ -454,6 +468,7 @@
       var m = fileMsg(pick[kind], kind);
       if (m) { FE.set(el, m); } else { FE.clear(el); }
       if (kind === 'media') {
+        if (!m) { fillAlt(); }                                       // קובץ שנדחה לא ממלא את ה-alt
         dropAuto();
         if (pick.media && !m && mediaNow() === 'video') { generate(URL.createObjectURL(pick.media), true); return; }
       }
@@ -533,8 +548,6 @@
         if (mediaNow() !== 'video') { return ''; }
         return pick.poster ? fileMsg(pick.poster, 'poster') : '';
       } },
-      { el: $('ctTitle'), check: function () { return $('ctTitle').value.trim() ? '' : 'יש למלא כותרת'; } },
-      { el: $('ctAdv'), check: function () { return $('ctAdv').value.trim() ? '' : 'יש למלא את שם המפרסם'; } },
       { el: $('ctAlt'), check: function () { return $('ctAlt').value.trim() ? '' : 'יש למלא תיאור לקוראי מסך (alt)'; } },
       { el: $('ctLink'), check: function () { return validLink($('ctLink').value.trim()) ? '' : 'הקישור חייב להתחיל ב-https:// (או / לעמוד באתר)'; } },
       { el: $('ctEnd'), check: function () { return $('ctStart').value && $('ctEnd').value && $('ctEnd').value < $('ctStart').value ? 'תאריך הסיום חייב להיות אחרי תאריך ההתחלה' : ''; } }
@@ -591,7 +604,7 @@
         }).catch(function () { return null; }).then(function (pp) { return [mp, pp]; });
       }).then(function (paths) {
         var row = {
-          title: $('ctTitle').value.trim(), advertiser: $('ctAdv').value.trim(), alt_text: $('ctAlt').value.trim(),
+          title: titleNow(), advertiser: $('ctAdv').value.trim() || 'GAD MIVNIM', alt_text: $('ctAlt').value.trim(),
           link_url: $('ctLink').value.trim() || null, cta_text: $('ctCta').value.trim() || null,
           starts_at: $('ctStart').value || null, ends_at: $('ctEnd').value || null, active: $('ctActive').checked,
           bullets: bulletsNow().length ? bulletsNow() : null,

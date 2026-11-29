@@ -55,7 +55,7 @@
 }
 .gmpr-card[data-state="large"] .gmpr-label { padding: 6px 16px; font-size: 1rem; }
 .gmpr-card[data-state="large"] .gmpr-btn { min-width: 48px; height: 48px; padding: 0 16px; font-size: 1.05rem; background: rgba(10, 14, 20, .7); border-width: 2px; }
-.gmpr-card:not([data-state="large"]) .gmpr-bar, .gmpr-card:not([data-state="large"]) .gmpr-foot { display: none; }
+.gmpr-card:not([data-state="large"]) .gmpr-bar { display: none; }
 .gmpr-label { flex: none; padding: 2px 9px; font-size: .75rem; font-weight: 700; letter-spacing: .02em; color: #0a0c0e; background: var(--gm-blue); border-radius: 999px; }
 .gmpr-spacer { flex: 1 1 auto; }
 .gmpr-btn {
@@ -64,7 +64,7 @@
   background: rgba(255, 255, 255, .1); border: 1px solid rgba(255, 255, 255, .28); border-radius: 8px;
 }
 .gmpr-btn:hover { background: rgba(56, 189, 248, .35); border-color: var(--gm-blue); }
-.gmpr-btn:focus-visible, .gmpr-cta:focus-visible, .gmpr-tab:focus-visible, .gmpr-slide a:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.gmpr-btn:focus-visible, .gmpr-tab:focus-visible, .gmpr-slide a:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 /* ----- מדיה (16:10) ----- */
 .gmpr-media { position: relative; width: 100%; aspect-ratio: 16 / 10; background: #000; overflow: hidden; flex: none; }
 .gmpr-card[data-state="large"] .gmpr-media { position: absolute; inset: 0; aspect-ratio: auto; height: 100%; }
@@ -80,22 +80,6 @@
 .gmpr-slide .gmpr-bg { position: absolute; inset: -6%; width: 112%; height: 112%; z-index: 0; object-fit: cover; filter: blur(34px) brightness(.45) saturate(1.1); display: none; pointer-events: none; }
 .gmpr-card[data-state="large"] .gmpr-slide .gmpr-bg, .gmpr-card[data-state="inline"] .gmpr-slide .gmpr-bg, .gmpr-card[data-state="float"] .gmpr-slide .gmpr-bg { display: block; }
 .gmpr-slide > a, .gmpr-slide > div { position: relative; }
-
-/* ----- כותרת + כפתור (גדול בלבד) ----- */
-.gmpr-foot { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px 18px; background: #161b22; }
-.gmpr-card[data-state="large"] .gmpr-foot { position: absolute; bottom: 0; inset-inline: 0; z-index: 3; padding: 28px 24px 22px; background: linear-gradient(rgba(5, 8, 12, 0), rgba(5, 8, 12, .8)); pointer-events: none; }
-.gmpr-card[data-state="large"] .gmpr-foot a { pointer-events: auto; }
-.gmpr-card[data-state="large"] .gmpr-ttl strong { font-size: 1.3rem; text-shadow: 0 2px 8px rgba(0, 0, 0, .8); }
-.gmpr-card[data-state="large"] .gmpr-cta { min-height: 52px; padding: 0 28px; font-size: 1.1rem; }
-.gmpr-ttl { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.gmpr-ttl strong { font-size: 1.1rem; overflow-wrap: anywhere; }
-.gmpr-ttl span { font-size: .82rem; color: #aab3bd; }
-.gmpr-cta {
-  flex: none; display: inline-flex; align-items: center; min-height: 42px; padding: 0 20px; font-weight: 700; color: #0a0c0e; text-decoration: none;
-  background: var(--gm-blue); border-radius: 999px; box-shadow: 0 6px 18px rgba(56, 189, 248, .35);
-}
-.gmpr-cta:hover { background: #7dd3fc; }
-.gmpr-cta[hidden] { display: none; }
 
 /* ----- לשונית מזעור: פינה תחתונה שמאלית של אזור התוכן (--side-w = רוחב עמודת הגלולות בדסקטופ). z-index 850 — מתחת לחלונות
    ולגלריה של האתר (900 ומעלה) ומתחת לכפתור הנגישות. --gm-left / --gm-bottom נקבעים ב-JS רק כשצריך להתרחק ממשהו ----- */
@@ -117,29 +101,22 @@ html.a11y-no-motion .gmpr-backdrop, html.a11y-no-motion .gmpr-slide, html.a11y-n
 
 /* ==========================================================================
    הנגן בסגנון YouTube (.gmpr-yt) — אותו נגן בדף הבית (inline) ובכרטיס הפינה (float).
-   דף הבית: בלי מסגרת חיצונית, ממורכז: נגן 16:9 ומתחתיו כותרת + שורת "ערוץ" על לוח זכוכית כהה רך (--yt-glass).
-   סולם: מרווחים 8/12/16, פינות 8/14/16, גופן 12/13/14/18. במסך מלא הכרטיס נראה כמו קודם.
+   דף הבית: הנגן לבדו, בלי מסגרת חיצונית ובלי טקסט מתחתיו, ממורכז.
+   סולם: מרווחים 8/12/16, פינות 8/14, גופן 12/13. במסך מלא — פס עליון והפרסומת על כל המסך.
    הגודל מחושב כאן לפי הגובה הפנוי עד 16px מתחתית המסך (--yt-top / --yt-bottom / --yt-side נמדדים ב-js/promo-window.js).
    ========================================================================== */
-.gmpr-card[data-state="large"] .gmpr-main, .gmpr-card[data-state="large"] .gmpr-player { display: contents; }
-.gmpr-card[data-state="large"] .gmpr-badge, .gmpr-card[data-state="large"] .gmpr-ctrl, .gmpr-card[data-state="large"] .gmpr-info, .gmpr-card[data-state="large"] .gmpr-fmin { display: none; }
+.gmpr-card[data-state="large"] .gmpr-player { display: contents; }
+.gmpr-card[data-state="large"] .gmpr-badge, .gmpr-card[data-state="large"] .gmpr-ctrl, .gmpr-card[data-state="large"] .gmpr-fmin { display: none; }
 
 .gmpr-card.gmpr-yt[data-state="inline"] {
   --yt-vh: 100vh;
-  --yt-meta: 100px;                                 /* 8 רווח + לוח הכותרת והערוץ (92) */
-  --yt-glass: rgba(10, 14, 20, .55);
-  --yt-grey: #c3ccd6;
   --yt-fit: calc(var(--yt-vh) - var(--yt-top, 50vh) - var(--yt-bottom, 16px));
-  /* הרוחב הגדול ביותר שנכנס: לפי הגובה הפנוי (16:9 + הלוח שמתחת) ובין גלולות הצד */
-  --yt-w: min(var(--yt-side, 92vw), calc((var(--yt-fit) - var(--yt-meta)) * 1.7778));
-  width: var(--yt-w); height: calc(var(--yt-w) * .5625 + var(--yt-meta)); aspect-ratio: auto;
-  gap: 0; overflow: visible; background: none; border: 0; border-radius: 0; box-shadow: none; text-align: right;
+  /* הרוחב הגדול ביותר שנכנס: לפי הגובה הפנוי (16:9) ובין גלולות הצד */
+  --yt-w: min(var(--yt-side, 92vw), calc(var(--yt-fit) * 1.7778));
+  width: var(--yt-w); height: calc(var(--yt-w) * .5625); aspect-ratio: auto;
+  overflow: visible; background: none; border: 0; border-radius: 0; box-shadow: none;
 }
 @supports (height: 100dvh) { .gmpr-card.gmpr-yt[data-state="inline"] { --yt-vh: 100dvh; } }
-.gmpr-card.gmpr-yt.is-tight[data-state="inline"] { --yt-meta: 56px; }
-.gmpr-card.gmpr-yt[data-state="inline"] .gmpr-bar { display: none; }
-.gmpr-yt:not([data-state="large"]) .gmpr-main { flex: none; min-width: 0; display: flex; flex-direction: column; }
-.gmpr-yt[data-state="inline"] .gmpr-info { background: var(--yt-glass); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-radius: 16px; color: #fff; }
 
 /* ----- הנגן ----- */
 .gmpr-yt:not([data-state="large"]) .gmpr-player { position: relative; isolation: isolate; flex: none; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 14px; background: #05080c; }
@@ -168,38 +145,21 @@ html.a11y-no-motion .gmpr-backdrop, html.a11y-no-motion .gmpr-slide, html.a11y-n
 .gmpr-count { padding: 3px 8px; font-size: 12px; background: rgba(0, 0, 0, .6); border-radius: 8px; }
 
 /* ==========================================================================
-   כרטיס הפינה (float): כל העמודים חוץ מדף הבית. קבוע, לא נגרר; 28% מרוחב אזור התוכן (300–420px), 16:9. בלי בלוק הכותרת.
+   כרטיס הפינה (float): כל העמודים חוץ מדף הבית. קבוע, לא נגרר; 28% מרוחב אזור התוכן (300–420px), 16:9.
    ========================================================================== */
 .gmpr-card[data-state="float"] {
   z-index: 850; inset: auto; margin: 0; left: var(--gm-left, calc(var(--side-w, 0px) + 16px)); bottom: var(--gm-bottom, 16px);
   width: clamp(300px, calc((100vw - 2 * var(--side-w, 0px)) * .28), 420px); overflow: visible;
   background: none; border: 0; border-radius: 14px; box-shadow: 0 14px 36px rgba(0, 0, 0, .5), 0 0 0 1px rgba(255, 255, 255, .16);
 }
-.gmpr-card[data-state="float"] .gmpr-info { display: none; }
 .gmpr-card[data-state="float"] .gmpr-badge { top: 8px; right: 8px; }
 .gmpr-fmin { position: absolute; top: 8px; left: 8px; z-index: 4; width: 30px; height: 30px; padding: 0; display: grid; place-items: center; font: inherit; font-size: 18px; font-weight: 700; line-height: 1; color: #fff; background: rgba(0, 0, 0, .65); border: 1px solid rgba(255, 255, 255, .45); border-radius: 8px; cursor: pointer; }
 .gmpr-fmin:hover { background: rgba(0, 0, 0, .85); }
 .gmpr-fmin:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 
-/* ----- דף הבית — בלוק אחד מתחת לנגן: כותרת + שורת "ערוץ" ----- */
-.gmpr-yt[data-state="inline"] .gmpr-info { flex: none; display: flex; flex-direction: column; gap: 8px; height: 92px; margin-top: 8px; padding: 12px 16px; }
-.gmpr-yt[data-state="inline"] .gmpr-ytitle { display: block; flex: none; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 18px; font-weight: 700; line-height: 24px; }
-.gmpr-yt[data-state="inline"] .gmpr-channel { display: flex; flex: none; align-items: center; gap: 12px; height: 36px; }
-.gmpr-yt.is-tight[data-state="inline"] .gmpr-info { height: 48px; }
-.gmpr-yt.is-tight[data-state="inline"] .gmpr-channel { display: none; }
-.gmpr-yt .gmpr-avatar { flex: none; width: 36px; height: 36px; object-fit: cover; border-radius: 50%; background: #16191d; box-shadow: 0 0 0 1px rgba(255, 255, 255, .6); }
-.gmpr-who { min-width: 0; display: flex; flex-direction: column; }
-.gmpr-who strong { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 14px; font-weight: 700; line-height: 18px; }
-.gmpr-who span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 12px; line-height: 16px; color: var(--yt-grey); }
-.gmpr-ycta { flex: none; max-width: 48%; margin-inline-start: auto; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; padding: 0 16px; font-size: 14px; font-weight: 700; line-height: 36px; color: #0f0f0f; text-decoration: none; background: #fff; border-radius: 999px; }
-.gmpr-ycta:hover { background: #e5e5e5; }
-.gmpr-ycta:focus-visible { outline: 3px solid #38bdf8; outline-offset: 2px; }
-.gmpr-ycta[hidden] { display: none; }
-
-/* ----- מובייל: נגן ברוחב מלא ומתחתיו כותרת וערוץ ----- */
+/* ----- מובייל: נגן ברוחב מלא ----- */
 @media (max-width: 768px) {
   .gmpr-card.gmpr-yt[data-state="inline"] { width: var(--yt-mob, calc(100vw - 24px)); height: auto; }
-  .gmpr-yt[data-state="inline"] .gmpr-info { height: auto; padding: 8px 12px; }
   .gmpr-yt .gmpr-ib { width: 40px; height: 40px; }
   .gmpr-ctrl { padding-inline: 4px; }
   .gmpr-row { gap: 4px; }

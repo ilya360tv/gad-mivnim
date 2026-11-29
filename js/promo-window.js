@@ -2,9 +2,10 @@
    GAD MIVNIM — נגן הפרסומות בכל העמודים הציבוריים (קובץ משותף יחיד; הקבצים נקראים promo כדי שחוסמי פרסומות לא יחסמו אותם).
    נטען ב-defer (לא חוסם רינדור). הרשימה והטעינה המוקדמת — js/promo-boot.js (משובץ ב-<head> ע"י tools/build-pages.js).
    אותו נגן בסגנון YouTube (class gmpr-yt) בכל מקום: הפרסומת במלואה מעל עותק מטושטש שלה, תג "פרסומת", פס התקדמות אדום ופקדים.
-   דף הבית (index.html): הנגן במקום תמונת האולם (.hero-showroom-frame, מצב inline), ממורכז, ומתחתיו כותרת ושורת "ערוץ".
+   דף הבית (index.html): הנגן במקום תמונת האולם (.hero-showroom-frame, מצב inline), ממורכז.
+   בשום עמוד אין טקסט מתחת לנגן: כותרת הפרסומת היא רק השם הנגיש שלה (aria-label), והקישור — לחיצה על הפרסומת.
    בלי פרסומות פעילות — תמונת האולם המקורית נשארת.
-   בשאר העמודים: כרטיס קבוע בפינה התחתונה השמאלית של אזור התוכן (מצב float, 28% מהאזור, 300–420px, לא נגרר), בלי בלוק הכותרת,
+   בשאר העמודים: כרטיס קבוע בפינה התחתונה השמאלית של אזור התוכן (מצב float, 28% מהאזור, 300–420px, לא נגרר),
    עם כפתור "–" שמכווץ ללשונית "פרסומות ▲". מתחיל ממוזער: בעמודי טפסים/משפטיים (careers / tenders / privacy), במובייל (≤768px,
    ושם נפתח ברוחב מלא בתחתית), כשהמשתמש מזער, וכשהיה מכסה תוכן של העמוד בטעינה. באזור החברים של tenders אחרי כניסה — לא מוצג.
    ב"שירות לקוחות" (contact.html) הסקריפט לא נטען בכלל.
@@ -82,7 +83,7 @@
 
     var multi = ads.length > 1;
     var saved0 = readState() || {};
-    var state = 'min', idx = 0, paused = calmNow() || !!saved0.paused, timer = null, root, card, backdrop, tab, media, ttl, adv, cta, btnPause, btnNext;
+    var state = 'min', idx = 0, paused = calmNow() || !!saved0.paused, timer = null, root, card, backdrop, tab, media, btnPause, btnNext;
     var lastFocus = null, inertEls = [], firstVisit = false, resumeT = 0, pendingT = 0, gated = false, touched = false;
 
     /* ---------- בניית ה-DOM ---------- */
@@ -100,7 +101,6 @@
           '<button type="button" class="gmpr-btn gmpr-close" aria-label="סגירה">✕</button>' +
         '</div>' +
         '<div class="gmpr-media"></div>' +
-        '<div class="gmpr-foot"><div class="gmpr-ttl"><strong></strong><span></span></div><a class="gmpr-cta" hidden></a></div>' +
       '</div>' +
       '<button type="button" class="gmpr-tab" hidden aria-label="פתיחת הפרסומות">פרסומות ▲</button>';
     document.body.appendChild(root);
@@ -108,9 +108,6 @@
     card = root.querySelector('.gmpr-card');
     tab = root.querySelector('.gmpr-tab');
     media = root.querySelector('.gmpr-media');
-    ttl = root.querySelector('.gmpr-ttl strong');
-    adv = root.querySelector('.gmpr-ttl span');
-    cta = root.querySelector('.gmpr-cta');
     btnPause = root.querySelector('.gmpr-pause');
     btnNext = root.querySelector('.gmpr-next');
 
@@ -118,6 +115,8 @@
     var slides = ads.map(function (a, i) {
       var el = document.createElement('div');
       el.className = 'gmpr-slide';
+      el.setAttribute('role', 'group');
+      el.setAttribute('aria-label', a.title || 'פרסומת');             // השם הנגיש של הפרסומת (הכותרת לא מוצגת באתר)
       el.setAttribute('aria-hidden', 'true');
       var href = safeHref(a.link_url);
       var inner;
@@ -146,7 +145,6 @@
 
     /* ---------- הנגן בסגנון YouTube (אותו נגן בכל העמודים) ---------- */
     var yt = null;
-    var LOGO = 'images/gad_mivnim_logo.svg', COMPANY = 'GAD MIVNIM';
     var shownIdx = -1, elapsed = 0, runStart = 0, stillMode = false;     // כמה זמן הפרסומת הנוכחית כבר נוגנה (תמונה)
     var icon = function (d) { return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="' + d + '"/></svg>'; };
     var ICON = {
@@ -161,7 +159,6 @@
     function buildPlayer() {
       card.classList.add('gmpr-yt');
       var btn = function (cls, label, glyph, tip) { return '<button type="button" class="gmpr-ib ' + cls + '" aria-label="' + label + '" title="' + (tip || label) + '">' + glyph + '</button>'; };
-      var main = make('div', 'gmpr-main');
       var player = make('div', 'gmpr-player');
       player.tabIndex = 0;
       player.setAttribute('role', 'group');
@@ -174,14 +171,9 @@
           btn('gmpr-yplay', 'עצירה', ICON.pause) + (multi ? btn('gmpr-ynext', 'פרסומת הבאה', ICON.next) : '') +
           '<bdi class="gmpr-time" dir="ltr"></bdi><span class="gmpr-gap"></span><bdi class="gmpr-count" dir="ltr"></bdi>' +
           btn('gmpr-yfull', 'מסך מלא', ICON.full, 'הגדלה') + '</div>'));
-      main.appendChild(player);
-      main.appendChild(make('div', 'gmpr-info',                       // בלוק אחד מתחת לנגן: כותרת + שורת "ערוץ"
-        '<strong class="gmpr-ytitle"></strong><div class="gmpr-channel"><img class="gmpr-avatar" src="' + LOGO + '" alt="" width="36" height="36" decoding="async">' +
-        '<span class="gmpr-who"><strong></strong><span>פרסומת · הרצליה</span></span><a class="gmpr-ycta" hidden></a></div>'));
-      card.insertBefore(main, card.firstChild);
+      card.insertBefore(player, card.firstChild);
       var q = function (sel) { return card.querySelector(sel); };
-      yt = { player: player, title: q('.gmpr-ytitle'), name: q('.gmpr-who strong'), cta: q('.gmpr-ycta'),
-        play: q('.gmpr-yplay'), full: q('.gmpr-yfull'), time: q('.gmpr-time'), count: q('.gmpr-count'), fill: q('.gmpr-prog i'), dot: q('.gmpr-prog b') };
+      yt = { player: player, play: q('.gmpr-yplay'), full: q('.gmpr-yfull'), time: q('.gmpr-time'), count: q('.gmpr-count'), fill: q('.gmpr-prog i'), dot: q('.gmpr-prog b') };
 
       yt.play.addEventListener('click', togglePlay);
       yt.full.addEventListener('click', function () { toLarge(true); });
@@ -214,17 +206,7 @@
       var all = Math.round(total), text = fmt(Math.min(cur, all)) + ' / ' + fmt(all);
       if (yt.time.textContent !== text) { yt.time.textContent = text; }
     }
-    function fillPlayer(a, href) {
-      yt.title.textContent = a.title;
-      yt.title.title = a.title;
-      yt.name.textContent = a.advertiser || COMPANY;
-      var c = yt.cta;
-      if (href) {
-        c.hidden = false;
-        c.href = href;
-        c.textContent = a.cta_text || 'לפרטים';
-        if (isExternal(href)) { c.target = '_blank'; c.rel = 'noopener sponsored'; } else { c.removeAttribute('target'); c.rel = 'sponsored'; }
-      } else { c.hidden = true; c.removeAttribute('href'); }
+    function updateCount() {
       yt.count.textContent = (idx + 1) + ' / ' + ads.length;
       paint();
     }
@@ -244,22 +226,17 @@
         side = Math.min(side, half * 2);
       });
       set('--yt-side', Math.max(280, side));
-      card.classList.remove('is-tight');
       card.style.removeProperty('--yt-mob');
       var fab = rectsOf(['#a11yFab'])[0];
-      var tooShort = function () { if (!isMobile() && vh - top - bottom < 300) { card.classList.add('is-tight'); } };   // מסך נמוך מאוד — בלי שורת הערוץ
-      tooShort();
       // כפתור הנגישות: אם הנגן היה מגיע אליו — הוא מסתיים מעליו
       var w = card.offsetWidth;
       if (fab && fab.l < cx + w / 2 + 8 && fab.r > cx - w / 2 - 8 && fab.b > top && top + card.offsetHeight > fab.t - 8) {
         bottom = Math.max(17, vh - fab.t + 8);
         set('--yt-bottom', bottom);
-        tooShort();
       }
       if (!isMobile()) { return; }
-      // מובייל: נגן ברוחב מלא. חסר מעט גובה — מקטינים מעט את הרוחב; חסר הרבה — קודם מסתירים את שורת הערוץ
+      // מובייל: נגן ברוחב מלא. חסר גובה — מקטינים את הרוחב
       var full = vw - 24, over = card.offsetHeight - (vh - top - bottom);
-      if (over * 16 / 9 > full * .15) { card.classList.add('is-tight'); over = card.offsetHeight - (vh - top - bottom); }
       if (over > 0) { set('--yt-mob', Math.max(200, full - Math.ceil(over * 16 / 9) - 1)); }
     }
     buildPlayer();
@@ -316,17 +293,8 @@
         elapsed = Math.max(0, Math.min(ROTATE_MS - 500, resumeT * 1000));
         resumeT = 0;
       }
-      var a = ads[idx], href = safeHref(a.link_url);
-      ttl.textContent = a.title;
-      adv.textContent = a.advertiser || '';
-      if (href) {
-        cta.hidden = false;
-        cta.href = href;
-        cta.textContent = '→ ' + (a.cta_text || 'לפרטים');
-        if (isExternal(href)) { cta.target = '_blank'; cta.rel = 'noopener sponsored'; } else { cta.removeAttribute('target'); cta.rel = 'sponsored'; }
-      } else { cta.hidden = true; cta.removeAttribute('href'); }
       schedule();
-      if (yt) { fillPlayer(a, href); }
+      updateCount();
     }
     function next() { showAd(idx + 1); }
     // תמונה: 7 שניות. עצירה והמשך ממשיכים מאותה נקודה (כמו בנגן וידאו)
@@ -473,7 +441,6 @@
       applyPlayer();
       if (before && animate) { flip(before, card.getBoundingClientRect()); }
       showAd(idx);
-      applyPlayer();                                                // אחרי שהכותרת והרשימה מולאו
       if (focusIt) { yt.full.focus(); }
     }
     // יציאה ממסך מלא: בדף הבית — חזרה למסגרת; בשאר העמודים — חזרה לכרטיס בפינה
