@@ -9255,22 +9255,26 @@ html[dir] body #main#main#main#main#main#main#main .gm-item .gm-sub:empty { disp
 /* ===== CIRCLE CARDS · END ===== */
 
 /* ===== כפתור תפריט: עיגול כמו בורר השפה, עם המילה "תפריט" במרכז =====
-   גלוי רק מתחת ל-1024px (כמו קודם). הדסקטופ והלוגו/שפה לא משתנים. */
+   גלוי רק מתחת ל-1024px (כמו קודם). הדסקטופ והלוגו/שפה לא משתנים.
+   בלי פס המבורגר, בלי ::before ובלי קו דקורטיבי מעל המילה. */
 .site-header .nav-toggle {
   position: relative;
   box-sizing: border-box;
   width: var(--lang-circle) !important;
   height: var(--lang-circle) !important;
   min-width: var(--lang-circle);
+  margin: 0;
   padding: 0 !important;
   border: 0 !important;
   border-radius: 50%;
   flex-direction: row;
   align-items: center;
   justify-content: center;
+  align-content: center;
   gap: 0;
   flex-shrink: 0;
   overflow: hidden;
+  line-height: normal;
   background: linear-gradient(rgba(56, 189, 248, .08), rgba(56, 189, 248, .08)), rgba(10, 12, 14, .85) !important;
   color: #e8f6ff;
   -webkit-backdrop-filter: blur(6px);
@@ -9280,34 +9284,73 @@ html[dir] body #main#main#main#main#main#main#main .gm-item .gm-sub:empty { disp
 html:not(.a11y-contrast) body .site-header .nav-toggle {
   box-shadow: 0 0 0 1.5px rgba(56, 189, 248, .75), 0 0 12px rgba(56, 189, 248, .3), 0 9px 16px rgba(0, 0, 0, .55) !important;
 }
-.site-header .nav-toggle > span:not(.nav-toggle-label) {
-  display: none !important; /* קווי ההמבורגר — מוסתרים; נשארים ב-HTML כדי לא לשנות את ה-JS */
+/* קווי ההמבורגר נשארים ב-HTML (ה-JS לא משתנה) אבל לא נראים ולא זזים, גם כשהתפריט פתוח */
+.site-header .nav-toggle > span:not(.nav-toggle-label),
+.site-header .nav-toggle.is-open > span:not(.nav-toggle-label) {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+  transform: none !important;
+  opacity: 0 !important;
 }
-.site-header .nav-toggle-label {
-  position: relative;
+.site-header .nav-toggle-label,
+.site-header .nav-toggle.is-open .nav-toggle-label {
+  position: static;
+  inset: auto;
   z-index: 1;
-  display: block;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  height: auto;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  transform: none;
+  top: auto;
+  right: auto;
+  bottom: auto;
+  left: auto;
   font-family: 'Rubik', 'Segoe UI', Arial, sans-serif;
   font-weight: 700;
   font-size: 13px;
-  line-height: 1;
-  letter-spacing: .02em;
+  line-height: normal;
+  letter-spacing: normal;
+  text-align: center;
   color: #e8f6ff;
   pointer-events: none;
   white-space: nowrap;
 }
 @media (max-width: 1023.98px) {
-  .site-header .nav-toggle-label { font-size: 12px; }
+  .site-header .nav-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 !important;
+    gap: 0;
+  }
+  .site-header .nav-toggle-label,
+  .site-header .nav-toggle.is-open .nav-toggle-label { font-size: 12px; line-height: normal; }
 }
-/* ברק זכוכית עליון — כמו בעיגול השפה */
-.site-header .nav-toggle::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  pointer-events: none;
-  background: radial-gradient(75% 42% at 50% 6%, rgba(255, 255, 255, .28), rgba(255, 255, 255, 0) 70%);
-  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .42), inset 0 0 0 2px rgba(160, 224, 255, .38), inset 0 -6px 10px rgba(0, 0, 0, .26);
+.site-header .nav-toggle::before,
+.site-header .nav-toggle::after,
+.site-header .nav-toggle.is-open::before,
+.site-header .nav-toggle.is-open::after {
+  content: none !important;
+  display: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  background: none !important;
 }
 .site-header .nav-toggle:hover,
 .site-header .nav-toggle:focus-visible,
