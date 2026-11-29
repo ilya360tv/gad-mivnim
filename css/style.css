@@ -9253,3 +9253,119 @@ html[dir] body #main .gm-circle.gm-logo { display: flex; align-items: center; ju
 html[dir] body #main#main#main .gm-circle.gm-logo > img { width: 80%; height: 64%; object-fit: contain; border-radius: 0; }
 html[dir] body #main#main#main#main#main#main#main .gm-item .gm-sub:empty { display: none; }
 /* ===== CIRCLE CARDS · END ===== */
+
+/* ===== כפתור תפריט: עיגול כמו בורר השפה, עם המילה "תפריט" במרכז =====
+   גלוי רק מתחת ל-1024px (כמו קודם). הדסקטופ והלוגו/שפה לא משתנים.
+   בלי פס המבורגר, בלי ::before ובלי קו דקורטיבי מעל המילה. */
+.site-header .nav-toggle {
+  position: relative;
+  box-sizing: border-box;
+  width: var(--lang-circle) !important;
+  height: var(--lang-circle) !important;
+  min-width: var(--lang-circle);
+  margin: 0;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 50%;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  align-content: center;
+  gap: 0;
+  flex-shrink: 0;
+  overflow: hidden;
+  line-height: normal;
+  background: linear-gradient(rgba(56, 189, 248, .08), rgba(56, 189, 248, .08)), rgba(10, 12, 14, .85) !important;
+  color: #e8f6ff;
+  -webkit-backdrop-filter: blur(6px);
+          backdrop-filter: blur(6px);
+  transition: transform .18s ease, box-shadow .18s ease, background-color .18s ease;
+}
+html:not(.a11y-contrast) body .site-header .nav-toggle {
+  box-shadow: 0 0 0 1.5px rgba(56, 189, 248, .75), 0 0 12px rgba(56, 189, 248, .3), 0 9px 16px rgba(0, 0, 0, .55) !important;
+}
+/* קווי ההמבורגר נשארים ב-HTML (ה-JS לא משתנה) אבל לא נראים ולא זזים, גם כשהתפריט פתוח */
+.site-header .nav-toggle > span:not(.nav-toggle-label),
+.site-header .nav-toggle.is-open > span:not(.nav-toggle-label) {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+  transform: none !important;
+  opacity: 0 !important;
+}
+.site-header .nav-toggle-label,
+.site-header .nav-toggle.is-open .nav-toggle-label {
+  position: static;
+  inset: auto;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  height: auto;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  transform: none;
+  top: auto;
+  right: auto;
+  bottom: auto;
+  left: auto;
+  font-family: 'Rubik', 'Segoe UI', Arial, sans-serif;
+  font-weight: 700;
+  font-size: 13px;
+  line-height: normal;
+  letter-spacing: normal;
+  text-align: center;
+  color: #e8f6ff;
+  pointer-events: none;
+  white-space: nowrap;
+}
+@media (max-width: 1023.98px) {
+  .site-header .nav-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 !important;
+    gap: 0;
+  }
+  .site-header .nav-toggle-label,
+  .site-header .nav-toggle.is-open .nav-toggle-label { font-size: 12px; line-height: normal; }
+}
+.site-header .nav-toggle::before,
+.site-header .nav-toggle::after,
+.site-header .nav-toggle.is-open::before,
+.site-header .nav-toggle.is-open::after {
+  content: none !important;
+  display: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  background: none !important;
+}
+.site-header .nav-toggle:hover,
+.site-header .nav-toggle:focus-visible,
+.site-header .nav-toggle.is-open {
+  background: linear-gradient(rgba(56, 189, 248, .18), rgba(56, 189, 248, .18)), rgba(10, 12, 14, .85) !important;
+}
+html:not(.a11y-contrast) body .site-header .nav-toggle:hover,
+html:not(.a11y-contrast) body .site-header .nav-toggle:focus-visible,
+html:not(.a11y-contrast) body .site-header .nav-toggle.is-open {
+  box-shadow: 0 0 0 1.5px #62cffd, 0 0 20px rgba(56, 189, 248, .6), 0 13px 22px rgba(0, 0, 0, .55) !important;
+}
+.site-header .nav-toggle:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.a11y-no-motion) body .site-header .nav-toggle:active { transform: translateY(2px); }
+}

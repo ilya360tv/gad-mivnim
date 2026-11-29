@@ -36,6 +36,7 @@
     nav_podcast:  { he: 'פודקאסט', ru: 'Подкаст', en: 'Podcast', fr: 'Podcast' },
     nav_in_progress:   { he: 'פרויקטים בביצוע', ru: 'Текущие проекты', en: 'Projects in Progress', fr: 'Projets en cours' },
     nav_careers:       { he: 'דרושים', ru: 'Вакансии', en: 'Careers', fr: 'Recrutement' },
+    nav_menu:          { he: 'תפריט', ru: 'Меню', en: 'Menu', fr: 'Menu' },
     /* ----- פרויקטים בביצוע ----- */
     ip_lead:     { he: 'פרויקטים שנמצאים כעת בעבודה - מתעדכן באופן שוטף', ru: 'Проекты, над которыми мы работаем сейчас — обновляется регулярно', en: 'Projects currently under construction — updated regularly', fr: 'Projets actuellement en cours de réalisation — mis à jour régulièrement' },
     ip_status:   { he: 'בביצוע', ru: 'В работе', en: 'In Progress', fr: 'En cours' },
