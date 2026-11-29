@@ -9193,6 +9193,27 @@ body .a11y-fab:focus-visible { outline: 3px solid #ffffff; outline-offset: 2px; 
 }
 /* ===== NAV 3D · END ===== */
 
+/* ===== מגירת ההמבורגר (עד 1023px): אותן גלולות של עמודות הצד בדסקטופ. הזכוכית, שפת התכלת, קו הברק, הצל, העמוד הנוכחי
+   והשקיעה בלחיצה מגיעים מבלוק "NAV 3D" שלמעלה (חל בכל הרוחבים); כאן רק הצורה, הגודל, המרווחים והמפריד. ===== */
+@media (max-width: 1023.98px) {
+  .main-nav { overflow-x: hidden; max-height: calc(100dvh - var(--header-height)); }   /* בלי תזוזה לצדדים בזמן כניסת הגלולות */
+  body .site-header .main-nav ul { gap: 14px; width: 100%; max-width: none; padding: 20px 0; }
+  body .site-header .main-nav ul li { width: 100%; }
+  body .site-header .main-nav ul li a {
+    display: flex; align-items: center; justify-content: center; box-sizing: border-box;
+    width: min(78%, 320px); height: 50px; min-height: 50px; margin-inline: auto; padding: 3px 14px;
+    font-size: 17px; line-height: 1.15; text-align: center; white-space: normal;
+    border: 0; border-radius: 999px; -webkit-tap-highlight-color: transparent;
+  }
+  body .site-header .main-nav ul li a.is-current { border: 0; }
+  body .site-header .main-nav ul li a:active { opacity: 1; }
+  /* מפריד דק בין העמודה הימנית (1–7) לעמודה השמאלית (8–14), 14px מכל צד */
+  body .site-header .main-nav ul li:nth-child(8)::before { content: ""; display: block; width: min(78%, 320px); height: 1px; margin: 0 auto 14px; background: linear-gradient(90deg, rgba(56, 189, 248, 0), rgba(56, 189, 248, .6), rgba(56, 189, 248, 0)); }
+  /* כשהמגירה פתוחה — הכפתורים הצפים לא מכסים את הפריטים */
+  html.nav-open .a11y-fab,
+  html.nav-open .back-top { visibility: hidden; }
+}
+
 /* ===== CIRCLE CARDS — כרטיסי התוכן כעיגולים: שותפים, שירותים ועמודי החטיבות, הפרויקטים שלנו, פרויקטים בביצוע, גלריה · BEGIN =====
    הטבעת, הזכוכית, הצל והריחוף של .gm-circle מוגדרים פעם אחת יחד עם עיגול השפה (בלוק "NAV 3D"). כאן רק גודל, טקסט ופריסה.
    קוטר העיגולים — משתנה אחד: --gm-circle (כרגע = קוטר עיגול השפה). */
