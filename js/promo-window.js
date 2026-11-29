@@ -2,7 +2,7 @@
    GAD MIVNIM — נגן הפרסומות בכל העמודים הציבוריים (קובץ משותף יחיד; הקבצים נקראים promo כדי שחוסמי פרסומות לא יחסמו אותם).
    נטען ב-defer (לא חוסם רינדור). הרשימה והטעינה המוקדמת — js/promo-boot.js (משובץ ב-<head> ע"י tools/build-pages.js).
    אותו נגן בסגנון YouTube (class gmpr-yt) בכל מקום: הפרסומת במלואה מעל עותק מטושטש שלה, תג "פרסומת", פס התקדמות אדום ופקדים.
-   דף הבית (index.html): הנגן במקום תמונת האולם (.hero-showroom-frame, מצב inline), ממורכז.
+   דף הבית (index.html): הנגן במקום תמונת האולם (.hero-showroom-frame, מצב inline), ברוחב של שורת "לרשותכם…" בדיוק.
    בשום עמוד אין טקסט מתחת לנגן: כותרת הפרסומת היא רק השם הנגיש שלה (aria-label), והקישור — לחיצה על הפרסומת.
    בלי פרסומות פעילות — תמונת האולם המקורית נשארת.
    בשאר העמודים: כרטיס קבוע בפינה התחתונה השמאלית של אזור התוכן (מצב float, 28% מהאזור, 300–420px, לא נגרר),
@@ -28,8 +28,7 @@
   var FORM_PAGE = /\/(careers|tenders|privacy)(\.html)?$/.test(location.pathname);   // עמודי טפסים / משפטיים — מתחילים ממוזער
   var SLOT = document.body && document.body.getAttribute('data-page') === 'hero' ? document.querySelector('.hero-showroom-frame') : null;   // דף הבית: משבצת במקום תמונת האולם
   var INLINE = !!SLOT;
-  // מיקום אמיתי בפריסה (בלי טרנספורם של אנימציות הכניסה): סכום offsetTop
-  function layoutTop(el) { var t = 0; while (el) { t += el.offsetTop || 0; el = el.offsetParent; } return t; }
+  var LINE = INLINE ? document.querySelector('.hero .hero-showroom') : null;   // השורה שלפיה נקבע רוחב הנגן
 
   // מצב הכרטיס לאורך הביקור (בין עמודים): { mode, adId, t, paused }
   function readState() { try { var o = JSON.parse(sessionStorage.getItem(STATE_KEY) || 'null'); return o && typeof o === 'object' ? o : null; } catch (e) { return null; } }
@@ -210,34 +209,17 @@
       yt.count.textContent = (idx + 1) + ' / ' + ads.length;
       paint();
     }
-    // גודל: ה-CSS מחשב (min עם dvh); כאן רק נמדדים ראש המסגרת, המקום שבין גלולות הצד וכפתור הנגישות
+    // דף הבית: רוחב הנגן = רוחב הכתב עצמו של "לרשותכם … ועיצובים" (Range על הטקסט, לא תיבת האלמנט), וקצותיו על קצות השורה.
+    // הגובה — 16:9 מהרוחב. מידות הנגן נקבעות רק מהשורה; הגובה הפנוי במסך לא מקטין את הרוחב.
     function applyPlayer() {
-      if (!yt || card.parentNode !== SLOT) { return; }
-      var vw = document.documentElement.clientWidth || window.innerWidth, vh = window.innerHeight, cx = vw / 2;
-      var top = layoutTop(SLOT) + (parseFloat(getComputedStyle(SLOT).borderTopWidth) || 0);
-      var set = function (k, v) { card.style.setProperty(k, Math.round(v) + 'px'); };
-      var bottom = 17;                                              // 16px לפחות גם אחרי עיגול חצאי פיקסלים
-      set('--yt-top', top);
-      set('--yt-bottom', bottom);
-      var side = vw - 24;
-      rectsOf(['.main-nav a', '.logo', '.nav-toggle', '#langBtn']).forEach(function (r) {
-        if (r.b <= top || r.t >= vh - 16) { return; }                 // לא באותו גובה של המסגרת
-        var half = (r.l + r.r) / 2 < cx ? cx - r.r - 12 : r.l - cx - 12;
-        side = Math.min(side, half * 2);
-      });
-      set('--yt-side', Math.max(280, side));
-      card.style.removeProperty('--yt-mob');
-      var fab = rectsOf(['#a11yFab'])[0];
-      // כפתור הנגישות: אם הנגן היה מגיע אליו — הוא מסתיים מעליו
-      var w = card.offsetWidth;
-      if (fab && fab.l < cx + w / 2 + 8 && fab.r > cx - w / 2 - 8 && fab.b > top && top + card.offsetHeight > fab.t - 8) {
-        bottom = Math.max(17, vh - fab.t + 8);
-        set('--yt-bottom', bottom);
-      }
-      if (!isMobile()) { return; }
-      // מובייל: נגן ברוחב מלא. חסר גובה — מקטינים את הרוחב
-      var full = vw - 24, over = card.offsetHeight - (vh - top - bottom);
-      if (over > 0) { set('--yt-mob', Math.max(200, full - Math.ceil(over * 16 / 9) - 1)); }
+      if (!yt || !LINE || card.parentNode !== SLOT) { return; }
+      var range = document.createRange();
+      range.selectNodeContents(LINE);
+      var ink = range.getBoundingClientRect();
+      if (ink.width < 1) { return; }
+      var origin = SLOT.getBoundingClientRect().left + (parseFloat(getComputedStyle(SLOT).borderLeftWidth) || 0);
+      card.style.setProperty('--yt-w', ink.width.toFixed(2) + 'px');
+      card.style.setProperty('--yt-x', (ink.left - origin).toFixed(2) + 'px');
     }
     buildPlayer();
 
@@ -537,8 +519,8 @@
     new MutationObserver(function () {
       if (calmNow() && !paused) { paused = true; updatePauseBtn(); schedule(); }
       yt.wake();
-      setTimeout(placeFloat, 250);                                   // הגדלת טקסט וכו' — כפתור הנגישות / הגלולות זזים
-    }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+      setTimeout(function () { applyGeo(); placeFloat(); }, 250);    // שפה / הגדלת טקסט וכו' — השורה, כפתור הנגישות והגלולות משתנים
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'lang', 'dir'] });
     if (window.matchMedia) {
       var mq = window.matchMedia('(prefers-reduced-motion: reduce)');
       var onMq = function () { if (calmNow() && !paused) { paused = true; updatePauseBtn(); schedule(); } };
@@ -580,8 +562,14 @@
     ensureLoaded(idx, firstVisit);
     if (firstVisit) { for (var fv = 0; fv < ads.length; fv++) { if (ads[fv].media_type === 'video') { ensureLoaded(fv, true); break; } } }   // הסרטון הראשון מתחיל להיטען בזמן שהתמונה מוצגת
     if (INLINE) {
-      // המדידה מתעדכנת אחרי שהפריסה מתייצבת (פונטים / טעינה) ובשינוי גודל
-      window.addEventListener('load', function () { applyGeo(); });
+      // המדידה מתעדכנת אחרי טעינת גופן המכחול, אחרי הטעינה (ושוב כעבור חצי שנייה), בכל שינוי של השורה ובשינוי גודל / שפה
+      var loaded = function () { applyGeo(); setTimeout(applyGeo, 500); };
+      if (document.readyState === 'complete') { loaded(); } else { window.addEventListener('load', loaded); }
+      if (LINE && window.ResizeObserver) { new ResizeObserver(function () { applyGeo(); }).observe(LINE); }
+      if (document.fonts && document.fonts.load) {
+        document.fonts.load('1em "Guttman Yad-Brush"', LINE ? LINE.textContent : 'לרשותכם')
+          .then(function () { return document.fonts.ready; }).then(applyGeo, applyGeo);
+      }
       window.addEventListener('gm:herofit', function () { if (state === 'inline') { applyGeo(); } });          // script.js הזיז את קבוצת האולם — מודדים מחדש
       if (document.fonts && document.fonts.ready) { document.fonts.ready.then(function () { applyGeo(); }); }
       setTimeout(applyGeo, 1200);

@@ -103,20 +103,16 @@ html.a11y-no-motion .gmpr-backdrop, html.a11y-no-motion .gmpr-slide, html.a11y-n
    הנגן בסגנון YouTube (.gmpr-yt) — אותו נגן בדף הבית (inline) ובכרטיס הפינה (float).
    דף הבית: הנגן לבדו, בלי מסגרת חיצונית ובלי טקסט מתחתיו, ממורכז.
    סולם: מרווחים 8/12/16, פינות 8/14, גופן 12/13. במסך מלא — פס עליון והפרסומת על כל המסך.
-   הגודל מחושב כאן לפי הגובה הפנוי עד 16px מתחתית המסך (--yt-top / --yt-bottom / --yt-side נמדדים ב-js/promo-window.js).
+   דף הבית: הרוחב והמיקום האופקי זהים לכתב של שורת "לרשותכם…" (--yt-w / --yt-x נמדדים ב-js/promo-window.js), 16:9.
    ========================================================================== */
 .gmpr-card[data-state="large"] .gmpr-player { display: contents; }
 .gmpr-card[data-state="large"] .gmpr-badge, .gmpr-card[data-state="large"] .gmpr-ctrl, .gmpr-card[data-state="large"] .gmpr-fmin { display: none; }
 
 .gmpr-card.gmpr-yt[data-state="inline"] {
-  --yt-vh: 100vh;
-  --yt-fit: calc(var(--yt-vh) - var(--yt-top, 50vh) - var(--yt-bottom, 16px));
-  /* הרוחב הגדול ביותר שנכנס: לפי הגובה הפנוי (16:9) ובין גלולות הצד */
-  --yt-w: min(var(--yt-side, 92vw), calc(var(--yt-fit) * 1.7778));
-  width: var(--yt-w); height: calc(var(--yt-w) * .5625); aspect-ratio: auto;
+  left: var(--yt-x, 0px); translate: none;
+  width: var(--yt-w, 100%); height: auto; aspect-ratio: auto;
   overflow: visible; background: none; border: 0; border-radius: 0; box-shadow: none;
 }
-@supports (height: 100dvh) { .gmpr-card.gmpr-yt[data-state="inline"] { --yt-vh: 100dvh; } }
 
 /* ----- הנגן ----- */
 .gmpr-yt:not([data-state="large"]) .gmpr-player { position: relative; isolation: isolate; flex: none; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 14px; background: #05080c; }
@@ -157,9 +153,8 @@ html.a11y-no-motion .gmpr-backdrop, html.a11y-no-motion .gmpr-slide, html.a11y-n
 .gmpr-fmin:hover { background: rgba(0, 0, 0, .85); }
 .gmpr-fmin:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 
-/* ----- מובייל: נגן ברוחב מלא ----- */
+/* ----- מובייל ----- */
 @media (max-width: 768px) {
-  .gmpr-card.gmpr-yt[data-state="inline"] { width: var(--yt-mob, calc(100vw - 24px)); height: auto; }
   .gmpr-yt .gmpr-ib { width: 40px; height: 40px; }
   .gmpr-ctrl { padding-inline: 4px; }
   .gmpr-row { gap: 4px; }

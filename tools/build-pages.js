@@ -62,7 +62,7 @@ const SUBPAGES = {
 };
 
 /* ---------- נגן הפרסומות המשותף: משובץ ב-<head> של כל עמוד ציבורי חוץ מ"שירות לקוחות" (מקור יחיד: js/promo-boot.js + js/promo-window.js + css/promo.css) ---------- */
-const ADS_VER = '20';
+const ADS_VER = '21';
 const NO_ADS = ['contact'];   // עמודים ציבוריים בלי פרסומות בכלל
 function adsBlock() {
   const boot = read('js/promo-boot.js').replace(/\/\*[\s\S]*?\*\//, '').trim();   // בלי הערת הכותרת (חוסך משקל בכל עמוד)
