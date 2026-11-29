@@ -68,7 +68,12 @@
     box.setAttribute('aria-live', 'polite');
     box.setAttribute('role', 'status');
     if (!n && !text) { box.hidden = true; box.textContent = ''; return; }
-    box.textContent = text || (n === 1 ? 'יש לתקן שדה אחד' : 'יש לתקן ' + n + ' שדות');
+    var langMsg = function (key, fb, map) {
+      var g = window.gmFill || window.gmT;
+      if (!g) { return fb; }
+      return window.gmFill ? window.gmFill(key, map || {}, fb) : window.gmT(key, fb);
+    };
+    box.textContent = text || (n === 1 ? langMsg('fe_fix_one', 'יש לתקן שדה אחד') : langMsg('fe_fix_n', 'יש לתקן {n} שדות', { n: n }));
     box.hidden = false;
   }
   function calm() {
@@ -148,16 +153,20 @@
   }
 
   // כללי בדיקה משותפים
+  function feT(key, fb, map) {
+    if (window.gmFill) { return window.gmFill(key, map || {}, fb); }
+    return fb;
+  }
   var V = {
     phone: function (v) {
       var s = String(v || '').replace(/[\s\-().]/g, '').replace(/^\+972/, '0');
-      return /^0(5\d{8}|7\d{8}|[2-489]\d{7})$/.test(s) ? '' : 'מספר טלפון לא תקין – יש להזין 10 ספרות (⁦05X-XXXXXXX⁩)';
+      return /^0(5\d{8}|7\d{8}|[2-489]\d{7})$/.test(s) ? '' : feT('fe_phone', 'מספר טלפון לא תקין – יש להזין 10 ספרות (⁦05X-XXXXXXX⁩)');
     },
     email: function (v) {
       var s = String(v || '').trim();
-      return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s) && s.length <= 200 && s.toLowerCase().indexOf('@users.gad-mivnim.app') === -1 ? '' : 'כתובת דוא"ל לא תקינה';
+      return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s) && s.length <= 200 && s.toLowerCase().indexOf('@users.gad-mivnim.app') === -1 ? '' : feT('fe_email', 'כתובת דוא"ל לא תקינה');
     },
-    required: function (v, label) { return String(v || '').trim() ? '' : (label ? 'יש למלא ' + label : 'שדה חובה'); }
+    required: function (v, label) { return String(v || '').trim() ? '' : (label ? feT('fe_fill', 'יש למלא {x}', { x: label }) : feT('fe_required', 'שדה חובה')); }
   };
 
   window.GMFormErrors = { set: set, clear: clear, mark: mark, summary: summary, jump: jump, watch: watch, run: run, attach: attach, V: V };

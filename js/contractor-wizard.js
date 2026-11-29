@@ -21,6 +21,11 @@
   var CHANNELS = [['email', 'מייל'], ['sms', 'SMS'], ['whatsapp', 'וואטסאפ']];
   var ENTITY = [['contractor', 'קבלן'], ['company', 'חברה'], ['professional', 'בעל/ת מקצוע'], ['other', 'אחר']];
   var MONTHS = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר'];
+  function t(key) { return window.gmT ? window.gmT(key, '') : ''; }
+  function tf(key, map) { return window.gmFill ? window.gmFill(key, map, '') : ''; }
+  function stepName(i) { return t(['cwz_s1', 'cwz_s2', 'cwz_s3', 'cwz_s4'][i]); }
+  function docTitle(x) { return t('cwz_doc_' + x.type) || (x && x.title) || ''; }
+  function docText(x) { return t('cwz_doct_' + x.type) || (x && x.text) || ''; }
   var CONSENTS = [
     ['read', 'קראתי את ההסכם ואני מסכים/ה לכל תנאיו'],
     ['fee', 'ידוע לי כי לאחר הגשת הבקשה יחויב תשלום חודשי ראשון בגין הליך הבדיקה, וכי אם הבקשה תידחה לא אחויב בתשלומים נוספים'],
@@ -112,44 +117,44 @@
     function add(sel, fn) { var el = typeof sel === 'string' ? $(sel) : sel; if (el) { R.push({ el: el, check: fn }); } }
     if (step === 1) {
       add('[data-k="entityType"]', function () {
-        if (!S.d.entityType) { return 'יש לבחור סוג: קבלן, חברה, בעל/ת מקצוע או אחר'; }
+        if (!S.d.entityType) { return t('cwz_err_type'); }
         return '';
       });
-      add('#cwzEntityOther', function () { return S.d.entityType === 'other' && S.d.entityOther.trim().length < 2 ? 'יש לפרט את הסוג' : ''; });
-      add('#cwzFullName', function () { return S.d.fullName.trim().length < 2 ? 'יש למלא שם מלא / שם החברה' : ''; });
+      add('#cwzEntityOther', function () { return S.d.entityType === 'other' && S.d.entityOther.trim().length < 2 ? t('cwz_err_type2') : ''; });
+      add('#cwzFullName', function () { return S.d.fullName.trim().length < 2 ? t('cwz_err_name') : ''; });
       add('#cwzIdNumber', function () {
         var s = digits(S.d.idNumber);
-        if (!s) { return 'יש למלא ח.פ / ע.מ / ת.ז'; }
-        if (S.d.entityType === 'company' && s.length !== 9) { return 'ח.פ / ע.מ חייב להכיל 9 ספרות'; }
-        if (s.length < 5 || s.length > 9) { return 'מספר זיהוי חייב להכיל עד 9 ספרות'; }
-        return idChecksum(s) ? '' : 'מספר ח.פ / ע.מ / ת.ז לא תקין – בדקו את הספרות';
+        if (!s) { return t('cwz_err_id'); }
+        if (S.d.entityType === 'company' && s.length !== 9) { return t('cwz_err_id9'); }
+        if (s.length < 5 || s.length > 9) { return t('cwz_err_idlen'); }
+        return idChecksum(s) ? '' : t('cwz_err_idbad');
       });
-      add('#cwzContactName', function () { return S.d.contactName.trim().length < 2 ? 'יש למלא את שם איש הקשר' : ''; });
+      add('#cwzContactName', function () { return S.d.contactName.trim().length < 2 ? t('cwz_err_contact') : ''; });
       add('#cwzPhone', function () { return FE.V.phone(S.d.phone); });
       add('#cwzEmail', function () { return FE.V.email(S.d.email); });
-      add('#cwzAddress', function () { return S.d.address.trim().length < 3 ? 'יש למלא כתובת' : ''; });
-      add('[data-k="fields"]', function () { return S.fields.length ? '' : 'יש לבחור לפחות תחום עיסוק אחד (עד 3, או "קבלן כללי")'; });
-      add('#cwzRegions', function () { return S.d.regions.trim().length < 2 ? 'יש למלא אזורי פעילות' : ''; });
-      add('#cwzLicense', function () { return S.d.license.trim().length < 2 ? 'יש למלא מספר רישיון / הסמכה וסיווג' : ''; });
+      add('#cwzAddress', function () { return S.d.address.trim().length < 3 ? t('cwz_err_address') : ''; });
+      add('[data-k="fields"]', function () { return S.fields.length ? '' : t('cwz_err_fields'); });
+      add('#cwzRegions', function () { return S.d.regions.trim().length < 2 ? t('cwz_err_regions') : ''; });
+      add('#cwzLicense', function () { return S.d.license.trim().length < 2 ? t('cwz_err_license') : ''; });
       add('#cwzEmployees', function () {
         var v = String(S.d.employees).trim();
-        if (v === '') { return 'יש למלא מספר עובדים קבועים'; }
-        return /^\d{1,6}$/.test(v) && Number(v) <= 100000 ? '' : 'יש להזין מספר עובדים (מספר שלם)';
+        if (v === '') { return t('cwz_err_emp'); }
+        return /^\d{1,6}$/.test(v) && Number(v) <= 100000 ? '' : t('cwz_err_emp2');
       });
-      add('[data-k="channels"]', function () { return S.channels.length ? '' : 'יש לבחור לפחות דרך אחת לקבלת הודעות: מייל, SMS או וואטסאפ'; });
+      add('[data-k="channels"]', function () { return S.channels.length ? '' : t('cwz_err_ch'); });
     } else if (step === 2) {
       add('[data-k="read"]', function () {
-        if (!S.readToEnd) { return 'יש לפתוח את ההסכם, לקרוא את כל הסעיפים ולהעלות את כל 9 המסמכים'; }
+        if (!S.readToEnd) { return t('cwz_err_read'); }
         var bad = firstBadDoc();
         return bad ? badMsg(bad) : '';
       });
     } else if (step === 3) {
-      add('#cwzCity', function () { return S.city.trim().length < 2 ? 'יש למלא את העיר שבה נחתם ההסכם' : ''; });
-      add('#cwzSignerName', function () { return S.signerName.trim().length < 2 ? 'יש למלא את שם החותם' : ''; });
+      add('#cwzCity', function () { return S.city.trim().length < 2 ? t('cwz_err_city') : ''; });
+      add('#cwzSignerName', function () { return S.signerName.trim().length < 2 ? t('cwz_err_signer') : ''; });
       CONSENTS.forEach(function (c) {
-        add('#cwzConsent-' + c[0], function () { return S.consents[c[0]] === true ? '' : 'יש לסמן את תיבת ההסכמה'; });
+        add('#cwzConsent-' + c[0], function () { return S.consents[c[0]] === true ? '' : t('cwz_err_consent'); });
       });
-      add('[data-k="signature"]', function () { return S.signature ? '' : 'יש לחתום לפני המשך'; });
+      add('[data-k="signature"]', function () { return S.signature ? '' : t('cwz_err_sig'); });
     }
     return R;
   }
@@ -166,8 +171,8 @@
   function firstBadDoc() { return DOCS.DOCS.filter(function (x) { return docIssue(x); })[0] || null; }
   function badMsg(x) {
     var i = docIssue(x);
-    if (i === 'meets') { return 'יש לסמן "עומד/ת בתנאי" ב: ' + x.title; }
-    if (i === 'upload') { return 'יש להעלות את כל המסמכים לפני החתימה – חסר: ' + x.title; }
+    if (i === 'meets') { return tf('cwz_err_meets', { name: docTitle(x) }); }
+    if (i === 'upload') { return tf('cwz_err_upload', { name: docTitle(x) }); }
     return i;
   }
   function docsCount() { return DOCS.DOCS.filter(function (x) { return !docIssue(x); }).length; }
@@ -176,18 +181,18 @@
   /* ---------- תצוגה ---------- */
   function shell() {
     mount.innerHTML =
-      '<div class="cwz" dir="rtl">' +
+      '<div class="cwz">' +
         '<div class="cwz-progress"><p class="cwz-progress__label" aria-live="polite"></p>' +
           '<div class="cwz-progress__bar" role="progressbar" aria-valuemin="1" aria-valuemax="4"><span></span></div>' +
-          '<ol class="cwz-steps">' + STEPS.map(function (s, i) { return '<li data-n="' + (i + 1) + '"><span>' + (i + 1) + '</span><em>' + esc(s) + '</em></li>'; }).join('') + '</ol>' +
+          '<ol class="cwz-steps">' + STEPS.map(function (s, i) { return '<li data-n="' + (i + 1) + '"><span>' + (i + 1) + '</span><em>' + esc(stepName(i)) + '</em></li>'; }).join('') + '</ol>' +
         '</div>' +
-        '<p class="cwz-beta">המערכת בהרצה – נוסח ההסכם טיוטה בבדיקת עורך דין</p>' +
+        '<p class="cwz-beta">' + esc(t('cwz_beta')) + '</p>' +
         '<p class="cwz-summary" hidden></p>' +
         '<div class="cwz-body"></div>' +
         '<p class="role-form__hp" hidden><label>Leave empty <input name="website" tabindex="-1" autocomplete="off"></label></p>' +
         '<div class="cwz-nav">' +
-          '<button type="button" class="btn btn-outline cwz-back">→ הקודם</button>' +
-          '<button type="button" class="btn btn-primary cwz-next">הבא ←</button>' +
+          '<button type="button" class="btn btn-outline cwz-back">' + esc(t('cwz_back')) + '</button>' +
+          '<button type="button" class="btn btn-primary cwz-next">' + esc(t('cwz_next')) + '</button>' +
         '</div>' +
       '</div>';
     $('.cwz-back').addEventListener('click', function () { go(S.step - 1); });
@@ -197,10 +202,10 @@
   function render() {
     var b = $('.cwz-body');
     FE.summary($('.cwz-summary'), 0);
-    $('.cwz-progress__label').textContent = 'שלב ' + S.step + ' מתוך 4 · ' + STEPS[S.step - 1];
+    $('.cwz-progress__label').textContent = tf('cwz_step', { n: S.step, m: 4, name: stepName(S.step - 1) });
     var bar = $('.cwz-progress__bar');
     bar.setAttribute('aria-valuenow', S.step);
-    bar.setAttribute('aria-valuetext', 'שלב ' + S.step + ' מתוך 4');
+    bar.setAttribute('aria-valuetext', tf('cwz_step_short', { n: S.step, m: 4 }));
     bar.firstChild.style.width = (S.step * 25) + '%';
     $$('.cwz-steps li').forEach(function (li) {
       var n = Number(li.getAttribute('data-n'));
@@ -210,7 +215,9 @@
     });
     $('.cwz-back').hidden = S.step === 1;
     var nx = $('.cwz-next');
-    nx.textContent = S.step === 4 ? 'שליחת הבקשה' : 'הבא ←';
+    nx.textContent = S.step === 4 ? t('cwz_send') : t('cwz_next');
+    var back = $('.cwz-back');
+    if (back) { back.textContent = t('cwz_back'); }
     nx.classList.toggle('cwz-pay', S.step === 4);
     [null, step1, step2, step3, step4][S.step](b);
     syncNext();
@@ -264,33 +271,34 @@
   /* ----- שלב 1: פרטי קבלן הבית ----- */
   function step1(b) {
     b.innerHTML =
-      '<h3 class="cwz-h">פרטי קבלן הבית</h3>' +
-      '<p class="cwz-lead">הפרטים ימולאו בסעיף 1 בהסכם ההצטרפות. את המסמכים תעלו בשלב הבא, בתוך ההסכם.</p>' +
+      '<h3 class="cwz-h">' + esc(t('cwz_h1')) + '</h3>' +
+      '<p class="cwz-lead">' + esc(t('cwz_lead1')) + '</p>' +
       '<div class="cwz-grid">' +
         '<div class="form-field cwz-field cwz-wide" data-k="entityType" role="radiogroup" aria-labelledby="cwzEntityLbl">' +
-          '<span class="cwz-label" id="cwzEntityLbl">סוג</span>' +
+          '<span class="cwz-label" id="cwzEntityLbl">' + esc(t('cwz_type')) + '</span>' +
           '<div class="cwz-radios">' + ENTITY.map(function (e) {
-            return '<label class="cwz-radio"><input type="radio" name="cwzEntity" value="' + e[0] + '"><span>' + esc(e[1]) + '</span></label>';
+            return '<label class="cwz-radio"><input type="radio" name="cwzEntity" value="' + e[0] + '"><span>' + esc(t('cwz_ent_' + e[0])) + '</span></label>';
           }).join('') + '</div>' +
         '</div>' +
-        '<div class="cwz-other cwz-wide" hidden>' + field('cwzEntityOther', 'פירוט הסוג', { attrs: ' maxlength="60"' }) + '</div>' +
-        field('cwzFullName', 'שם מלא / שם החברה', { attrs: ' autocomplete="organization" maxlength="120"' }) +
-        field('cwzIdNumber', 'ח.פ / ע.מ / ת.ז', { attrs: ' inputmode="numeric" maxlength="12" dir="ltr" autocomplete="off"' }) +
-        field('cwzContactName', 'איש קשר', { attrs: ' autocomplete="name" maxlength="120"' }) +
-        field('cwzContactRole', 'תפקיד איש הקשר', { optional: true, attrs: ' maxlength="80"' }) +
-        field('cwzPhone', 'טלפון / נייד', { type: 'tel', attrs: ' autocomplete="tel" placeholder="05X-XXXXXXX" dir="ltr" maxlength="20"' }) +
-        field('cwzEmail', 'דוא"ל', { type: 'email', attrs: ' autocomplete="email" inputmode="email" placeholder="name@example.com" dir="ltr" maxlength="200"' }) +
-        field('cwzAddress', 'כתובת', { wide: true, attrs: ' autocomplete="street-address" maxlength="200"' }) +
+        '<div class="cwz-other cwz-wide" hidden>' + field('cwzEntityOther', t('cwz_type_detail'), { attrs: ' maxlength="60"' }) + '</div>' +
+        field('cwzFullName', t('cwz_full'), { attrs: ' autocomplete="organization" maxlength="120"' }) +
+        field('cwzIdNumber', t('cwz_id'), { attrs: ' inputmode="numeric" maxlength="12" dir="ltr" autocomplete="off"' }) +
+        field('cwzContactName', t('cwz_contact'), { attrs: ' autocomplete="name" maxlength="120"' }) +
+        field('cwzContactRole', t('cwz_role'), { optional: true, attrs: ' maxlength="80"' }) +
+        field('cwzPhone', t('cwz_phone'), { type: 'tel', attrs: ' autocomplete="tel" placeholder="05X-XXXXXXX" dir="ltr" maxlength="20"' }) +
+        field('cwzEmail', t('cwz_email'), { type: 'email', attrs: ' autocomplete="email" inputmode="email" placeholder="name@example.com" dir="ltr" maxlength="200"' }) +
+        field('cwzAddress', t('cwz_address'), { wide: true, attrs: ' autocomplete="street-address" maxlength="200"' }) +
         '<div class="form-field cwz-field cwz-wide" data-k="fields">' +
-          '<label id="cwzFieldsLbl">תחומי עיסוק</label><div id="cwzFields"></div>' +
+          '<label id="cwzFieldsLbl">' + esc(t('cwz_fields')) + '</label><div id="cwzFields"></div>' +
         '</div>' +
-        field('cwzRegions', 'אזורי פעילות', { attrs: ' placeholder="לדוגמה: השרון, מרכז, ירושלים" maxlength="300"' }) +
-        field('cwzLicense', 'מספר רישיון / הסמכה וסיווג', { attrs: ' maxlength="160"' }) +
-        field('cwzEmployees', 'מספר עובדים קבועים', { type: 'number', attrs: ' min="0" max="100000" step="1" inputmode="numeric"' }) +
+        field('cwzRegions', t('cwz_regions'), { attrs: ' placeholder="' + esc(t('cwz_regions_ph')) + '" maxlength="300"' }) +
+        field('cwzLicense', t('cwz_license'), { attrs: ' maxlength="160"' }) +
+        field('cwzEmployees', t('cwz_employees'), { type: 'number', attrs: ' min="0" max="100000" step="1" inputmode="numeric"' }) +
         '<div class="form-field cwz-field cwz-wide" data-k="channels" role="group" aria-labelledby="cwzChLbl">' +
-          '<span class="cwz-label" id="cwzChLbl">איך תרצו לקבל הודעות?</span>' +
+          '<span class="cwz-label" id="cwzChLbl">' + esc(t('cwz_channels')) + '</span>' +
           '<div class="cwz-radios">' + CHANNELS.map(function (c) {
-            return '<label class="cwz-radio"><input type="checkbox" name="cwzChannel" value="' + c[0] + '"><span>' + esc(c[1]) + '</span></label>';
+            var key = c[0] === 'email' ? 'cwz_ch_email' : c[0] === 'sms' ? 'cwz_ch_sms' : 'cwz_ch_wa';
+            return '<label class="cwz-radio"><input type="checkbox" name="cwzChannel" value="' + c[0] + '"><span>' + esc(t(key)) + '</span></label>';
           }).join('') + '</div>' +
         '</div>' +
       '</div>';
@@ -330,10 +338,10 @@
   /* ----- שלב 2: ההסכם (קורא מלא). 9 המסמכים מועלים בתוכו, בסעיף 3 (תנאי סף) ----- */
   function step2(b) {
     b.innerHTML =
-      '<h3 class="cwz-h">ההסכם והמסמכים</h3>' +
-      '<p class="cwz-lead">פתחו את ההסכם וקראו את כל הסעיפים. בסעיף 3 (תנאי סף) מעלים ליד כל תנאי את המסמך שלו – <strong>כל 9 המסמכים חובה</strong>. הפרטים שמילאתם כבר מופיעים בהסכם. גרסה: <span dir="ltr">' + esc(AGR.VERSION) + '</span></p>' +
+      '<h3 class="cwz-h">' + esc(t('cwz_h2')) + '</h3>' +
+      '<p class="cwz-lead">' + tf('cwz_lead2', { ver: esc(AGR.VERSION) }) + '</p>' +
       '<div class="cwz-field cwz-readbox" data-k="read" data-fe-host>' +
-        '<button type="button" class="btn btn-primary cwz-openagr" aria-haspopup="dialog">פתיחת ההסכם לקריאה</button>' +
+        '<button type="button" class="btn btn-primary cwz-openagr" aria-haspopup="dialog">' + esc(t('cwz_open')) + '</button>' +
         '<p class="cwz-readstate" aria-live="polite"></p>' +
       '</div>';
     $('.cwz-openagr').addEventListener('click', function () { openReader(this); });
@@ -346,11 +354,11 @@
     if (!st) { return; }
     var n = S.secRead.filter(Boolean).length, all = S.secRead.length || 9, dn = docsCount();
     var ready = S.readToEnd && dn === DOCS.DOCS.length;
-    st.textContent = ready ? '✓ ההסכם נקרא במלואו וכל 9 המסמכים הועלו' :
-      (n ? 'נקראו ' + n + ' מתוך ' + all + ' סעיפים · ' : 'טרם נקרא · ') + 'הועלו ' + dn + ' מתוך ' + DOCS.DOCS.length + ' מסמכים';
+    var readBit = n ? tf('cwz_read_some', { n: n, all: all }) : t('cwz_read_none');
+    st.textContent = ready ? t('cwz_read_done') : tf('cwz_read_prog', { read: readBit, d: dn, dt: DOCS.DOCS.length });
     st.classList.toggle('is-done', ready);
     var ob = $('.cwz-openagr');
-    ob.textContent = S.readToEnd ? 'פתיחת ההסכם שוב' : 'פתיחת ההסכם לקריאה';
+    ob.textContent = S.readToEnd ? t('cwz_open_again') : t('cwz_open');
     ob.classList.toggle('btn-outline', !!S.readToEnd);
     ob.classList.toggle('btn-primary', !S.readToEnd);
   }
@@ -358,19 +366,19 @@
   function docBox(x) {
     return '<div class="cwz-doc cwz-field" data-doc="' + x.type + '" data-fe-host>' +
       '<div class="cwz-doc__head"><span class="cwz-doc__n" aria-hidden="true">' + x.n + '</span>' +
-        '<div><strong class="cwz-doc__title" id="cwzDocT-' + x.type + '">' + esc(x.title) + '</strong>' +
-        '<p class="cwz-doc__text">' + esc(x.text) + '</p></div></div>' +
-      '<label class="cwz-check"><input type="checkbox" class="cwz-meets"><span>עומד/ת בתנאי</span></label>' +
+        '<div><strong class="cwz-doc__title" id="cwzDocT-' + x.type + '">' + esc(docTitle(x)) + '</strong>' +
+        '<p class="cwz-doc__text">' + esc(docText(x)) + '</p></div></div>' +
+      '<label class="cwz-check"><input type="checkbox" class="cwz-meets"><span>' + esc(t('cwz_meets')) + '</span></label>' +
       '<div class="cv-drop cwz-drop">' +
         '<input type="file" class="cv-drop__input" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" aria-labelledby="cwzDocT-' + x.type + '">' +
         '<div class="cv-drop__empty">' +
           '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 15V4"/><path d="m7 9 5-5 5 5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>' +
-          '<span class="cv-drop__text">גררו לכאן קובץ או לחצו לבחירה</span><span class="cv-drop__types"><bdi dir="ltr">PDF / JPG / PNG</bdi> · עד <bdi dir="ltr">5MB</bdi></span>' +
+          '<span class="cv-drop__text">' + esc(t('cwz_drop')) + '</span><span class="cv-drop__types">' + t('cwz_drop_types') + '</span>' +
         '</div>' +
         '<div class="cv-drop__file" hidden>' +
           '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>' +
           '<span class="cv-drop__meta"><span class="cv-drop__name" dir="auto"></span><span class="cv-drop__size" dir="ltr"></span></span>' +
-          '<button type="button" class="cv-drop__x" aria-label="הסרת הקובץ">&times;</button>' +
+          '<button type="button" class="cv-drop__x" aria-label="' + esc(t('car_cv_remove')) + '">&times;</button>' +
         '</div>' +
       '</div>' +
     '</div>';
@@ -397,7 +405,7 @@
       o.err = '';
       var bad = f ? DS.checkFile(f, DOCS.EXT) : null;
       if (f && f.size > DOCS.MAX_BYTES) { bad = 'size'; }
-      if (bad) { o.file = null; o.path = ''; o.err = bad === 'size' ? 'הקובץ גדול מ-5MB' : 'ניתן להעלות קבצי PDF, JPG או PNG בלבד'; }
+      if (bad) { o.file = null; o.path = ''; o.err = bad === 'size' ? t('cwz_file_big') : t('cwz_file_type'); }
       else { o.file = f || null; o.path = ''; if (f) { o.meets = true; } }
       input.value = '';
       paint(); saveDraft(); recheck();
@@ -432,20 +440,21 @@
     wrap.innerHTML =
       '<div class="agr-reader__panel">' +
         '<div class="agr-reader__head">' +
-          '<h2 class="agr-reader__title" id="agrReaderTitle">הסכם הצטרפות – קבלן בית</h2>' +
+          '<h2 class="agr-reader__title" id="agrReaderTitle">' + esc(t('cwz_agr_title')) + '</h2>' +
           '<p class="agr-reader__progress" aria-live="polite"></p>' +
-          '<button type="button" class="agr-reader__x" aria-label="סגירה">&times;</button>' +
+          '<button type="button" class="agr-reader__x" aria-label="' + esc(t('lb_close')) + '">&times;</button>' +
           '<div class="agr-reader__bar" aria-hidden="true"><span></span></div>' +
         '</div>' +
         '<div class="agr-reader__main">' +
-          '<nav class="agr-reader__toc" aria-label="סעיפי ההסכם"><ol></ol></nav>' +
-          '<div class="agr-reader__body cwz-agr" tabindex="0"></div>' +
+          '<nav class="agr-reader__toc" aria-label="' + esc(t('cwz_toc')) + '"><ol></ol></nav>' +
+          '<div class="agr-reader__body cwz-agr" tabindex="0" dir="rtl" lang="he"></div>' +
         '</div>' +
         '<div class="agr-reader__foot">' +
+          '<p class="agr-reader__note">' + esc(t('cwz_agr_note')) + '</p>' +
           '<p class="agr-reader__err" role="alert" hidden></p>' +
-          '<button type="button" class="btn btn-outline agr-reader__prev">→ לסעיף הקודם</button>' +
-          '<button type="button" class="btn btn-outline agr-reader__next">לסעיף הבא ←</button>' +
-          '<button type="button" class="btn btn-primary agr-reader__done">סיימתי לקרוא</button>' +
+          '<button type="button" class="btn btn-outline agr-reader__prev">' + esc(t('cwz_prev_sec')) + '</button>' +
+          '<button type="button" class="btn btn-outline agr-reader__next">' + esc(t('cwz_next_sec')) + '</button>' +
+          '<button type="button" class="btn btn-primary agr-reader__done">' + esc(t('cwz_done_read')) + '</button>' +
         '</div>' +
       '</div>';
     document.body.appendChild(wrap);
@@ -490,15 +499,15 @@
     var prev = wrap.querySelector('.agr-reader__prev'), nextB = wrap.querySelector('.agr-reader__next'), done = wrap.querySelector('.agr-reader__done');
     function paint() {
       var n = S.secRead.filter(Boolean).length;
-      wrap.querySelector('.agr-reader__progress').textContent = 'קראת ' + n + ' מתוך ' + secs.length + ' סעיפים';
+      wrap.querySelector('.agr-reader__progress').textContent = tf('cwz_read_count', { n: n, m: secs.length });
       wrap.querySelector('.agr-reader__bar span').style.width = Math.round(n / secs.length * 100) + '%';
       Array.prototype.forEach.call(toc.querySelectorAll('[data-sec]'), function (btn, i) {
         var ok = !!S.secRead[i];
         btn.classList.toggle('is-read', ok);
         btn.querySelector('.agr-toc__st').textContent = ok ? '✓' : '○';
-        btn.querySelector('.agr-toc__sr').textContent = ok ? ' – נקרא' : ' – טרם נקרא';
+        btn.querySelector('.agr-toc__sr').textContent = ok ? t('cwz_toc_read') : t('cwz_toc_unread');
       });
-      wrap.querySelector('.agr-reader__progress').textContent += ' · הועלו ' + docsCount() + ' מתוך ' + DOCS.DOCS.length + ' מסמכים';
+      wrap.querySelector('.agr-reader__progress').textContent += tf('cwz_read_docs', { d: docsCount(), dt: DOCS.DOCS.length });
     }
     function current() {
       var top = body.getBoundingClientRect().top + 8, idx = 0;
@@ -547,7 +556,7 @@
       errEl.hidden = true;
       var unread = [];
       S.secRead.forEach(function (r, i) { if (!r) { unread.push(i); } });
-      if (unread.length) { showErr('יש לקרוא את כל הסעיפים – נותרו ' + unread.length + ' סעיפים שטרם נקראו'); goSec(unread[0]); return; }
+      if (unread.length) { showErr(tf('cwz_unread_left', { n: unread.length })); goSec(unread[0]); return; }
       var bad = firstBadDoc();
       if (bad) { jumpDoc(bad.type); return; }
       S.readToEnd = true;
@@ -604,22 +613,22 @@
   /* ----- שלב 3: הסכמות וחתימה ----- */
   function step3(b) {
     b.innerHTML =
-      '<h3 class="cwz-h">הסכמות וחתימה</h3>' +
+      '<h3 class="cwz-h">' + esc(t('cwz_h3')) + '</h3>' +
       '<div class="cwz-grid">' +
-        field('cwzCity', 'העיר שבה נחתם ההסכם', { attrs: ' maxlength="80" autocomplete="address-level2"' }) +
-        '<div class="form-field cwz-field"><span class="cwz-label">תאריך</span><p class="cwz-static">' + esc(today().text) + '</p></div>' +
-        field('cwzSignerName', 'שם החותם', { attrs: ' autocomplete="name" maxlength="120"' }) +
-        field('cwzSignerRole', 'תפקיד החותם', { optional: true, attrs: ' maxlength="80"' }) +
+        field('cwzCity', t('cwz_city'), { attrs: ' maxlength="80" autocomplete="address-level2"' }) +
+        '<div class="form-field cwz-field"><span class="cwz-label">' + esc(t('cwz_date')) + '</span><p class="cwz-static">' + esc(today().text) + '</p></div>' +
+        field('cwzSignerName', t('cwz_signer'), { attrs: ' autocomplete="name" maxlength="120"' }) +
+        field('cwzSignerRole', t('cwz_signer_role'), { optional: true, attrs: ' maxlength="80"' }) +
       '</div>' +
       '<div class="cwz-consents">' + CONSENTS.map(function (c) {
-        return '<div class="cwz-field" data-fe-host><label class="cwz-check cwz-consent"><input type="checkbox" id="cwzConsent-' + c[0] + '"><span>' + c[1] + '</span></label></div>';
+        return '<div class="cwz-field" data-fe-host><label class="cwz-check cwz-consent"><input type="checkbox" id="cwzConsent-' + c[0] + '"><span>' + t('cwz_c_' + c[0]) + '</span></label></div>';
       }).join('') + '</div>' +
       '<div class="cwz-field" data-k="signature" data-fe-host>' +
-        '<span class="cwz-label" id="cwzSigLbl">חתימה (באצבע או בעכבר)</span>' +
+        '<span class="cwz-label" id="cwzSigLbl">' + esc(t('cwz_sig')) + '</span>' +
         '<div class="cwz-sig"><canvas class="cwz-sig__pad" role="img" aria-labelledby="cwzSigLbl" tabindex="0"></canvas>' +
           '<span class="cwz-sig__line" aria-hidden="true"></span></div>' +
-        '<div class="cwz-sig__bar"><span>תאריך: ' + esc(today().text) + '</span>' +
-          '<button type="button" class="btn btn-outline cwz-sig__clear">ניקוי</button></div>' +
+        '<div class="cwz-sig__bar"><span>' + esc(tf('cwz_date_line', { d: today().text })) + '</span>' +
+          '<button type="button" class="btn btn-outline cwz-sig__clear">' + esc(t('cwz_clear')) + '</button></div>' +
       '</div>';
     bindValue($('#cwzCity'), 'city', S);
     bindValue($('#cwzSignerName'), 'signerName', S);
@@ -688,32 +697,37 @@
 
   /* ----- שלב 4: סיכום והגשה ----- */
   function step4(b) {
+    function chName(code) { return t(code === 'email' ? 'cwz_ch_email' : code === 'sms' ? 'cwz_ch_sms' : 'cwz_ch_wa'); }
+    function entUi() {
+      if (S.d.entityType === 'other') { return tf('cwz_ent_other_pre', { x: S.d.entityOther }); }
+      return t('cwz_ent_' + S.d.entityType);
+    }
     var rows = [
-      ['סוג', entityLabel()], ['שם מלא / שם החברה', S.d.fullName], ['ח.פ / ע.מ / ת.ז', S.d.idNumber],
-      ['איש קשר', S.d.contactName + (S.d.contactRole ? ' – ' + S.d.contactRole : '')], ['טלפון', S.d.phone], ['דוא"ל', S.d.email],
-      ['כתובת', S.d.address], ['תחומי עיסוק', S.fields.join(', ')], ['אזורי פעילות', S.d.regions],
-      ['רישיון / הסמכה', S.d.license], ['עובדים קבועים', String(S.d.employees)],
-      ['הודעות בערוץ', CHANNELS.filter(function (c) { return S.channels.indexOf(c[0]) !== -1; }).map(function (c) { return c[1]; }).join(', ')]
+      [t('cwz_type'), entUi()], [t('cwz_full'), S.d.fullName], [t('cwz_id'), S.d.idNumber],
+      [t('cwz_contact'), S.d.contactName + (S.d.contactRole ? ' – ' + S.d.contactRole : '')], [t('cwz_phone_s'), S.d.phone], [t('cwz_email'), S.d.email],
+      [t('cwz_address'), S.d.address], [t('cwz_fields'), S.fields.map(function (name) { var f = DS.fieldByName(name); return f && f.key ? (t(f.key) || name) : name; }).join(', ')], [t('cwz_regions'), S.d.regions],
+      [t('cwz_license_s'), S.d.license], [t('cwz_emp_s'), String(S.d.employees)],
+      [t('cwz_ch_s'), CHANNELS.filter(function (c) { return S.channels.indexOf(c[0]) !== -1; }).map(function (c) { return chName(c[0]); }).join(', ')]
     ];
     b.innerHTML =
-      '<h3 class="cwz-h">סיכום והגשה</h3>' +
+      '<h3 class="cwz-h">' + esc(t('cwz_h4')) + '</h3>' +
       '<div class="cwz-sum">' +
-        '<section><h4>הפרטים <button type="button" class="cwz-edit" data-go="1">עריכה</button></h4><dl>' +
+        '<section><h4>' + esc(t('cwz_sum_details')) + ' <button type="button" class="cwz-edit" data-go="1">' + esc(t('cwz_edit')) + '</button></h4><dl>' +
           rows.map(function (r) { return '<div><dt>' + esc(r[0]) + '</dt><dd><bdi>' + esc(r[1]) + '</bdi></dd></div>'; }).join('') + '</dl></section>' +
-        '<section><h4>המסמכים <button type="button" class="cwz-edit" data-go="2">עריכה</button></h4><ul class="cwz-sum__docs">' +
+        '<section><h4>' + esc(t('cwz_sum_docs')) + ' <button type="button" class="cwz-edit" data-go="2">' + esc(t('cwz_edit')) + '</button></h4><ul class="cwz-sum__docs">' +
           DOCS.DOCS.map(function (x) {
             var f = S.docs[x.type] && S.docs[x.type].file;
-            return '<li class="' + (f ? 'is-ok' : '') + '"><span aria-hidden="true">' + (f ? '✓' : '–') + '</span> ' + esc(x.title) +
-              (f ? ' <small dir="auto">' + esc(f.name) + '</small>' : ' <small>(לא צורף)</small>') + '</li>';
+            return '<li class="' + (f ? 'is-ok' : '') + '"><span aria-hidden="true">' + (f ? '✓' : '–') + '</span> ' + esc(docTitle(x)) +
+              (f ? ' <small dir="auto">' + esc(f.name) + '</small>' : ' <small>' + esc(t('cwz_missing')) + '</small>') + '</li>';
           }).join('') + '</ul></section>' +
-        '<section><h4>ההסכם והחתימה <button type="button" class="cwz-edit" data-go="3">עריכה</button></h4><dl>' +
-          '<div><dt>גרסת ההסכם</dt><dd dir="ltr">' + esc(AGR.VERSION) + '</dd></div>' +
-          '<div><dt>נחתם ב-</dt><dd>' + esc(S.city) + ', ' + esc(today().text) + '</dd></div>' +
-          '<div><dt>החותם</dt><dd>' + esc(S.signerName) + (S.signerRole ? ' – ' + esc(S.signerRole) : '') + '</dd></div>' +
-          '<div><dt>חתימה</dt><dd><img class="cwz-sum__sig" alt="החתימה שלכם" src="' + esc(S.signature) + '"></dd></div>' +
+        '<section><h4>' + esc(t('cwz_sum_sign')) + ' <button type="button" class="cwz-edit" data-go="3">' + esc(t('cwz_edit')) + '</button></h4><dl>' +
+          '<div><dt>' + esc(t('cwz_ver')) + '</dt><dd dir="ltr">' + esc(AGR.VERSION) + '</dd></div>' +
+          '<div><dt>' + esc(t('cwz_signed_in')) + '</dt><dd>' + esc(S.city) + ', ' + esc(today().text) + '</dd></div>' +
+          '<div><dt>' + esc(t('cwz_signer_s')) + '</dt><dd>' + esc(S.signerName) + (S.signerRole ? ' – ' + esc(S.signerRole) : '') + '</dd></div>' +
+          '<div><dt>' + esc(t('cwz_sig_s')) + '</dt><dd><img class="cwz-sum__sig" alt="' + esc(t('cwz_sig_alt')) + '" src="' + esc(S.signature) + '"></dd></div>' +
         '</dl></section>' +
-        '<p class="cwz-fee">דמי בדיקה וקליטה (חודש ראשון): ' + REVIEW_FEE + '</p>' +
-        '<p class="cwz-paynote">' + esc(AGR.PAY_NOTE) + '</p>' +
+        '<p class="cwz-fee">' + esc(tf('cwz_fee', { fee: t('cwz_fee_later') })) + '</p>' +
+        '<p class="cwz-paynote">' + esc(t('cwz_paynote')) + '</p>' +
       '</div>' +
       '<p class="cwz-progress-up" aria-live="polite" hidden></p>';
     $$('.cwz-edit', b).forEach(function (btn) { btn.addEventListener('click', function () { go(Number(btn.getAttribute('data-go'))); }); });
@@ -724,10 +738,9 @@
     phone: '#cwzPhone', email: '#cwzEmail', address: '#cwzAddress', fields: '[data-k="fields"]', regions: '#cwzRegions', license: '#cwzLicense',
     employees: '#cwzEmployees', channels: '[data-k="channels"]', city: '#cwzCity', consents: '#cwzConsent-read', signerName: '#cwzSignerName', signature: '[data-k="signature"]' };
   var FIELD_STEP = { city: 3, consents: 3, signerName: 3, signature: 3 };
-  var SERVER_MSG = {
-    channels: 'יש לבחור לפחות דרך אחת לקבלת הודעות', city: 'יש למלא את העיר שבה נחתם ההסכם', consents: 'יש לסמן את כל תיבות ההסכמה', signature: 'החתימה לא נקלטה – יש לחתום שוב',
-    signerName: 'יש למלא את שם החותם', idNumber: 'מספר ח.פ / ע.מ / ת.ז לא תקין', phone: 'מספר טלפון לא תקין – יש להזין 10 ספרות (⁦05X-XXXXXXX⁩)',
-    email: 'כתובת דוא"ל לא תקינה'
+  var SERVER_KEY = {
+    channels: 'cwz_err_ch_s', city: 'cwz_err_city', consents: 'cwz_err_consents', signature: 'cwz_err_sig2',
+    signerName: 'cwz_err_signer', idNumber: 'cwz_err_idbad', phone: 'fe_phone', email: 'fe_email'
   };
   // שגיאה מהשרת → הודעה בעברית ליד השדה (או בראש השלב). אף פעם לא טקסט טכני.
   function serverError(err) {
@@ -740,28 +753,23 @@
       var step = FIELD_STEP[f] || 1;
       go(step);
       var el = $(DETAIL_FIELD[f] || '.cwz-body');
-      FE.set(el, SERVER_MSG[f] || 'יש לבדוק את השדה הזה');
-      FE.summary($('.cwz-summary'), 0, 'הבקשה לא נשלחה – יש לתקן את השדה המסומן');
+      FE.set(el, SERVER_KEY[f] ? t(SERVER_KEY[f]) : t('cwz_err_field'));
+      FE.summary($('.cwz-summary'), 0, t('cwz_err_marked'));
       FE.jump(el);
       return;
     }
     if ((m = /^missing_docs:(.+)$/.exec(code))) {
       var types = m[1].split(',');
       var first = DOCS.byType(types[0]);
-      var txt = (err && err.he) || ('יש להעלות את כל המסמכים לפני החתימה – חסר: ' + (first ? first.title : 'מסמך'));
-      types.forEach(function (t) { if (S.docs[t]) { S.docs[t].file = null; S.docs[t].path = ''; } });
+      var txt = tf('cwz_err_upload', { name: first ? docTitle(first) : t('cwz_doc_fallback') });
+      types.forEach(function (tp) { if (S.docs[tp]) { S.docs[tp].file = null; S.docs[tp].path = ''; } });
       go(2);
       FE.summary($('.cwz-summary'), 0, txt);
       openReader(null, { jump: types[0], msg: txt });
       return;
     }
-    var msg = {
-      rate: 'נשלחו יותר מדי בקשות. יש לנסות שוב בעוד כמה דקות.',
-      already_submitted: 'הבקשה הזו כבר התקבלה. לבקשה חדשה – רעננו את העמוד.',
-      agreement_version_changed: 'נוסח ההסכם עודכן. יש לרענן את העמוד ולקרוא את הנוסח החדש.',
-      network: 'אין חיבור לאינטרנט. בדקו את החיבור ונסו שוב.',
-      file_type: 'אחד הקבצים אינו PDF, JPG או PNG.', file_size: 'אחד הקבצים גדול מ-5MB.'
-    }[code] || 'לא הצלחנו לשלוח את הבקשה. נסו שוב בעוד רגע, ואם זה חוזר – צרו קשר עם שירות הלקוחות.';
+    var msgKey = { rate: 'cwz_err_rate', already_submitted: 'cwz_err_again', agreement_version_changed: 'cwz_err_ver', network: 'cwz_err_net', file_type: 'cwz_err_one_type', file_size: 'cwz_err_one_size' }[code];
+    var msg = msgKey ? t(msgKey) : t('cwz_err_send');
     FE.summary(top, 0, msg);
     top.scrollIntoView({ block: 'center' });
   }
@@ -781,14 +789,14 @@
     todo.forEach(function (x) {
       chain = chain.then(function () {
         n++;
-        prog.textContent = 'מעלה מסמך ' + n + ' מתוך ' + total + '…';
+        prog.textContent = tf('cwz_up_n', { n: n, m: total });
         return DS.contractorJoin.upload(S.applicantId, x.type, S.docs[x.type].file).then(function (path) { S.docs[x.type].path = path; }, function (e) {
           var er = new Error('upload'); er.doc = x.type; er.inner = e; throw er;
         });
       });
     });
     chain.then(function () {
-      prog.textContent = 'שולח את הבקשה ויוצר את ההסכם החתום…';
+      prog.textContent = t('cwz_sending');
       var names = {}, meets = {};
       Object.keys(S.docs).forEach(function (t) { if (S.docs[t].file) { names[t] = S.docs[t].file.name; meets[t] = !!S.docs[t].meets; } });
       var details = {};
@@ -805,9 +813,9 @@
       if (err && err.message === 'upload') {
         var t = err.doc, inner = String(err.inner && err.inner.message || '');
         go(2);
-        var msg = inner === 'file_size' ? 'הקובץ גדול מ-5MB' : inner === 'file_type' ? 'ניתן להעלות קבצי PDF, JPG או PNG בלבד'
-          : inner === 'already_submitted' ? 'הבקשה כבר התקבלה. לבקשה חדשה – רעננו את העמוד.' : 'העלאת הקובץ נכשלה – נסו שוב';
-        FE.summary($('.cwz-summary'), 0, 'לא הצלחנו להעלות את אחד המסמכים');
+        var msg = inner === 'file_size' ? t('cwz_file_big') : inner === 'file_type' ? t('cwz_file_type')
+          : inner === 'already_submitted' ? t('cwz_err_again') : t('cwz_err_up_fail');
+        FE.summary($('.cwz-summary'), 0, t('cwz_err_up_one'));
         openReader(null, { jump: t, msg: msg });
         return;
       }
@@ -821,10 +829,10 @@
     var url = res && typeof res.agreementUrl === 'string' && /^https:\/\/[^\s]+$/.test(res.agreementUrl) ? res.agreementUrl : '';
     mount.innerHTML =
       '<div class="cwz cwz-done" role="status" tabindex="-1">' +
-        '<p class="cwz-done__msg"><strong>נרשמת ✓</strong> – הבקשה התקבלה. נבדוק את המסמכים ונעדכן אתכם בערוץ שבחרתם.</p>' +
+        '<p class="cwz-done__msg"><strong>' + esc(t('cwz_ok')) + '</strong> – ' + esc(t('cwz_ok_msg')) + '</p>' +
         (url
-          ? '<a class="btn btn-primary cwz-done__pdf" href="' + esc(url) + '">הורדת טופס ההרשמה החתום (PDF)</a>' +
-            '<p class="cwz-done__hint">הקישור תקף כרבע שעה. אם בחרתם במייל — העותק נשלח גם אליו.</p>'
+          ? '<a class="btn btn-primary cwz-done__pdf" href="' + esc(url) + '">' + esc(t('cwz_pdf')) + '</a>' +
+            '<p class="cwz-done__hint">' + esc(t('cwz_pdf_hint')) + '</p>'
           : '') +
       '</div>';
     var pdf = $('.cwz-done__pdf');
@@ -845,5 +853,15 @@
   var restored = loadDraft();
   shell();
   render();
-  if (restored) { FE.summary($('.cwz-summary'), 0, 'שחזרנו את הפרטים שמילאתם. את המסמכים והחתימה יש לצרף מחדש.'); }
+  if (restored) { FE.summary($('.cwz-summary'), 0, t('cwz_restored')); }
+  if ('MutationObserver' in window) {
+    var wizLang = document.documentElement.getAttribute('lang') || 'he';
+    new MutationObserver(function () {
+      var cur = document.documentElement.getAttribute('lang') || 'he';
+      if (cur === wizLang || S.done) { return; }
+      wizLang = cur;
+      shell();
+      render();
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+  }
 })();

@@ -102,9 +102,13 @@
     // גלריה קלאסית — פריסה אוטומטית לפי מספר התמונות; לחיצה פותחת לייטבוקס עם כיתוב, מונה וחיצים
     var gal  = document.getElementById('projGallery');
     var grid = document.getElementById('pjGrid');
+    function capOf(raw) {
+      var name = pick(document.documentElement.getAttribute('lang') || 'he').name;
+      return window.gmPhotoCaption ? window.gmPhotoCaption(raw || name, name) : (raw || name);
+    }
     var list = (d.images || []).map(function (it) {
       var o = typeof it === 'string' ? { src: it } : it;
-      return { src: o.src, alt: o.alt || pick('he').name, width: o.width, height: o.height };
+      return { src: o.src, alt: o.alt || '', width: o.width, height: o.height };
     });
     if (gal && grid && list.length) {
       var n = list.length;
@@ -118,15 +122,15 @@
         var btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'pj-photo';
-        btn.setAttribute('aria-label', 'הגדלת תמונה: ' + o.alt);
+        btn.setAttribute('aria-label', window.gmFill ? window.gmFill('pm_zoom_named', { name: capOf(o.alt) }, 'הגדלת תמונה: {name}') : ('הגדלת תמונה: ' + capOf(o.alt)));
         var im = document.createElement('img');
-        im.src = o.src; im.alt = o.alt;
+        im.src = o.src; im.alt = capOf(o.alt);
         if (o.width)  { im.width  = o.width; }
         if (o.height) { im.height = o.height; }
         im.loading = 'lazy'; im.decoding = 'async';
         btn.appendChild(im);
         var cap = document.createElement('figcaption');
-        cap.textContent = o.alt;
+        cap.textContent = capOf(o.alt);
         fig.appendChild(btn); fig.appendChild(cap);
         grid.appendChild(fig);
         figs.push(fig);
@@ -152,23 +156,32 @@
       lb.hidden = true;
       lb.setAttribute('role', 'dialog');
       lb.setAttribute('aria-modal', 'true');
-      lb.setAttribute('aria-label', 'גלריית הפרויקט');
+      function lbLabel(key, fb) { return window.gmT ? window.gmT(key, fb) : fb; }
+      lb.setAttribute('aria-label', lbLabel('lb_gallery', 'גלריית הפרויקט'));
       lb.innerHTML =
         '<div class="pj-lb__backdrop" data-close></div>' +
-        '<button type="button" class="pj-lb__x" data-close aria-label="סגירה">&times;</button>' +
-        '<button type="button" class="pj-lb__nav pj-lb__prev" aria-label="הקודמת"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>' +
-        '<button type="button" class="pj-lb__nav pj-lb__next" aria-label="הבאה"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>' +
+        '<button type="button" class="pj-lb__x" data-close>&times;</button>' +
+        '<button type="button" class="pj-lb__nav pj-lb__prev"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>' +
+        '<button type="button" class="pj-lb__nav pj-lb__next"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>' +
         '<figure class="pj-lb__fig"><img alt=""><figcaption></figcaption><div class="pj-lb__count" dir="ltr"></div></figure>';
       document.body.appendChild(lb);
       var lbImg = lb.querySelector('img'), lbCap = lb.querySelector('figcaption'), lbCnt = lb.querySelector('.pj-lb__count');
       var cur = 0, from = null;
 
+      function paintLb() {
+        lb.setAttribute('aria-label', lbLabel('lb_gallery', 'גלריית הפרויקט'));
+        lb.querySelector('.pj-lb__x').setAttribute('aria-label', lbLabel('lb_close', 'סגירה'));
+        lb.querySelector('.pj-lb__prev').setAttribute('aria-label', lbLabel('lb_prev', 'הקודמת'));
+        lb.querySelector('.pj-lb__next').setAttribute('aria-label', lbLabel('lb_next', 'הבאה'));
+      }
       function show(i) {
         cur = (i + n) % n;
+        var alt = capOf(list[cur].alt);
         lbImg.src = list[cur].src;
-        lbImg.alt = list[cur].alt;
-        lbCap.textContent = list[cur].alt;
+        lbImg.alt = alt;
+        lbCap.textContent = alt;
         lbCnt.textContent = (cur + 1) + ' / ' + n;
+        paintLb();
       }
       function openLightbox(i, trigger) {
         from = trigger;
@@ -214,7 +227,22 @@
 
     // החלפת שפה: i18n.js מעדכן את lang על <html> — מציירים מחדש את תוכן הלקוח
     if ('MutationObserver' in window) {
-      new MutationObserver(render).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+      new MutationObserver(function () {
+        render();
+        if (grid) {
+          var figs = grid.querySelectorAll('.pj-fig');
+          Array.prototype.forEach.call(figs, function (fig, i) {
+            if (!list[i]) { return; }
+            var alt = capOf(list[i].alt);
+            var btn = fig.querySelector('button');
+            var im = fig.querySelector('img');
+            var cap = fig.querySelector('figcaption');
+            if (btn) { btn.setAttribute('aria-label', window.gmFill ? window.gmFill('pm_zoom_named', { name: alt }, 'הגדלת תמונה: {name}') : alt); }
+            if (im) { im.alt = alt; }
+            if (cap) { cap.textContent = alt; }
+          });
+        }
+      }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
     }
   });
 
