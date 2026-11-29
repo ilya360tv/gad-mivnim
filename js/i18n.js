@@ -38,12 +38,17 @@
     nav_in_progress:   { he: 'פרויקטים בביצוע', ru: 'Текущие проекты', en: 'Projects in Progress', fr: 'Projets en cours' },
     nav_careers:       { he: 'דרושים', ru: 'Вакансии', en: 'Careers', fr: 'Recrutement' },
     nav_menu:          { he: 'תפריט', ru: 'Меню', en: 'Menu', fr: 'Menu' },
+    lang_opt_he: { he: 'עברית', en: 'Hebrew', ru: 'Иврит', fr: 'Hébreu' },
+    lang_opt_en: { he: 'English', en: 'English', ru: 'Английский', fr: 'Anglais' },
+    lang_opt_ru: { he: 'Русский', en: 'Russian', ru: 'Русский', fr: 'Russe' },
+    lang_opt_fr: { he: 'Français', en: 'French', ru: 'Французский', fr: 'Français' },
     /* ----- פרויקטים בביצוע ----- */
     ip_lead:     { he: 'פרויקטים שנמצאים כעת בעבודה - מתעדכן באופן שוטף', ru: 'Проекты, над которыми мы работаем сейчас — обновляется регулярно', en: 'Projects currently under construction — updated regularly', fr: 'Projets actuellement en cours de réalisation — mis à jour régulièrement' },
     ip_status:   { he: 'בביצוע', ru: 'В работе', en: 'In Progress', fr: 'En cours' },
     ip_name:     { he: 'שם הפרויקט', ru: 'Название проекта', en: 'Project name', fr: 'Nom du projet' },
     ip_loc:      { he: 'מיקום', ru: 'Местоположение', en: 'Location', fr: 'Emplacement' },
     ip_progress: { he: 'התקדמות', ru: 'Ход работ', en: 'Progress', fr: 'Avancement' },
+    ip_bar: { he: 'התקדמות הפרויקט', en: 'Project progress', ru: 'Ход проекта', fr: 'Avancement du projet' },
 
     /* ----- דרושים ----- */
     car_title:  { he: 'בואו לבנות איתנו', ru: 'Стройте вместе с нами', en: 'Come Build With Us', fr: 'Venez construire avec nous' },
@@ -67,6 +72,8 @@
     car_contractor_s: { he: 'מאגר קבלני הבית והמכרזים של הקבוצה', ru: 'База подрядчиков и тендеры группы', en: 'The group’s contractor pool and tenders', fr: 'Le réseau d’entrepreneurs et les appels d’offres du groupe' },
     cj_note: { he: 'ההצטרפות מוגבלת ובאישור החברה בלבד. לאחר אישור ותשלום המנוי תקבלו קוד משתמש לכניסה למכרזים.', ru: 'Количество мест ограничено, вступление – только с одобрения компании. После одобрения и оплаты подписки вы получите код пользователя для входа в тендеры.', en: 'Membership is limited and subject to company approval. After approval and subscription payment you will receive a user code for the tenders area.', fr: 'L’adhésion est limitée et soumise à l’approbation de l’entreprise. Après approbation et paiement de l’abonnement, vous recevrez un code utilisateur pour accéder aux appels d’offres.' },
     car_f_years: { he: 'ניסיון בשנים', ru: 'Опыт (лет)', en: 'Years of experience', fr: 'Années d’expérience' },
+    car_err_years: { he: 'יש למלא ניסיון בשנים', en: 'Please enter years of experience', ru: 'Укажите опыт в годах', fr: 'Veuillez indiquer les années d’expérience' },
+    car_err_years_n: { he: 'יש להזין מספר שנים בין 0 ל-60', en: 'Enter a number of years between 0 and 60', ru: 'Введите число лет от 0 до 60', fr: 'Saisissez un nombre d’années entre 0 et 60' },
     car_f_area: { he: 'אזור עבודה', ru: 'Район работы', en: 'Work area', fr: 'Zone de travail' },
     car_f_area_ph: { he: 'לדוגמה: השרון, מרכז', ru: 'например: Шарон, Центр', en: 'e.g. Sharon, Center', fr: 'ex. : Sharon, Centre' },
     car_team_submit: { he: 'הגשת בקשה', ru: 'Отправить заявку', en: 'Submit request', fr: 'Envoyer la demande' },
@@ -107,6 +114,10 @@
     tn_login_title: { he: 'כניסה לאזור קבלני הבית', ru: 'Вход в зону подрядчиков', en: 'Sign in to the contractors area', fr: 'Connexion à l\'espace entrepreneurs' },
     tn_login_user: { he: 'קוד משתמש', ru: 'Код пользователя', en: 'User code', fr: 'Code utilisateur' },
     tn_login_pass: { he: 'סיסמה', ru: 'Пароль', en: 'Password', fr: 'Mot de passe' },
+    tn_need_code: { he: 'יש להזין קוד משתמש', en: 'Please enter your user code', ru: 'Введите код пользователя', fr: 'Veuillez saisir le code utilisateur' },
+    tn_need_pass: { he: 'יש להזין סיסמה', en: 'Please enter your password', ru: 'Введите пароль', fr: 'Veuillez saisir le mot de passe' },
+    tn_pass_len: { he: 'הסיסמה חייבת להכיל לפחות 8 תווים', en: 'The password must contain at least 8 characters', ru: 'Пароль должен содержать не менее 8 символов', fr: 'Le mot de passe doit contenir au moins 8 caractères' },
+    tn_pass_match: { he: 'הסיסמאות אינן זהות', en: 'The passwords do not match', ru: 'Пароли не совпадают', fr: 'Les mots de passe ne correspondent pas' },
     tn_show_pass: { he: 'הצגת סיסמה', ru: 'Показать пароль', en: 'Show password', fr: 'Afficher le mot de passe' },
     tn_hide_pass: { he: 'הסתרת סיסמה', ru: 'Скрыть пароль', en: 'Hide password', fr: 'Masquer le mot de passe' },
     tn_forgot: { he: 'שכחתי סיסמה', ru: 'Забыли пароль?', en: 'Forgot password', fr: 'Mot de passe oublié' },
@@ -214,7 +225,7 @@
     hero_soon:    { he: 'בקרוב', ru: 'Скоро', en: 'Coming Soon', fr: 'Bientôt' },
 
     /* ----- Hero ----- */
-    hero_title:    { he: '<img class="hero-title__logo" src="images/gad_mivnim_logo.svg" alt="GAD MIVNIM גד מבנים" width="256" height="256" decoding="async"> בכל מקום במפה', ru: '<img class="hero-title__logo" src="images/gad_mivnim_logo.svg" alt="GAD MIVNIM גד מבנים" width="256" height="256" decoding="async"> везде на карте', en: '<img class="hero-title__logo" src="images/gad_mivnim_logo.svg" alt="GAD MIVNIM גד מבנים" width="256" height="256" decoding="async"> Everywhere on the Map', fr: '<img class="hero-title__logo" src="images/gad_mivnim_logo.svg" alt="GAD MIVNIM גד מבנים" width="256" height="256" decoding="async"> Partout sur la carte' },
+    hero_title:    { he: '<img class="hero-title__logo" src="images/gad_mivnim_logo.svg" alt="GAD MIVNIM גד מבנים" width="256" height="256" decoding="async"> בכל מקום במפה', ru: '<img class="hero-title__logo" src="images/gad_mivnim_logo.svg" alt="GAD MIVNIM" width="256" height="256" decoding="async"> везде на карте', en: '<img class="hero-title__logo" src="images/gad_mivnim_logo.svg" alt="GAD MIVNIM" width="256" height="256" decoding="async"> Everywhere on the Map', fr: '<img class="hero-title__logo" src="images/gad_mivnim_logo.svg" alt="GAD MIVNIM" width="256" height="256" decoding="async"> Partout sur la carte' },
     hero_subtitle: { he: 'משנים את הדרך לבנייה נכונה !', ru: 'Меняем подход к правильному строительству!', en: 'Changing the way to build right!', fr: 'Nous changeons la voie vers une construction juste !' },
     hero_showroom: { he: 'לרשותכם אולם תצוגה לתצוגות בנייה ועיצובים', ru: 'К вашим услугам шоурум строительства и дизайна', en: 'A construction & design showroom at your service', fr: 'Un showroom de construction et de design à votre disposition' },
     hero_location: { he: 'הרצליה ישראל | HERZLIYA ISRAEL', ru: 'Герцлия, Израиль', en: 'Herzliya, Israel', fr: 'Herzliya, Israël' },
@@ -782,6 +793,18 @@
     document.querySelectorAll('[data-i18n-aria]').forEach(function (el) {
       var entry = T[el.getAttribute('data-i18n-aria')];
       if (entry && entry[lang] != null) { el.setAttribute('aria-label', entry[lang].replace(/<[^>]+>/g, '')); }
+    });
+
+    document.querySelectorAll('[data-i18n-alt]').forEach(function (el) {
+      var entry = T[el.getAttribute('data-i18n-alt')];
+      if (entry && entry[lang] != null) { el.setAttribute('alt', entry[lang].replace(/<[^>]+>/g, '')); }
+    });
+
+    // תמונה ליד כותרת מתורגמת: הטקסט החלופי = הכותרת (לא כיתוב עברי מהמסד)
+    document.querySelectorAll('.gm-item, .pt-item').forEach(function (card) {
+      var img = card.querySelector('img');
+      var title = card.querySelector('.gm-title[data-i18n], strong[data-i18n], [data-i18n].gm-title');
+      if (img && title && title.textContent.trim()) { img.alt = title.textContent.trim(); }
     });
 
     var label = document.getElementById('langLabel');
