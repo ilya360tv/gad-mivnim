@@ -88,20 +88,21 @@
     /* ---------- בניית ה-DOM ---------- */
     root = document.createElement('div');
     root.className = 'gmpr-root';
+    function adT(key, fb) { return window.gmT ? window.gmT(key, fb) : fb; }
     root.innerHTML =
       '<div class="gmpr-backdrop" hidden></div>' +
       '<div class="gmpr-card" data-state="min" tabindex="-1" hidden>' +
         '<div class="gmpr-bar">' +
           '<span class="gmpr-spacer"></span>' +
-          '<span class="gmpr-label">פרסומת</span>' +
-          '<button type="button" class="gmpr-btn gmpr-pause" aria-label="השהיית החלפת הפרסומות">⏸</button>' +
-          (multi ? '<button type="button" class="gmpr-btn gmpr-next" aria-label="לפרסומת הבאה">›</button>' : '') +
-          '<button type="button" class="gmpr-btn gmpr-shrink" aria-label="הקטנת החלון">הקטנה ⤡</button>' +
-          '<button type="button" class="gmpr-btn gmpr-close" aria-label="סגירה">✕</button>' +
+          '<span class="gmpr-label"></span>' +
+          '<button type="button" class="gmpr-btn gmpr-pause">⏸</button>' +
+          (multi ? '<button type="button" class="gmpr-btn gmpr-next">›</button>' : '') +
+          '<button type="button" class="gmpr-btn gmpr-shrink"></button>' +
+          '<button type="button" class="gmpr-btn gmpr-close">✕</button>' +
         '</div>' +
         '<div class="gmpr-media"></div>' +
       '</div>' +
-      '<button type="button" class="gmpr-tab" hidden aria-label="פתיחת הפרסומות">פרסומות ▲</button>';
+      '<button type="button" class="gmpr-tab" hidden></button>';
     document.body.appendChild(root);
     backdrop = root.querySelector('.gmpr-backdrop');
     card = root.querySelector('.gmpr-card');
@@ -115,7 +116,7 @@
       var el = document.createElement('div');
       el.className = 'gmpr-slide';
       el.setAttribute('role', 'group');
-      el.setAttribute('aria-label', a.title || 'פרסומת');             // השם הנגיש של הפרסומת (הכותרת לא מוצגת באתר)
+      el.setAttribute('aria-label', a.title || adT('ad_badge', 'פרסומת'));             // השם הנגיש של הפרסומת (הכותרת לא מוצגת באתר)
       el.setAttribute('aria-hidden', 'true');
       var href = safeHref(a.link_url);
       var inner;
@@ -161,15 +162,15 @@
       var player = make('div', 'gmpr-player');
       player.tabIndex = 0;
       player.setAttribute('role', 'group');
-      player.setAttribute('aria-label', 'נגן הפרסומות');
+      player.setAttribute('aria-label', adT('ad_player', 'נגן הפרסומות'));
       player.appendChild(media);
-      player.appendChild(make('span', 'gmpr-badge', 'פרסומת'));
-      if (!INLINE) { player.insertAdjacentHTML('beforeend', btn('gmpr-fmin', 'מזעור הפרסומות', '<span aria-hidden="true">–</span>', 'מזעור')); }
+      player.appendChild(make('span', 'gmpr-badge', adT('ad_badge', 'פרסומת')));
+      if (!INLINE) { player.insertAdjacentHTML('beforeend', btn('gmpr-fmin', adT('ad_min', 'מזעור הפרסומות'), '<span aria-hidden="true">–</span>', adT('ad_min_tip', 'מזעור'))); }
       player.appendChild(make('div', 'gmpr-ctrl',
         '<div class="gmpr-prog" aria-hidden="true"><i></i><b></b></div><div class="gmpr-row">' +
-          btn('gmpr-yplay', 'עצירה', ICON.pause) + (multi ? btn('gmpr-ynext', 'פרסומת הבאה', ICON.next) : '') +
+          btn('gmpr-yplay', adT('ad_pause', 'עצירה'), ICON.pause) + (multi ? btn('gmpr-ynext', adT('ad_next', 'פרסומת הבאה'), ICON.next) : '') +
           '<bdi class="gmpr-time" dir="ltr"></bdi><span class="gmpr-gap"></span><bdi class="gmpr-count" dir="ltr"></bdi>' +
-          btn('gmpr-yfull', 'מסך מלא', ICON.full, 'הגדלה') + '</div>'));
+          btn('gmpr-yfull', adT('ad_full', 'מסך מלא'), ICON.full, adT('ad_full_tip', 'הגדלה')) + '</div>'));
       card.insertBefore(player, card.firstChild);
       var q = function (sel) { return card.querySelector(sel); };
       yt = { player: player, play: q('.gmpr-yplay'), full: q('.gmpr-yfull'), time: q('.gmpr-time'), count: q('.gmpr-count'), fill: q('.gmpr-prog i'), dot: q('.gmpr-prog b') };
@@ -222,6 +223,10 @@
       card.style.setProperty('--yt-x', (ink.left - origin).toFixed(2) + 'px');
     }
     buildPlayer();
+    applyAdLabels();
+    if ('MutationObserver' in window) {
+      new MutationObserver(applyAdLabels).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+    }
 
     function mediaSrcOf(i) { return BUCKET_URL + ads[i].media_path; }
     function ensureLoaded(i, heavy) {
@@ -241,14 +246,41 @@
 
     /* ---------- הצגת פרסומת + סיבוב ---------- */
     function visibleNow() { return (state === 'large' || state === 'float' || state === 'inline') && !document.hidden && !gated; }
+    function applyAdLabels() {
+      var label = root.querySelector('.gmpr-label');
+      if (label) { label.textContent = adT('ad_badge', 'פרסומת'); }
+      var badge = root.querySelector('.gmpr-badge');
+      if (badge) { badge.textContent = adT('ad_badge', 'פרסומת'); }
+      if (tab) {
+        tab.textContent = adT('ad_tab', 'פרסומות ▲');
+        tab.setAttribute('aria-label', adT('ad_open', 'פתיחת הפרסומות'));
+      }
+      var shrink = root.querySelector('.gmpr-shrink');
+      if (shrink) {
+        shrink.textContent = adT('ad_shrink_btn', 'הקטנה ⤡');
+        shrink.setAttribute('aria-label', adT('ad_shrink', 'הקטנת החלון'));
+      }
+      var x = root.querySelector('.gmpr-close');
+      if (x) { x.setAttribute('aria-label', adT('lb_close', 'סגירה')); }
+      var nxt = root.querySelector('.gmpr-next');
+      if (nxt) { nxt.setAttribute('aria-label', adT('ad_next', 'פרסומת הבאה')); }
+      var fmin = root.querySelector('.gmpr-fmin');
+      if (fmin) { fmin.setAttribute('aria-label', adT('ad_min', 'מזעור הפרסומות')); fmin.title = adT('ad_min_tip', 'מזעור'); }
+      var ynext = root.querySelector('.gmpr-ynext');
+      if (ynext) { ynext.setAttribute('aria-label', adT('ad_next', 'פרסומת הבאה')); ynext.title = adT('ad_next', 'פרסומת הבאה'); }
+      var yfull = root.querySelector('.gmpr-yfull');
+      if (yfull) { yfull.setAttribute('aria-label', adT('ad_full', 'מסך מלא')); yfull.title = adT('ad_full_tip', 'הגדלה'); }
+      if (yt && yt.player) { yt.player.setAttribute('aria-label', adT('ad_player', 'נגן הפרסומות')); }
+      updatePauseBtn();
+    }
     function updatePauseBtn() {
       btnPause.textContent = paused ? '▶' : '⏸';
-      btnPause.setAttribute('aria-label', paused ? 'הפעלת החלפת הפרסומות' : 'השהיית החלפת הפרסומות');
+      btnPause.setAttribute('aria-label', adT(paused ? 'ad_play_rot' : 'ad_pause_rot', paused ? 'הפעלת החלפת הפרסומות' : 'השהיית החלפת הפרסומות'));
       btnPause.setAttribute('aria-pressed', paused ? 'true' : 'false');
       if (yt) {
         yt.play.innerHTML = paused ? ICON.play : ICON.pause;
-        yt.play.setAttribute('aria-label', paused ? 'הפעלה' : 'עצירה');
-        yt.play.title = paused ? 'הפעלה' : 'עצירה';
+        yt.play.setAttribute('aria-label', adT(paused ? 'ad_play' : 'ad_pause', paused ? 'הפעלה' : 'עצירה'));
+        yt.play.title = adT(paused ? 'ad_play' : 'ad_pause', paused ? 'הפעלה' : 'עצירה');
       }
     }
     function showAd(i) {
@@ -365,9 +397,9 @@
     }
     function setRole() {
       if (state === 'large') {
-        card.setAttribute('role', 'dialog'); card.setAttribute('aria-modal', 'true'); card.setAttribute('aria-label', 'פרסומת');
+        card.setAttribute('role', 'dialog'); card.setAttribute('aria-modal', 'true'); card.setAttribute('aria-label', adT('ad_badge', 'פרסומת'));
       } else {
-        card.setAttribute('role', 'region'); card.removeAttribute('aria-modal'); card.setAttribute('aria-label', 'פרסומות');
+        card.setAttribute('role', 'region'); card.removeAttribute('aria-modal'); card.setAttribute('aria-label', adT('ad_tab', 'פרסומות').replace(' ▲', ''));
       }
     }
     function toLarge(animate) {

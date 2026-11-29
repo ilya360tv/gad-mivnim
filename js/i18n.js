@@ -12,7 +12,8 @@
   var DOC_TITLE = {
     he: 'GAD MIVNIM | גד מבנים — בכל מקום במפה',
     ru: 'GAD MIVNIM — везде на карте',
-    en: 'GAD MIVNIM — Everywhere on the Map'
+    en: 'GAD MIVNIM — Everywhere on the Map',
+    fr: 'GAD MIVNIM — Partout sur la carte'
   };
 
   var T = {
@@ -216,7 +217,7 @@
     hero_title:    { he: '<img class="hero-title__logo" src="images/gad_mivnim_logo.svg" alt="GAD MIVNIM גד מבנים" width="256" height="256" decoding="async"> בכל מקום במפה', ru: '<img class="hero-title__logo" src="images/gad_mivnim_logo.svg" alt="GAD MIVNIM גד מבנים" width="256" height="256" decoding="async"> везде на карте', en: '<img class="hero-title__logo" src="images/gad_mivnim_logo.svg" alt="GAD MIVNIM גד מבנים" width="256" height="256" decoding="async"> Everywhere on the Map', fr: '<img class="hero-title__logo" src="images/gad_mivnim_logo.svg" alt="GAD MIVNIM גד מבנים" width="256" height="256" decoding="async"> Partout sur la carte' },
     hero_subtitle: { he: 'משנים את הדרך לבנייה נכונה !', ru: 'Меняем подход к правильному строительству!', en: 'Changing the way to build right!', fr: 'Nous changeons la voie vers une construction juste !' },
     hero_showroom: { he: 'לרשותכם אולם תצוגה לתצוגות בנייה ועיצובים', ru: 'К вашим услугам шоурум строительства и дизайна', en: 'A construction & design showroom at your service', fr: 'Un showroom de construction et de design à votre disposition' },
-    hero_location: { he: 'הרצליה ישראל | HERZLIYA ISRAEL', ru: 'הרצליה ישראל | HERZLIYA ISRAEL', en: 'הרצליה ישראל | HERZLIYA ISRAEL', fr: 'הרצליה ישראל | HERZLIYA ISRAEL' },
+    hero_location: { he: 'הרצליה ישראל | HERZLIYA ISRAEL', ru: 'Герцлия, Израиль', en: 'Herzliya, Israel', fr: 'Herzliya, Israël' },
     hero_podcast:  { he: 'פודקאסט | אנשים משתפים', ru: 'Подкаст | Люди делятся', en: 'Podcast | People Share', fr: 'Podcast | Les gens partagent' },
 
     /* ----- אודות הקבוצה ----- */
@@ -459,12 +460,298 @@
     /* ----- Footer ----- */
     footer_l1:  { he: 'מקווים שהנהנתם לצפות באתר הבית שלנו', ru: 'Надеемся, вам понравился наш домашний сайт', en: 'We hope you enjoyed viewing our home site', fr: 'Nous espérons que vous avez apprécié la visite de notre site maison' },
     footer_l2:  { he: 'נשמח לראותם בין קהל לקוחותינו וממשפחת <bdi>G A D MIVNIM</bdi> בכל מקום במפה', ru: 'Будем рады видеть вас среди наших клиентов и семьи G A D MIVNIM — везде на карте', en: 'We would be glad to see you among our clients and the G A D MIVNIM family — everywhere on the map', fr: 'Nous serons ravis de vous compter parmi nos clients et la famille <bdi>G A D MIVNIM</bdi> — partout sur la carte' },
-    footer_copy:{ he: '*** כל הזכויות שמורת לחברת גד מבנים בע"מ ואין לאף אדם או גוף כלשהו לעשות שום שימוש במוצג באתר לשום עניין ודבר.', ru: '*** Все права принадлежат компании «Гад Мивним» Лтд. Никто не вправе использовать представленное на сайте в каких-либо целях.', en: '*** All rights reserved to Gad Mivnim Ltd. No person or entity may make any use of what is presented on this site for any matter.', fr: '*** Tous droits réservés à la société Gad Mivnim Ltd. Aucune personne ni entité n’est autorisée à faire quelque usage que ce soit de ce qui est présenté sur le site, à quelque fin que ce soit.' }
+    footer_copy:{ he: '*** כל הזכויות שמורת לחברת גד מבנים בע"מ ואין לאף אדם או גוף כלשהו לעשות שום שימוש במוצג באתר לשום עניין ודבר.', ru: '*** Все права принадлежат компании «Гад Мивним» Лтд. Никто не вправе использовать представленное на сайте в каких-либо целях.', en: '*** All rights reserved to Gad Mivnim Ltd. No person or entity may make any use of what is presented on this site for any matter.', fr: '*** Tous droits réservés à la société Gad Mivnim Ltd. Aucune personne ni entité n’est autorisée à faire quelque usage que ce soit de ce qui est présenté sur le site, à quelque fin que ce soit.' },
+
+    /* ----- מעטפת: דילוג, תפריט, כיתובי תמונות, פרסומות, נגישות ----- */
+    skip: { he: 'דילוג לתוכן', en: 'Skip to content', ru: 'К содержанию', fr: 'Aller au contenu' },
+    logo_home: { he: 'GAD MIVNIM — דף הבית', en: 'GAD MIVNIM — Home', ru: 'GAD MIVNIM — Главная', fr: 'GAD MIVNIM — Accueil' },
+    nav_open: { he: 'פתיחת תפריט', en: 'Open menu', ru: 'Открыть меню', fr: 'Ouvrir le menu' },
+    nav_close: { he: 'סגירת תפריט', en: 'Close menu', ru: 'Закрыть меню', fr: 'Fermer le menu' },
+    nav_main: { he: 'תפריט ראשי', en: 'Main menu', ru: 'Главное меню', fr: 'Menu principal' },
+    lb_close: { he: 'סגירה', en: 'Close', ru: 'Закрыть', fr: 'Fermer' },
+    lb_prev: { he: 'הקודמת', en: 'Previous', ru: 'Предыдущая', fr: 'Précédente' },
+    lb_next: { he: 'הבאה', en: 'Next', ru: 'Следующая', fr: 'Suivante' },
+    lb_gallery: { he: 'גלריית הפרויקט', en: 'Project gallery', ru: 'Галерея проекта', fr: 'Galerie du projet' },
+    pm_zoom: { he: 'הגדלת תמונה {n} מתוך {m}', en: 'Enlarge photo {n} of {m}', ru: 'Увеличить фото {n} из {m}', fr: 'Agrandir la photo {n} sur {m}' },
+    pm_zoom_named: { he: 'הגדלת תמונה: {name}', en: 'Enlarge photo: {name}', ru: 'Увеличить фото: {name}', fr: 'Agrandir la photo : {name}' },
+    photo_word: { he: 'תמונה', en: 'photo', ru: 'фото', fr: 'photo' },
+
+    ad_badge: { he: 'פרסומת', en: 'Ad', ru: 'Реклама', fr: 'Publicité' },
+    ad_tab: { he: 'פרסומות ▲', en: 'Ads ▲', ru: 'Реклама ▲', fr: 'Pubs ▲' },
+    ad_open: { he: 'פתיחת הפרסומות', en: 'Open ads', ru: 'Открыть рекламу', fr: 'Ouvrir les publicités' },
+    ad_min: { he: 'מזעור הפרסומות', en: 'Minimize ads', ru: 'Свернуть рекламу', fr: 'Réduire les publicités' },
+    ad_min_tip: { he: 'מזעור', en: 'Minimize', ru: 'Свернуть', fr: 'Réduire' },
+    ad_pause_rot: { he: 'השהיית החלפת הפרסומות', en: 'Pause ad rotation', ru: 'Пауза смены рекламы', fr: 'Pause du défilement' },
+    ad_play_rot: { he: 'הפעלת החלפת הפרסומות', en: 'Resume ad rotation', ru: 'Продолжить смену рекламы', fr: 'Reprendre le défilement' },
+    ad_next: { he: 'פרסומת הבאה', en: 'Next ad', ru: 'Следующая реклама', fr: 'Publicité suivante' },
+    ad_shrink: { he: 'הקטנת החלון', en: 'Shrink the window', ru: 'Уменьшить окно', fr: 'Réduire la fenêtre' },
+    ad_shrink_btn: { he: 'הקטנה ⤡', en: 'Shrink ⤡', ru: 'Меньше ⤡', fr: 'Réduire ⤡' },
+    ad_player: { he: 'נגן הפרסומות', en: 'Ad player', ru: 'Проигрыватель рекламы', fr: 'Lecteur de publicités' },
+    ad_pause: { he: 'עצירה', en: 'Pause', ru: 'Пауза', fr: 'Pause' },
+    ad_play: { he: 'הפעלה', en: 'Play', ru: 'Воспроизведение', fr: 'Lecture' },
+    ad_full: { he: 'מסך מלא', en: 'Full screen', ru: 'На весь экран', fr: 'Plein écran' },
+    ad_full_tip: { he: 'הגדלה', en: 'Enlarge', ru: 'Увеличить', fr: 'Agrandir' },
+
+    fe_phone: { he: 'מספר טלפון לא תקין – יש להזין 10 ספרות (⁦05X-XXXXXXX⁩)', en: 'Invalid phone number – enter 10 digits (⁦05X-XXXXXXX⁩)', ru: 'Неверный номер телефона — введите 10 цифр (⁦05X-XXXXXXX⁩)', fr: 'Numéro de téléphone invalide – saisissez 10 chiffres (⁦05X-XXXXXXX⁩)' },
+    fe_email: { he: 'כתובת דוא"ל לא תקינה', en: 'Invalid email address', ru: 'Неверный адрес эл. почты', fr: 'Adresse e-mail invalide' },
+    fe_required: { he: 'שדה חובה', en: 'Required field', ru: 'Обязательное поле', fr: 'Champ obligatoire' },
+    fe_fill: { he: 'יש למלא {x}', en: 'Please fill in {x}', ru: 'Заполните поле «{x}»', fr: 'Veuillez renseigner {x}' },
+    fe_fix_one: { he: 'יש לתקן שדה אחד', en: 'Please correct 1 field', ru: 'Исправьте 1 поле', fr: 'Veuillez corriger 1 champ' },
+    fe_fix_n: { he: 'יש לתקן {n} שדות', en: 'Please correct {n} fields', ru: 'Исправьте {n} полей', fr: 'Veuillez corriger {n} champs' },
+
+    a11y_open: { he: 'פתיחת תפריט נגישות', en: 'Open accessibility menu', ru: 'Открыть меню доступности', fr: 'Ouvrir le menu d’accessibilité' },
+    a11y_close: { he: 'סגירת תפריט נגישות', en: 'Close accessibility menu', ru: 'Закрыть меню доступности', fr: 'Fermer le menu d’accessibilité' },
+    a11y_title: { he: 'תפריט נגישות', en: 'Accessibility menu', ru: 'Меню доступности', fr: 'Menu d’accessibilité' },
+    a11y_text: { he: 'גודל טקסט', en: 'Text size', ru: 'Размер текста', fr: 'Taille du texte' },
+    a11y_text_group: { he: 'שינוי גודל טקסט', en: 'Change text size', ru: 'Изменить размер текста', fr: 'Modifier la taille du texte' },
+    a11y_minus: { he: 'הקטנת טקסט', en: 'Decrease text size', ru: 'Уменьшить текст', fr: 'Réduire le texte' },
+    a11y_plus: { he: 'הגדלת טקסט', en: 'Increase text size', ru: 'Увеличить текст', fr: 'Agrandir le texte' },
+    a11y_size_now: { he: 'גודל נוכחי', en: 'Current size', ru: 'Текущий размер', fr: 'Taille actuelle' },
+    a11y_contrast: { he: 'ניגודיות גבוהה', en: 'High contrast', ru: 'Высокая контрастность', fr: 'Contraste élevé' },
+    a11y_gray: { he: 'גווני אפור', en: 'Grayscale', ru: 'Оттенки серого', fr: 'Niveaux de gris' },
+    a11y_links: { he: 'הדגשת קישורים', en: 'Highlight links', ru: 'Выделить ссылки', fr: 'Surligner les liens' },
+    a11y_font: { he: 'פונט קריא', en: 'Readable font', ru: 'Читаемый шрифт', fr: 'Police lisible' },
+    a11y_motion: { he: 'עצירת אנימציות', en: 'Stop animations', ru: 'Остановить анимации', fr: 'Arrêter les animations' },
+    a11y_cursor: { he: 'סמן גדול', en: 'Large cursor', ru: 'Крупный курсор', fr: 'Curseur agrandi' },
+    a11y_undo: { he: '↩ חזרה לשלב הקודם', en: '↩ Undo last step', ru: '↩ Шаг назад', fr: '↩ Revenir à l’étape précédente' },
+    a11y_reset: { he: 'איפוס — חזרה להגדרות המקוריות', en: 'Reset — back to the original settings', ru: 'Сброс — вернуться к исходным настройкам', fr: 'Réinitialiser — revenir aux réglages d’origine' },
+    a11y_statement: { he: 'הצהרת נגישות', en: 'Accessibility statement', ru: 'Заявление о доступности', fr: 'Déclaration d’accessibilité' },
+    a11y_stmt_close: { he: 'סגירת ההצהרה', en: 'Close the statement', ru: 'Закрыть заявление', fr: 'Fermer la déclaration' },
+    a11y_p1: { he: 'חברת <strong>גד מבנים בע"מ</strong> רואה חשיבות רבה במתן שירות שוויוני לכלל הלקוחות ובשיפור השירות הניתן לאנשים עם מוגבלות. אנו משקיעים מאמצים ומשאבים רבים בהנגשת אתר האינטרנט שלנו, מתוך אמונה שלכל אדם מגיעה הזכות לחיות בשוויון, בכבוד, בנוחות ובעצמאות.', en: '<strong>Gad Mivnim Ltd.</strong> attaches great importance to equal service for all clients and to improving the service offered to people with disabilities. We invest substantial effort and resources in making our website accessible, in the belief that every person has the right to live in equality, dignity, comfort and independence.', ru: 'Компания <strong>«Гад Мивним» Лтд.</strong> придаёт большое значение равному обслуживанию всех клиентов и улучшению сервиса для людей с инвалидностью. Мы вкладываем значительные усилия и ресурсы в доступность нашего сайта, исходя из убеждения, что каждый человек имеет право жить в равенстве, достоинстве, комфорте и независимости.', fr: 'La société <strong>Gad Mivnim Ltd.</strong> attache une grande importance à un service égal pour tous les clients et à l’amélioration du service offert aux personnes en situation de handicap. Nous investissons d’importants efforts et ressources pour rendre notre site accessible, convaincus que chacun a le droit de vivre dans l’égalité, la dignité, le confort et l’autonomie.' },
+    a11y_p2: { he: 'אתר זה עומד בדרישות תקנות שוויון זכויות לאנשים עם מוגבלות (התאמות נגישות לשירות), התשע"ג-2013, והונגש בהתאם לתקן הישראלי <strong>ת"י 5568</strong> לנגישות תכני אינטרנט ברמת AA, המבוסס על הנחיות <strong>WCAG 2.0</strong> של ארגון W3C.', en: 'This site meets the requirements of the Equal Rights for Persons with Disabilities Regulations (Service Accessibility Adjustments), 5773-2013, and has been made accessible according to Israeli Standard <strong>IS 5568</strong> for web content accessibility at level AA, based on the <strong>WCAG 2.0</strong> guidelines of the W3C.', ru: 'Этот сайт соответствует требованиям Правил о равных правах людей с инвалидностью (адаптация услуг), 5773-2013, и адаптирован по израильскому стандарту <strong>IS 5568</strong> доступности интернет-контента на уровне AA, основанному на рекомендациях <strong>WCAG 2.0</strong> консорциума W3C.', fr: 'Ce site répond aux exigences du règlement israélien sur l’égalité des droits des personnes handicapées (adaptations d’accessibilité du service), 5773-2013, et a été rendu accessible selon la norme israélienne <strong>IS 5568</strong> d’accessibilité des contenus web au niveau AA, fondée sur les règles <strong>WCAG 2.0</strong> du W3C.' },
+    a11y_p3: { he: 'באתר מוטמע תפריט נגישות המאפשר, בין היתר:', en: 'The site includes an accessibility menu that allows you, among other things, to:', ru: 'На сайте есть меню доступности, которое позволяет, в частности:', fr: 'Le site intègre un menu d’accessibilité qui permet notamment de :' },
+    a11y_li1: { he: 'הגדלה והקטנה של גודל הטקסט', en: 'Increase and decrease the text size', ru: 'Увеличивать и уменьшать размер текста', fr: 'Agrandir et réduire la taille du texte' },
+    a11y_li2: { he: 'הפעלת ניגודיות גבוהה וגווני אפור', en: 'Turn on high contrast and grayscale', ru: 'Включать высокую контрастность и оттенки серого', fr: 'Activer le contraste élevé et les niveaux de gris' },
+    a11y_li3: { he: 'הדגשת קישורים ומעבר לפונט קריא', en: 'Highlight links and switch to a readable font', ru: 'Выделять ссылки и переключаться на читаемый шрифт', fr: 'Surligner les liens et passer à une police lisible' },
+    a11y_li4: { he: 'עצירת אנימציות ותנועה באתר', en: 'Stop animations and motion on the site', ru: 'Останавливать анимации и движение на сайте', fr: 'Arrêter les animations et le mouvement sur le site' },
+    a11y_li5: { he: 'הגדלת סמן העכבר', en: 'Enlarge the mouse cursor', ru: 'Увеличивать курсор мыши', fr: 'Agrandir le curseur de la souris' },
+    a11y_li6: { he: 'ניווט מלא באמצעות מקלדת', en: 'Full keyboard navigation', ru: 'Полностью перемещаться с клавиатуры', fr: 'Naviguer entièrement au clavier' },
+    a11y_p4: { he: 'אנו ממשיכים במאמצים לשפר את נגישות האתר כחלק ממחויבותנו לאפשר שימוש בו עבור כלל האוכלוסייה, לרבות אנשים עם מוגבלות.', en: 'We continue working to improve the site’s accessibility, as part of our commitment to make it usable by the entire public, including people with disabilities.', ru: 'Мы продолжаем улучшать доступность сайта в рамках обязательства сделать его удобным для всех, включая людей с инвалидностью.', fr: 'Nous poursuivons nos efforts pour améliorer l’accessibilité du site, dans le cadre de notre engagement à le rendre utilisable par l’ensemble du public, y compris les personnes en situation de handicap.' },
+    a11y_p5: { he: '<strong>נתקלתם בבעיית נגישות?</strong> נשמח לקבל את פנייתכם. ניתן ליצור עמנו קשר באמצעות <a href="contact.html" class="js-a11y-close-to-contact">טופס יצירת הקשר</a> באתר, ואנו נטפל בפנייה בהקדם האפשרי.', en: '<strong>Found an accessibility problem?</strong> We would be glad to hear from you. You can reach us through the <a href="contact.html" class="js-a11y-close-to-contact">contact form</a> on the site, and we will handle your message as soon as we can.', ru: '<strong>Столкнулись с проблемой доступности?</strong> Будем рады вашему обращению. Свяжитесь с нами через <a href="contact.html" class="js-a11y-close-to-contact">форму обратной связи</a> на сайте, и мы ответим как можно скорее.', fr: '<strong>Vous avez rencontré un problème d’accessibilité ?</strong> Nous serons heureux de vous lire. Écrivez-nous via le <a href="contact.html" class="js-a11y-close-to-contact">formulaire de contact</a> du site, et nous traiterons votre message dès que possible.' },
+    a11y_updated: { he: 'הצהרת נגישות זו עודכנה בחודש יולי 2026.', en: 'This accessibility statement was updated in July 2026.', ru: 'Это заявление о доступности обновлено в июле 2026 года.', fr: 'Cette déclaration d’accessibilité a été mise à jour en juillet 2026.' },
+
+    /* ----- מדיניות פרטיות (טיוטה) ----- */
+    pv_draft: { he: 'טיוטה – לאישור עורך הדין', en: 'Draft – pending lawyer approval', ru: 'Черновик — на утверждение юриста', fr: 'Brouillon – en attente de validation juridique' },
+    pv_title: { he: 'מדיניות פרטיות – GAD MIVNIM', en: 'Privacy policy – GAD MIVNIM', ru: 'Политика конфиденциальности — GAD MIVNIM', fr: 'Politique de confidentialité – GAD MIVNIM' },
+    pv_note: { he: 'הנוסח שלהלן הוא מסגרת זמנית בלבד. הוא אינו הנוסח המחייב ויוחלף בנוסח שיאושר על ידי עורך הדין.', en: 'The text below is a temporary framework only. It is not the binding wording and will be replaced by a text approved by the lawyer.', ru: 'Текст ниже — лишь временная рамка. Он не является обязательной редакцией и будет заменён текстом, утверждённым юристом.', fr: 'Le texte ci-dessous n’est qu’un cadre provisoire. Il ne constitue pas la rédaction contraignante et sera remplacé par un texte approuvé par l’avocat.' },
+    pv_h1: { he: '1. איזה מידע נאסף', en: '1. What information is collected', ru: '1. Какие данные собираются', fr: '1. Quelles informations sont collectées' },
+    pv_p1: { he: '[לאישור עורך הדין] פרטים שנמסרים בטפסי האתר: שם, טלפון, דוא"ל, כתובת, מספר זיהוי / ח.פ, תחומי עיסוק, מסמכים שהועלו, חתימה דיגיטלית, וכן כתובת IP וסוג הדפדפן בעת חתימה על ההסכם.', en: '[Pending lawyer approval] Details submitted in the site forms: name, phone, email, address, ID / company number, fields of work, uploaded documents, a digital signature, and the IP address and browser type at the time the agreement is signed.', ru: '[На утверждение юриста] Данные из форм сайта: имя, телефон, эл. почта, адрес, номер удостоверения / компании, сферы деятельности, загруженные документы, цифровая подпись, а также IP-адрес и тип браузера в момент подписания соглашения.', fr: '[En attente de validation juridique] Informations transmises dans les formulaires du site : nom, téléphone, e-mail, adresse, numéro d’identité / de société, domaines d’activité, documents téléversés, signature numérique, ainsi que l’adresse IP et le type de navigateur au moment de la signature de l’accord.' },
+    pv_h2: { he: '2. לשם מה המידע משמש', en: '2. What the information is used for', ru: '2. Для чего используются данные', fr: '2. À quoi servent les informations' },
+    pv_p2: { he: '[לאישור עורך הדין] בדיקת בקשות הצטרפות, ניהול מאגר קבלני הבית, יצירת קשר, תיעוד ההסכמה להסכם ההצטרפות.', en: '[Pending lawyer approval] Reviewing join requests, managing the home-contractors pool, getting in touch, and recording consent to the membership agreement.', ru: '[На утверждение юриста] Рассмотрение заявок на вступление, ведение базы подрядчиков, связь с вами и фиксация согласия с договором о присоединении.', fr: '[En attente de validation juridique] Examen des demandes d’adhésion, gestion du réseau d’entrepreneurs partenaires, prise de contact et preuve du consentement à l’accord d’adhésion.' },
+    pv_h3: { he: '3. שמירה ואבטחה', en: '3. Storage and security', ru: '3. Хранение и защита', fr: '3. Conservation et sécurité' },
+    pv_p3: { he: '[לאישור עורך הדין] המסמכים והחתימות נשמרים באחסון פרטי ונגישים רק למנהלי המערכת. פרטי כרטיס אשראי אינם נשמרים באתר — התשלום מתבצע בעמוד מאובטח של חברת הסליקה.', en: '[Pending lawyer approval] Documents and signatures are kept in private storage and are accessible only to the system administrators. Card details are not stored on the site — payment takes place on the secure page of the payment company.', ru: '[На утверждение юриста] Документы и подписи хранятся в закрытом хранилище и доступны только администраторам системы. Данные банковской карты на сайте не сохраняются — оплата проходит на защищённой странице платёжной компании.', fr: '[En attente de validation juridique] Les documents et les signatures sont conservés dans un stockage privé, accessible aux seuls administrateurs. Les données de carte bancaire ne sont pas enregistrées sur le site — le paiement s’effectue sur la page sécurisée du prestataire de paiement.' },
+    pv_h4: { he: '4. מסירת מידע לצד שלישי', en: '4. Sharing information with third parties', ru: '4. Передача данных третьим лицам', fr: '4. Communication à des tiers' },
+    pv_p4: { he: '[לאישור עורך הדין]', en: '[Pending lawyer approval]', ru: '[На утверждение юриста]', fr: '[En attente de validation juridique]' },
+    pv_h5: { he: '5. זכויות עיון, תיקון ומחיקה', en: '5. Rights to access, correct and delete', ru: '5. Права на доступ, исправление и удаление', fr: '5. Droits d’accès, de rectification et d’effacement' },
+    pv_p5: { he: '[לאישור עורך הדין] לפניות: [כתובת דוא"ל לפניות פרטיות] · טלפון 05X-XXXXXXX', en: '[Pending lawyer approval] Contact: [privacy email address] · phone 05X-XXXXXXX', ru: '[На утверждение юриста] Обращения: [адрес эл. почты по вопросам конфиденциальности] · телефон 05X-XXXXXXX', fr: '[En attente de validation juridique] Contact : [adresse e-mail confidentialité] · téléphone 05X-XXXXXXX' },
+    pv_h6: { he: '6. פרסומות בדף הבית', en: '6. Ads on the home page', ru: '6. Реклама на главной странице', fr: '6. Publicités sur la page d’accueil' },
+    pv_p6: { he: '[לאישור עורך הדין] בדף הבית מוצגות פרסומות של החברה ושל שותפיה, המסומנות כ\'פרסומת\'. לחיצה על פרסומת מעבירה לאתר המפרסם, שמדיניותו חלה עליו. הצגת הפרסומות אינה כרוכה באיסוף מידע עליכם.', en: '[Pending lawyer approval] The home page shows ads of the company and its partners, marked as an “Ad”. Clicking an ad takes you to the advertiser’s site, which has its own policy. Showing the ads does not involve collecting information about you.', ru: '[На утверждение юриста] На главной показываются объявления компании и её партнёров с пометкой «Реклама». Нажатие открывает сайт рекламодателя, на который распространяется его политика. Показ рекламы не связан со сбором сведений о вас.', fr: '[En attente de validation juridique] La page d’accueil affiche des publicités de la société et de ses partenaires, signalées comme « Publicité ». Un clic mène vers le site de l’annonceur, soumis à sa propre politique. L’affichage de ces publicités ne s’accompagne d’aucune collecte d’informations vous concernant.' },
+    pv_h7: { he: '7. אחסון פונקציונלי בדפדפן', en: '7. Functional storage in the browser', ru: '7. Функциональное хранение в браузере', fr: '7. Stockage fonctionnel dans le navigateur' },
+    pv_p7: { he: '[לאישור עורך הדין] האתר שומר בדפדפן שלכם, לצורך תפעול בלבד ובלי שליחה לשום גורם, נתונים כמו העדפות נגישות ושפה. בנוגע לחלון הפרסומות נשמרים שני נתונים נוספים ב-localStorage: גודל חלון הפרסומות שחושב לגודל המסך (gm:ads-geo) ומועד הפתיחה האחרון של החלון הגדול (gm:ads-large-at, בהגדרת תדירות של 24 שעות), וכן סימונים בזיכרון הזמני של הדפדפן (sessionStorage: gm:ads-state — מצב החלון (מוצג/ממוזער), הפרסומת הנוכחית והשנייה בסרטון בין עמודים באותו ביקור, gm:ads-list — רשימת הפרסומות לביקור, gm:ads-large-shown — החלון הגדול כבר הוצג בביקור הנוכחי). אין בהם מידע אישי.', en: '[Pending lawyer approval] The site stores data in your browser for operation only, and sends it nowhere — for example accessibility and language preferences. For the ad window, two further values are kept in localStorage: the ad-window size calculated for the screen (gm:ads-geo) and the last time the large window was opened (gm:ads-large-at, on a 24-hour cadence), plus markers in the browser’s temporary memory (sessionStorage: gm:ads-state — window state (shown/minimized), the current ad and the video position between pages in the same visit; gm:ads-list — the ads for this visit; gm:ads-large-shown — the large window was already shown in this visit). None of this is personal information.', ru: '[На утверждение юриста] Сайт сохраняет в вашем браузере, только для работы и никуда не отправляя, такие данные, как настройки доступности и языка. Для окна рекламы в localStorage хранятся ещё два значения: размер окна, рассчитанный под экран (gm:ads-geo), и время последнего открытия большого окна (gm:ads-large-at, с интервалом 24 часа), а также пометки во временной памяти браузера (sessionStorage: gm:ads-state — состояние окна (показано/свёрнуто), текущее объявление и секунда ролика между страницами одного визита; gm:ads-list — список объявлений визита; gm:ads-large-shown — большое окно уже показывалось в этом визите). Личных данных в них нет.', fr: '[En attente de validation juridique] Le site enregistre dans votre navigateur, uniquement pour fonctionner et sans rien transmettre, des données telles que les préférences d’accessibilité et de langue. Pour la fenêtre publicitaire, deux valeurs supplémentaires sont conservées dans localStorage : la taille de fenêtre calculée pour l’écran (gm:ads-geo) et l’heure de la dernière ouverture de la grande fenêtre (gm:ads-large-at, selon une cadence de 24 heures), ainsi que des repères dans la mémoire temporaire du navigateur (sessionStorage : gm:ads-state — état de la fenêtre (affichée/réduite), la publicité en cours et la seconde de la vidéo d’une page à l’autre au cours de la même visite ; gm:ads-list — la liste des publicités de la visite ; gm:ads-large-shown — la grande fenêtre a déjà été affichée lors de cette visite). Aucune de ces données n’est personnelle.' },
+    pv_updated: { he: 'עדכון אחרון: [תאריך]', en: 'Last updated: [date]', ru: 'Последнее обновление: [дата]', fr: 'Dernière mise à jour : [date]' },
+    pv_back: { he: '→ חזרה לאתר', en: '← Back to the site', ru: '← Назад на сайт', fr: '← Retour au site' },
+
+    /* ----- אשף קבלן הבית (ממשק). נוסח ההסכם עצמו נשאר בעברית — זה המסמך הנחתם. ----- */
+    cwz_s1: { he: 'פרטי קבלן הבית', en: 'Contractor details', ru: 'Данные подрядчика', fr: 'Coordonnées de l’entrepreneur' },
+    cwz_s2: { he: 'ההסכם והמסמכים', en: 'Agreement and documents', ru: 'Договор и документы', fr: 'Accord et documents' },
+    cwz_s3: { he: 'הסכמות וחתימה', en: 'Consents and signature', ru: 'Согласия и подпись', fr: 'Consentements et signature' },
+    cwz_s4: { he: 'סיכום והגשה', en: 'Summary and submit', ru: 'Сводка и отправка', fr: 'Récapitulatif et envoi' },
+    cwz_beta: { he: 'המערכת בהרצה – נוסח ההסכם טיוטה בבדיקת עורך דין', en: 'The system is in a trial run – the agreement text is a draft under legal review', ru: 'Система работает в пробном режиме — текст договора является черновиком на юридической проверке', fr: 'Le système est en phase de rodage – le texte de l’accord est un brouillon en cours d’examen juridique' },
+    cwz_back: { he: '→ הקודם', en: '← Back', ru: '← Назад', fr: '← Retour' },
+    cwz_next: { he: 'הבא ←', en: 'Next →', ru: 'Далее →', fr: 'Suivant →' },
+    cwz_prev_sec: { he: '→ לסעיף הקודם', en: '← Previous section', ru: '← Предыдущий раздел', fr: '← Section précédente' },
+    cwz_next_sec: { he: 'לסעיף הבא ←', en: 'Next section →', ru: 'Следующий раздел →', fr: 'Section suivante →' },
+    cwz_step: { he: 'שלב {n} מתוך {m} · {name}', en: 'Step {n} of {m} · {name}', ru: 'Шаг {n} из {m} · {name}', fr: 'Étape {n} sur {m} · {name}' },
+    cwz_step_short: { he: 'שלב {n} מתוך {m}', en: 'Step {n} of {m}', ru: 'Шаг {n} из {m}', fr: 'Étape {n} sur {m}' },
+    cwz_send: { he: 'שליחת הבקשה', en: 'Submit the request', ru: 'Отправить заявку', fr: 'Envoyer la demande' },
+    cwz_h1: { he: 'פרטי קבלן הבית', en: 'Contractor details', ru: 'Данные подрядчика', fr: 'Coordonnées de l’entrepreneur' },
+    cwz_lead1: { he: 'הפרטים ימולאו בסעיף 1 בהסכם ההצטרפות. את המסמכים תעלו בשלב הבא, בתוך ההסכם.', en: 'These details are filled into section 1 of the membership agreement. You will upload the documents in the next step, inside the agreement.', ru: 'Эти данные попадут в раздел 1 договора о присоединении. Документы вы загрузите на следующем шаге, внутри договора.', fr: 'Ces informations sont reportées à l’article 1 de l’accord d’adhésion. Vous téléverserez les documents à l’étape suivante, dans l’accord.' },
+    cwz_type: { he: 'סוג', en: 'Type', ru: 'Тип', fr: 'Type' },
+    cwz_ent_contractor: { he: 'קבלן', en: 'Contractor', ru: 'Подрядчик', fr: 'Entrepreneur' },
+    cwz_ent_company: { he: 'חברה', en: 'Company', ru: 'Компания', fr: 'Société' },
+    cwz_ent_professional: { he: 'בעל/ת מקצוע', en: 'Tradesperson', ru: 'Специалист', fr: 'Artisan' },
+    cwz_ent_other: { he: 'אחר', en: 'Other', ru: 'Другое', fr: 'Autre' },
+    cwz_ent_other_pre: { he: 'אחר: {x}', en: 'Other: {x}', ru: 'Другое: {x}', fr: 'Autre : {x}' },
+    cwz_type_detail: { he: 'פירוט הסוג', en: 'Specify the type', ru: 'Уточните тип', fr: 'Précisez le type' },
+    cwz_full: { he: 'שם מלא / שם החברה', en: 'Full name / company name', ru: 'Полное имя / название компании', fr: 'Nom complet / raison sociale' },
+    cwz_id: { he: 'ח.פ / ע.מ / ת.ז', en: 'Company no. / VAT no. / ID', ru: '№ компании / НДС / удостоверение', fr: 'N° société / TVA / identité' },
+    cwz_contact: { he: 'איש קשר', en: 'Contact person', ru: 'Контактное лицо', fr: 'Personne de contact' },
+    cwz_role: { he: 'תפקיד איש הקשר', en: 'Contact person’s role', ru: 'Должность контактного лица', fr: 'Fonction de la personne de contact' },
+    cwz_phone: { he: 'טלפון / נייד', en: 'Phone / mobile', ru: 'Телефон / мобильный', fr: 'Téléphone / mobile' },
+    cwz_email: { he: 'דוא"ל', en: 'Email', ru: 'Эл. почта', fr: 'E-mail' },
+    cwz_address: { he: 'כתובת', en: 'Address', ru: 'Адрес', fr: 'Adresse' },
+    cwz_fields: { he: 'תחומי עיסוק', en: 'Fields of work', ru: 'Сферы деятельности', fr: 'Domaines d’activité' },
+    cwz_regions: { he: 'אזורי פעילות', en: 'Areas of activity', ru: 'Районы работы', fr: 'Zones d’activité' },
+    cwz_regions_ph: { he: 'לדוגמה: השרון, מרכז, ירושלים', en: 'e.g. Sharon, Center, Jerusalem', ru: 'например: Шарон, Центр, Иерусалим', fr: 'ex. : Sharon, Centre, Jérusalem' },
+    cwz_license: { he: 'מספר רישיון / הסמכה וסיווג', en: 'License / certification number and class', ru: 'Номер лицензии / аттестации и класс', fr: 'Numéro de licence / certification et classification' },
+    cwz_employees: { he: 'מספר עובדים קבועים', en: 'Number of permanent employees', ru: 'Число постоянных сотрудников', fr: 'Nombre d’employés permanents' },
+    cwz_channels: { he: 'איך תרצו לקבל הודעות?', en: 'How would you like to receive messages?', ru: 'Как вы хотите получать сообщения?', fr: 'Comment souhaitez-vous recevoir les messages ?' },
+    cwz_ch_email: { he: 'מייל', en: 'Email', ru: 'Почта', fr: 'E-mail' },
+    cwz_ch_sms: { he: 'SMS', en: 'SMS', ru: 'SMS', fr: 'SMS' },
+    cwz_ch_wa: { he: 'וואטסאפ', en: 'WhatsApp', ru: 'WhatsApp', fr: 'WhatsApp' },
+    cwz_h2: { he: 'ההסכם והמסמכים', en: 'The agreement and the documents', ru: 'Договор и документы', fr: 'L’accord et les documents' },
+    cwz_lead2: { he: 'פתחו את ההסכם וקראו את כל הסעיפים. בסעיף 3 (תנאי סף) מעלים ליד כל תנאי את המסמך שלו – <strong>כל 9 המסמכים חובה</strong>. הפרטים שמילאתם כבר מופיעים בהסכם. גרסה: <span dir="ltr">{ver}</span>', en: 'Open the agreement and read every section. In section 3 (threshold conditions) you upload the matching document next to each condition – <strong>all 9 documents are required</strong>. The details you entered already appear in the agreement. Version: <span dir="ltr">{ver}</span>', ru: 'Откройте договор и прочитайте все разделы. В разделе 3 (пороговые условия) рядом с каждым условием загружается его документ — <strong>все 9 документов обязательны</strong>. Введённые данные уже стоят в договоре. Версия: <span dir="ltr">{ver}</span>', fr: 'Ouvrez l’accord et lisez tous les articles. À l’article 3 (conditions de seuil), vous téléversez le document correspondant à côté de chaque condition – <strong>les 9 documents sont obligatoires</strong>. Les informations saisies figurent déjà dans l’accord. Version : <span dir="ltr">{ver}</span>' },
+    cwz_open: { he: 'פתיחת ההסכם לקריאה', en: 'Open the agreement to read', ru: 'Открыть договор для чтения', fr: 'Ouvrir l’accord pour le lire' },
+    cwz_open_again: { he: 'פתיחת ההסכם שוב', en: 'Open the agreement again', ru: 'Открыть договор снова', fr: 'Rouvrir l’accord' },
+    cwz_read_done: { he: '✓ ההסכם נקרא במלואו וכל 9 המסמכים הועלו', en: '✓ The agreement has been read in full and all 9 documents were uploaded', ru: '✓ Договор прочитан полностью и все 9 документов загружены', fr: '✓ L’accord a été lu en entier et les 9 documents ont été téléversés' },
+    cwz_read_prog: { he: '{read}הועלו {d} מתוך {dt} מסמכים', en: '{read}{d} of {dt} documents uploaded', ru: '{read}загружено {d} из {dt} документов', fr: '{read}{d} documents sur {dt} téléversés' },
+    cwz_read_some: { he: 'נקראו {n} מתוך {all} סעיפים · ', en: '{n} of {all} sections read · ', ru: 'прочитано {n} из {all} разделов · ', fr: '{n} articles sur {all} lus · ' },
+    cwz_read_none: { he: 'טרם נקרא · ', en: 'Not read yet · ', ru: 'ещё не прочитан · ', fr: 'Pas encore lu · ' },
+    cwz_meets: { he: 'עומד/ת בתנאי', en: 'I meet this condition', ru: 'Соответствую условию', fr: 'Je remplis cette condition' },
+    cwz_drop: { he: 'גררו לכאן קובץ או לחצו לבחירה', en: 'Drag a file here or click to choose', ru: 'Перетащите файл сюда или нажмите, чтобы выбрать', fr: 'Glissez un fichier ici ou cliquez pour choisir' },
+    cwz_drop_types: { he: '<bdi dir="ltr">PDF / JPG / PNG</bdi> · עד <bdi dir="ltr">5MB</bdi>', en: '<bdi dir="ltr">PDF / JPG / PNG</bdi> · up to <bdi dir="ltr">5MB</bdi>', ru: '<bdi dir="ltr">PDF / JPG / PNG</bdi> · до <bdi dir="ltr">5 МБ</bdi>', fr: '<bdi dir="ltr">PDF / JPG / PNG</bdi> · <bdi dir="ltr">5 Mo</bdi> max.' },
+    cwz_file_big: { he: 'הקובץ גדול מ-5MB', en: 'The file is larger than 5MB', ru: 'Файл больше 5 МБ', fr: 'Le fichier dépasse 5 Mo' },
+    cwz_file_type: { he: 'ניתן להעלות קבצי PDF, JPG או PNG בלבד', en: 'Only PDF, JPG or PNG files can be uploaded', ru: 'Можно загрузить только PDF, JPG или PNG', fr: 'Seuls les fichiers PDF, JPG ou PNG sont acceptés' },
+    cwz_agr_title: { he: 'הסכם הצטרפות – קבלן בית', en: 'Membership agreement – home contractor', ru: 'Договор о присоединении — подрядчик GAD', fr: 'Accord d’adhésion – entrepreneur partenaire' },
+    cwz_agr_note: { he: 'הנוסח המחייב של ההסכם הוא בעברית.', en: 'The binding wording of the agreement is in Hebrew.', ru: 'Обязательный текст договора — на иврите.', fr: 'Le texte qui fait foi de l’accord est en hébreu.' },
+    cwz_toc: { he: 'סעיפי ההסכם', en: 'Agreement sections', ru: 'Разделы договора', fr: 'Articles de l’accord' },
+    cwz_done_read: { he: 'סיימתי לקרוא', en: 'I have finished reading', ru: 'Я закончил чтение', fr: 'J’ai fini de lire' },
+    cwz_read_count: { he: 'קראת {n} מתוך {m} סעיפים', en: 'You have read {n} of {m} sections', ru: 'Прочитано {n} из {m} разделов', fr: 'Vous avez lu {n} articles sur {m}' },
+    cwz_read_docs: { he: ' · הועלו {d} מתוך {dt} מסמכים', en: ' · {d} of {dt} documents uploaded', ru: ' · загружено {d} из {dt} документов', fr: ' · {d} documents sur {dt} téléversés' },
+    cwz_toc_read: { he: ' – נקרא', en: ' – read', ru: ' – прочитано', fr: ' – lu' },
+    cwz_toc_unread: { he: ' – טרם נקרא', en: ' – not read yet', ru: ' – ещё не прочитано', fr: ' – pas encore lu' },
+    cwz_unread_left: { he: 'יש לקרוא את כל הסעיפים – נותרו {n} סעיפים שטרם נקראו', en: 'Please read every section – {n} sections are still unread', ru: 'Нужно прочитать все разделы — осталось {n} непрочитанных', fr: 'Veuillez lire tous les articles – il en reste {n} non lus' },
+    cwz_h3: { he: 'הסכמות וחתימה', en: 'Consents and signature', ru: 'Согласия и подпись', fr: 'Consentements et signature' },
+    cwz_city: { he: 'העיר שבה נחתם ההסכם', en: 'City where the agreement is signed', ru: 'Город подписания договора', fr: 'Ville de signature de l’accord' },
+    cwz_date: { he: 'תאריך', en: 'Date', ru: 'Дата', fr: 'Date' },
+    cwz_date_line: { he: 'תאריך: {d}', en: 'Date: {d}', ru: 'Дата: {d}', fr: 'Date : {d}' },
+    cwz_signer: { he: 'שם החותם', en: 'Signatory’s name', ru: 'Имя подписанта', fr: 'Nom du signataire' },
+    cwz_signer_role: { he: 'תפקיד החותם', en: 'Signatory’s role', ru: 'Должность подписанта', fr: 'Fonction du signataire' },
+    cwz_sig: { he: 'חתימה (באצבע או בעכבר)', en: 'Signature (finger or mouse)', ru: 'Подпись (пальцем или мышью)', fr: 'Signature (au doigt ou à la souris)' },
+    cwz_clear: { he: 'ניקוי', en: 'Clear', ru: 'Очистить', fr: 'Effacer' },
+    cwz_c_read: { he: 'קראתי את ההסכם ואני מסכים/ה לכל תנאיו', en: 'I have read the agreement and I agree to all of its terms', ru: 'Я прочитал(а) договор и согласен(на) со всеми его условиями', fr: 'J’ai lu l’accord et j’en accepte toutes les conditions' },
+    cwz_c_fee: { he: 'ידוע לי כי לאחר הגשת הבקשה יחויב תשלום חודשי ראשון בגין הליך הבדיקה, וכי אם הבקשה תידחה לא אחויב בתשלומים נוספים', en: 'I understand that after I submit the request a first monthly payment will be charged for the review process, and that if the request is declined I will not be charged any further payments', ru: 'Мне известно, что после подачи заявки будет списан первый месячный платёж за процедуру проверки и что при отказе дальнейшие платежи с меня не возьмут', fr: 'Je sais qu’après l’envoi de la demande un premier paiement mensuel sera prélevé pour la procédure d’examen, et que si la demande est refusée je ne serai plus prélevé' },
+    cwz_c_annual: { he: 'ידוע לי כי המנוי שנתי ואינו ניתן לביטול לאחר אישור ההצטרפות', en: 'I understand that the membership is annual and cannot be cancelled after the join request is approved', ru: 'Мне известно, что подписка годовая и не подлежит отмене после одобрения вступления', fr: 'Je sais que l’abonnement est annuel et qu’il ne peut pas être annulé une fois l’adhésion approuvée' },
+    cwz_c_conf: { he: 'אני מתחייב/ת לשמירת סודיות ולאי-פנייה ללקוחות החברה במשך 36 חודשים מתום ההתקשרות', en: 'I undertake to keep confidentiality and not to approach the company’s clients for 36 months after the engagement ends', ru: 'Я обязуюсь соблюдать конфиденциальность и не обращаться к клиентам компании в течение 36 месяцев после окончания сотрудничества', fr: 'Je m’engage à la confidentialité et à ne pas démarcher les clients de la société pendant 36 mois après la fin de la relation' },
+    cwz_c_privacy: { he: 'אני מסכים/ה ל<a href="privacy.html" target="_blank" rel="noopener">מדיניות הפרטיות</a>', en: 'I agree to the <a href="privacy.html" target="_blank" rel="noopener">privacy policy</a>', ru: 'Я согласен(на) с <a href="privacy.html" target="_blank" rel="noopener">политикой конфиденциальности</a>', fr: 'J’accepte la <a href="privacy.html" target="_blank" rel="noopener">politique de confidentialité</a>' },
+    cwz_h4: { he: 'סיכום והגשה', en: 'Summary and submission', ru: 'Сводка и отправка', fr: 'Récapitulatif et envoi' },
+    cwz_edit: { he: 'עריכה', en: 'Edit', ru: 'Изменить', fr: 'Modifier' },
+    cwz_sum_details: { he: 'הפרטים', en: 'Details', ru: 'Данные', fr: 'Informations' },
+    cwz_sum_docs: { he: 'המסמכים', en: 'Documents', ru: 'Документы', fr: 'Documents' },
+    cwz_sum_sign: { he: 'ההסכם והחתימה', en: 'Agreement and signature', ru: 'Договор и подпись', fr: 'Accord et signature' },
+    cwz_phone_s: { he: 'טלפון', en: 'Phone', ru: 'Телефон', fr: 'Téléphone' },
+    cwz_license_s: { he: 'רישיון / הסמכה', en: 'License / certification', ru: 'Лицензия / аттестация', fr: 'Licence / certification' },
+    cwz_emp_s: { he: 'עובדים קבועים', en: 'Permanent employees', ru: 'Постоянные сотрудники', fr: 'Employés permanents' },
+    cwz_ch_s: { he: 'הודעות בערוץ', en: 'Messages via', ru: 'Сообщения через', fr: 'Messages via' },
+    cwz_missing: { he: '(לא צורף)', en: '(not attached)', ru: '(не приложен)', fr: '(non joint)' },
+    cwz_ver: { he: 'גרסת ההסכם', en: 'Agreement version', ru: 'Версия договора', fr: 'Version de l’accord' },
+    cwz_signed_in: { he: 'נחתם ב-', en: 'Signed in', ru: 'Подписан в', fr: 'Signé à' },
+    cwz_signer_s: { he: 'החותם', en: 'Signatory', ru: 'Подписант', fr: 'Signataire' },
+    cwz_sig_s: { he: 'חתימה', en: 'Signature', ru: 'Подпись', fr: 'Signature' },
+    cwz_sig_alt: { he: 'החתימה שלכם', en: 'Your signature', ru: 'Ваша подпись', fr: 'Votre signature' },
+    cwz_fee: { he: 'דמי בדיקה וקליטה (חודש ראשון): {fee}', en: 'Review and onboarding fee (first month): {fee}', ru: 'Плата за проверку и приём (первый месяц): {fee}', fr: 'Frais d’examen et d’accueil (premier mois) : {fee}' },
+    cwz_fee_later: { he: 'יעודכן בהמשך', en: 'To be set later', ru: 'Будет указано позже', fr: 'Sera précisé ultérieurement' },
+    cwz_paynote: { he: 'פרטי התשלום יוזנו בעמוד תשלום מאובטח של חברת הסליקה', en: 'Payment details will be entered on the secure payment page of the clearing company', ru: 'Платёжные данные вводятся на защищённой странице платёжной компании', fr: 'Les informations de paiement seront saisies sur la page de paiement sécurisée de la société de recouvrement' },
+    cwz_up_n: { he: 'מעלה מסמך {n} מתוך {m}…', en: 'Uploading document {n} of {m}…', ru: 'Загрузка документа {n} из {m}…', fr: 'Téléversement du document {n} sur {m}…' },
+    cwz_sending: { he: 'שולח את הבקשה ויוצר את ההסכם החתום…', en: 'Sending the request and creating the signed agreement…', ru: 'Отправляем заявку и создаём подписанный договор…', fr: 'Envoi de la demande et création de l’accord signé…' },
+    cwz_ok: { he: 'נרשמת ✓', en: 'You are registered ✓', ru: 'Вы зарегистрированы ✓', fr: 'Vous êtes inscrit ✓' },
+    cwz_ok_msg: { he: 'הבקשה התקבלה. נבדוק את המסמכים ונעדכן אתכם בערוץ שבחרתם.', en: 'The request was received. We will review the documents and update you on the channel you chose.', ru: 'Заявка получена. Мы проверим документы и сообщим вам по выбранному каналу.', fr: 'La demande a été reçue. Nous examinerons les documents et vous informerons sur le canal choisi.' },
+    cwz_pdf: { he: 'הורדת טופס ההרשמה החתום (PDF)', en: 'Download the signed registration form (PDF)', ru: 'Скачать подписанную форму регистрации (PDF)', fr: 'Télécharger le formulaire d’inscription signé (PDF)' },
+    cwz_pdf_hint: { he: 'הקישור תקף כרבע שעה. אם בחרתם במייל — העותק נשלח גם אליו.', en: 'The link is valid for about fifteen minutes. If you chose email, a copy was sent there as well.', ru: 'Ссылка действует около пятнадцати минут. Если вы выбрали почту, копия отправлена и туда.', fr: 'Le lien est valable environ un quart d’heure. Si vous avez choisi l’e-mail, une copie y a aussi été envoyée.' },
+    cwz_restored: { he: 'שחזרנו את הפרטים שמילאתם. את המסמכים והחתימה יש לצרף מחדש.', en: 'We restored the details you filled in. Please attach the documents and the signature again.', ru: 'Мы восстановили введённые данные. Документы и подпись нужно приложить заново.', fr: 'Nous avons restauré les informations saisies. Veuillez joindre à nouveau les documents et la signature.' },
+    cwz_err_type: { he: 'יש לבחור סוג: קבלן, חברה, בעל/ת מקצוע או אחר', en: 'Please choose a type: contractor, company, tradesperson or other', ru: 'Выберите тип: подрядчик, компания, специалист или другое', fr: 'Veuillez choisir un type : entrepreneur, société, artisan ou autre' },
+    cwz_err_type2: { he: 'יש לפרט את הסוג', en: 'Please specify the type', ru: 'Уточните тип', fr: 'Veuillez préciser le type' },
+    cwz_err_name: { he: 'יש למלא שם מלא / שם החברה', en: 'Please enter a full name / company name', ru: 'Укажите полное имя / название компании', fr: 'Veuillez indiquer le nom complet / la raison sociale' },
+    cwz_err_id: { he: 'יש למלא ח.פ / ע.מ / ת.ז', en: 'Please enter a company no. / VAT no. / ID', ru: 'Укажите № компании / НДС / удостоверения', fr: 'Veuillez indiquer le n° de société / TVA / identité' },
+    cwz_err_id9: { he: 'ח.פ / ע.מ חייב להכיל 9 ספרות', en: 'A company / VAT number must contain 9 digits', ru: 'Номер компании / НДС должен содержать 9 цифр', fr: 'Le numéro de société / TVA doit contenir 9 chiffres' },
+    cwz_err_idlen: { he: 'מספר זיהוי חייב להכיל עד 9 ספרות', en: 'An ID number must contain up to 9 digits', ru: 'Номер должен содержать не более 9 цифр', fr: 'Le numéro d’identité doit contenir au plus 9 chiffres' },
+    cwz_err_idbad: { he: 'מספר ח.פ / ע.מ / ת.ז לא תקין – בדקו את הספרות', en: 'The company no. / VAT no. / ID is not valid – check the digits', ru: 'Номер компании / НДС / удостоверения неверен — проверьте цифры', fr: 'Le n° de société / TVA / identité n’est pas valide – vérifiez les chiffres' },
+    cwz_err_contact: { he: 'יש למלא את שם איש הקשר', en: 'Please enter the contact person’s name', ru: 'Укажите имя контактного лица', fr: 'Veuillez indiquer le nom de la personne de contact' },
+    cwz_err_address: { he: 'יש למלא כתובת', en: 'Please enter an address', ru: 'Укажите адрес', fr: 'Veuillez indiquer une adresse' },
+    cwz_err_fields: { he: 'יש לבחור לפחות תחום עיסוק אחד (עד 3, או "קבלן כללי")', en: 'Please choose at least one field of work (up to 3, or “General contractor”)', ru: 'Выберите хотя бы одну сферу (до 3) или «Генеральный подрядчик»', fr: 'Veuillez choisir au moins un domaine (jusqu’à 3, ou « Entrepreneur général »)' },
+    cwz_err_regions: { he: 'יש למלא אזורי פעילות', en: 'Please enter the areas of activity', ru: 'Укажите районы работы', fr: 'Veuillez indiquer les zones d’activité' },
+    cwz_err_license: { he: 'יש למלא מספר רישיון / הסמכה וסיווג', en: 'Please enter the license / certification number and class', ru: 'Укажите номер лицензии / аттестации и класс', fr: 'Veuillez indiquer le numéro de licence / certification et la classification' },
+    cwz_err_emp: { he: 'יש למלא מספר עובדים קבועים', en: 'Please enter the number of permanent employees', ru: 'Укажите число постоянных сотрудников', fr: 'Veuillez indiquer le nombre d’employés permanents' },
+    cwz_err_emp2: { he: 'יש להזין מספר עובדים (מספר שלם)', en: 'Please enter a whole number of employees', ru: 'Введите целое число сотрудников', fr: 'Veuillez saisir un nombre entier d’employés' },
+    cwz_err_ch: { he: 'יש לבחור לפחות דרך אחת לקבלת הודעות: מייל, SMS או וואטסאפ', en: 'Please choose at least one way to receive messages: email, SMS or WhatsApp', ru: 'Выберите хотя бы один способ получения сообщений: почта, SMS или WhatsApp', fr: 'Veuillez choisir au moins un moyen de recevoir les messages : e-mail, SMS ou WhatsApp' },
+    cwz_err_ch_s: { he: 'יש לבחור לפחות דרך אחת לקבלת הודעות', en: 'Please choose at least one way to receive messages', ru: 'Выберите хотя бы один способ получения сообщений', fr: 'Veuillez choisir au moins un moyen de recevoir les messages' },
+    cwz_err_read: { he: 'יש לפתוח את ההסכם, לקרוא את כל הסעיפים ולהעלות את כל 9 המסמכים', en: 'Please open the agreement, read every section and upload all 9 documents', ru: 'Откройте договор, прочитайте все разделы и загрузите все 9 документов', fr: 'Veuillez ouvrir l’accord, lire tous les articles et téléverser les 9 documents' },
+    cwz_err_city: { he: 'יש למלא את העיר שבה נחתם ההסכם', en: 'Please enter the city where the agreement is signed', ru: 'Укажите город подписания договора', fr: 'Veuillez indiquer la ville de signature de l’accord' },
+    cwz_err_signer: { he: 'יש למלא את שם החותם', en: 'Please enter the signatory’s name', ru: 'Укажите имя подписанта', fr: 'Veuillez indiquer le nom du signataire' },
+    cwz_err_consent: { he: 'יש לסמן את תיבת ההסכמה', en: 'Please tick the consent box', ru: 'Отметьте поле согласия', fr: 'Veuillez cocher la case de consentement' },
+    cwz_err_consents: { he: 'יש לסמן את כל תיבות ההסכמה', en: 'Please tick every consent box', ru: 'Отметьте все поля согласия', fr: 'Veuillez cocher toutes les cases de consentement' },
+    cwz_err_sig: { he: 'יש לחתום לפני המשך', en: 'Please sign before continuing', ru: 'Подпишите, прежде чем продолжить', fr: 'Veuillez signer avant de continuer' },
+    cwz_err_sig2: { he: 'החתימה לא נקלטה – יש לחתום שוב', en: 'The signature was not captured – please sign again', ru: 'Подпись не сохранилась — подпишите ещё раз', fr: 'La signature n’a pas été enregistrée – veuillez signer à nouveau' },
+    cwz_err_meets: { he: 'יש לסמן "עומד/ת בתנאי" ב: {name}', en: 'Please tick “I meet this condition” for: {name}', ru: 'Отметьте «Соответствую условию» для: {name}', fr: 'Veuillez cocher « Je remplis cette condition » pour : {name}' },
+    cwz_err_upload: { he: 'יש להעלות את כל המסמכים לפני החתימה – חסר: {name}', en: 'Please upload every document before signing – missing: {name}', ru: 'Загрузите все документы до подписания — не хватает: {name}', fr: 'Veuillez téléverser tous les documents avant de signer – manquant : {name}' },
+    cwz_err_field: { he: 'יש לבדוק את השדה הזה', en: 'Please check this field', ru: 'Проверьте это поле', fr: 'Veuillez vérifier ce champ' },
+    cwz_err_marked: { he: 'הבקשה לא נשלחה – יש לתקן את השדה המסומן', en: 'The request was not sent – please correct the marked field', ru: 'Заявка не отправлена — исправьте отмеченное поле', fr: 'La demande n’a pas été envoyée – veuillez corriger le champ signalé' },
+    cwz_err_up_one: { he: 'לא הצלחנו להעלות את אחד המסמכים', en: 'We could not upload one of the documents', ru: 'Не удалось загрузить один из документов', fr: 'Nous n’avons pas pu téléverser l’un des documents' },
+    cwz_err_up_fail: { he: 'העלאת הקובץ נכשלה – נסו שוב', en: 'The upload failed – please try again', ru: 'Загрузка не удалась — попробуйте ещё раз', fr: 'Le téléversement a échoué – veuillez réessayer' },
+    cwz_err_again: { he: 'הבקשה כבר התקבלה. לבקשה חדשה – רעננו את העמוד.', en: 'This request was already received. For a new request, refresh the page.', ru: 'Эта заявка уже получена. Для новой обновите страницу.', fr: 'Cette demande a déjà été reçue. Pour une nouvelle demande, actualisez la page.' },
+    cwz_err_rate: { he: 'נשלחו יותר מדי בקשות. יש לנסות שוב בעוד כמה דקות.', en: 'Too many requests were sent. Please try again in a few minutes.', ru: 'Отправлено слишком много заявок. Попробуйте снова через несколько минут.', fr: 'Trop de demandes ont été envoyées. Veuillez réessayer dans quelques minutes.' },
+    cwz_err_ver: { he: 'נוסח ההסכם עודכן. יש לרענן את העמוד ולקרוא את הנוסח החדש.', en: 'The agreement text was updated. Please refresh the page and read the new wording.', ru: 'Текст договора обновлён. Обновите страницу и прочитайте новую редакцию.', fr: 'Le texte de l’accord a été mis à jour. Veuillez actualiser la page et lire la nouvelle rédaction.' },
+    cwz_err_net: { he: 'אין חיבור לאינטרנט. בדקו את החיבור ונסו שוב.', en: 'There is no internet connection. Check the connection and try again.', ru: 'Нет соединения с интернетом. Проверьте связь и попробуйте снова.', fr: 'Pas de connexion internet. Vérifiez la connexion et réessayez.' },
+    cwz_err_one_type: { he: 'אחד הקבצים אינו PDF, JPG או PNG.', en: 'One of the files is not a PDF, JPG or PNG.', ru: 'Один из файлов не PDF, JPG или PNG.', fr: 'L’un des fichiers n’est pas un PDF, JPG ou PNG.' },
+    cwz_err_one_size: { he: 'אחד הקבצים גדול מ-5MB.', en: 'One of the files is larger than 5MB.', ru: 'Один из файлов больше 5 МБ.', fr: 'L’un des fichiers dépasse 5 Mo.' },
+    cwz_err_send: { he: 'לא הצלחנו לשלוח את הבקשה. נסו שוב בעוד רגע, ואם זה חוזר – צרו קשר עם שירות הלקוחות.', en: 'We could not send the request. Try again in a moment, and if it keeps happening, contact customer service.', ru: 'Не удалось отправить заявку. Попробуйте ещё раз через минуту, а если повторится — свяжитесь со службой клиентов.', fr: 'Nous n’avons pas pu envoyer la demande. Réessayez dans un instant et, si cela se reproduit, contactez le service client.' },
+    cwz_doc_license: { he: 'רישיון קבלן / תעודת הסמכה מקצועית', en: 'Contractor license / professional certificate', ru: 'Лицензия подрядчика / профессиональный сертификат', fr: 'Licence d’entrepreneur / certificat professionnel' },
+    cwz_doct_license: { he: 'רישיון קבלן רשום בתוקף ו/או תעודת הסמכה מקצועית מוכרת בתחום', en: 'A valid registered contractor license and/or a recognized professional certificate in the field', ru: 'Действующая лицензия зарегистрированного подрядчика и/или признанный профессиональный сертификат по специальности', fr: 'Une licence d’entrepreneur enregistré en cours de validité et/ou un certificat professionnel reconnu dans le domaine' },
+    cwz_doc_projects: { he: 'רשימת פרויקטים (ניסיון מוכח)', en: 'Project list (proven experience)', ru: 'Список проектов (подтверждённый опыт)', fr: 'Liste de projets (expérience avérée)' },
+    cwz_doct_projects: { he: 'רשימת פרויקטים שבוצעו – שם הפרויקט, מזמין, היקף ושנת ביצוע', en: 'A list of completed projects – project name, client, scope and year', ru: 'Список выполненных проектов — название, заказчик, объём и год', fr: 'Une liste des projets réalisés – nom du projet, maître d’ouvrage, ampleur et année' },
+    cwz_doc_company: { he: 'פרופיל חברה / יכולת ביצוע במכרזים משולבים', en: 'Company profile / ability to perform combined tenders', ru: 'Профиль компании / способность выполнять комплексные тендеры', fr: 'Profil de société / capacité à réaliser des appels d’offres combinés' },
+    cwz_doct_company: { he: 'יכולת ביצוע והשתתפות במכרזים משולבים (מספר תחומים / שותפים בפרויקט אחד)', en: 'Ability to carry out and take part in combined tenders (several fields / partners in one project)', ru: 'Способность выполнять комплексные тендеры и участвовать в них (несколько сфер / партнёров в одном проекте)', fr: 'Capacité à réaliser et à participer à des appels d’offres combinés (plusieurs domaines / partenaires sur un même projet)' },
+    cwz_doc_finance: { he: 'אישור יכולת פיננסית (רו"ח / בנק)', en: 'Proof of financial capacity (accountant / bank)', ru: 'Подтверждение финансовой состоятельности (бухгалтер / банк)', fr: 'Attestation de capacité financière (expert-comptable / banque)' },
+    cwz_doct_finance: { he: 'אישור רו"ח / דוחות כספיים / אישור בנקאי', en: 'Accountant’s letter / financial statements / bank letter', ru: 'Справка бухгалтера / финансовая отчётность / банковское подтверждение', fr: 'Attestation d’expert-comptable / états financiers / attestation bancaire' },
+    cwz_doc_recommendations: { he: 'מכתבי המלצה', en: 'Letters of recommendation', ru: 'Рекомендательные письма', fr: 'Lettres de recommandation' },
+    cwz_doct_recommendations: { he: 'המלצות בכתב מלקוחות / מזמינים, כולל פרטי קשר', en: 'Written recommendations from clients, including contact details', ru: 'Письменные рекомендации от заказчиков, с контактами', fr: 'Recommandations écrites de clients / maîtres d’ouvrage, avec coordonnées' },
+    cwz_doc_insurance: { he: 'אישור קיום ביטוחים', en: 'Proof of insurance', ru: 'Подтверждение страхования', fr: 'Attestation d’assurance' },
+    cwz_doct_insurance: { he: 'ביטוח בתוקף – צד ג\', חבות מעבידים ואחריות מקצועית', en: 'Insurance in force – third party, employer’s liability and professional indemnity', ru: 'Действующее страхование — ответственность перед третьими лицами, работодателей и профессиональная', fr: 'Assurance en cours – responsabilité civile, responsabilité de l’employeur et responsabilité professionnelle' },
+    cwz_doc_integrity: { he: 'תעודת יושר', en: 'Certificate of good conduct', ru: 'Справка о несудимости', fr: 'Extrait de casier judiciaire' },
+    cwz_doct_integrity: { he: 'אישור היעדר רישום פלילי (לפי הדין החל)', en: 'Confirmation of no criminal record (under the applicable law)', ru: 'Справка об отсутствии судимости (по применимому праву)', fr: 'Attestation d’absence de casier judiciaire (selon le droit applicable)' },
+    cwz_doc_tax: { he: 'אישור ניהול ספרים + ניכוי מס במקור', en: 'Bookkeeping approval + tax withholding', ru: 'Справка о ведении книг + удержание налога у источника', fr: 'Attestation de tenue de livres + retenue à la source' },
+    cwz_doct_tax: { he: 'אישור ניהול ספרים ואישור ניכוי מס במקור בתוקף', en: 'A valid bookkeeping approval and withholding-tax approval', ru: 'Действующие справки о ведении книг и об удержании налога у источника', fr: 'Attestation de tenue de livres et attestation de retenue à la source en cours de validité' },
+    cwz_doc_incorporation: { he: 'תעודת עוסק מורשה / תעודת התאגדות', en: 'Licensed-dealer certificate / certificate of incorporation', ru: 'Свидетельство лицензированного предпринимателя / свидетельство о регистрации', fr: 'Certificat d’exploitant agréé / certificat de constitution' },
+    cwz_doct_incorporation: { he: 'תעודת עוסק מורשה, או תעודת התאגדות לחברה', en: 'A licensed-dealer certificate, or a certificate of incorporation for a company', ru: 'Свидетельство лицензированного предпринимателя или свидетельство о регистрации компании', fr: 'Un certificat d’exploitant agréé, ou un certificat de constitution pour une société' },
+    cwz_doc_fallback: { he: 'מסמך', en: 'document', ru: 'документ', fr: 'document' }
+  };
+
+  /* כיתובי תמונות תיאוריים (שאינם "שם - תמונה N") */
+  var PHOTO_ALT = {
+    'מדרגות כניסה לגן האירועים ואבני סלע - מלון נווה אילן': { en: 'Event-garden entrance steps and boulder stones — Neve Ilan Hotel', ru: 'Ступени входа в сад торжеств и валуны — отель Неве-Илан', fr: 'Marches d’entrée du jardin de réception et blocs de pierre — hôtel Neve Ilan' },
+    'שביל בטון ועמודי תאורה - מלון נווה אילן': { en: 'Concrete path and lighting columns — Neve Ilan Hotel', ru: 'Бетонная дорожка и столбы освещения — отель Неве-Илан', fr: 'Allée en béton et mâts d’éclairage — hôtel Neve Ilan' },
+    'שבילים ופיתוח נוף בין מבני המלון - מלון נווה אילן': { en: 'Paths and landscaping between the hotel buildings — Neve Ilan Hotel', ru: 'Дорожки и благоустройство между корпусами отеля Неве-Илан', fr: 'Allées et aménagement paysager entre les bâtiments de l’hôtel Neve Ilan' },
+    'חזית חנות Sweet Home ברחוב סוקולוב 57, רמת השרון': { en: 'Sweet Home storefront, 57 Sokolov Street, Ramat Hasharon', ru: 'Фасад магазина Sweet Home, улица Соколов 57, Рамат-ха-Шарон', fr: 'Façade de la boutique Sweet Home, 57 rue Sokolov, Ramat Hasharon' },
+    'חנות Sweet Home - עיצוב פנים, מבט מלמעלה': { en: 'Sweet Home store — interior design, view from above', ru: 'Магазин Sweet Home — дизайн интерьера, вид сверху', fr: 'Boutique Sweet Home — design intérieur, vue du dessus' },
+    'חנות Sweet Home - מדפים ותצוגה, מבט מלמעלה': { en: 'Sweet Home store — shelves and display, view from above', ru: 'Магазин Sweet Home — полки и витрина, вид сверху', fr: 'Boutique Sweet Home — étagères et présentation, vue du dessus' },
+    'בניין מגדל העיר ירושלים': { en: 'Jerusalem City Tower building', ru: 'Здание «Башня города», Иерусалим', fr: 'Immeuble Tour de la Ville, Jérusalem' },
+    'בית ש"י עגנון בירושלים לאחר עבודות שיקום, שימור ואיטום': { en: 'S.Y. Agnon House in Jerusalem after restoration, preservation and waterproofing', ru: 'Дом Ш.Й. Агнона в Иерусалиме после реставрации, консервации и гидроизоляции', fr: 'Maison S.Y. Agnon à Jérusalem après restauration, conservation et étanchéité' },
+    'בית ש"י עגנון - מבט על הבניין לאחר השיקום': { en: 'S.Y. Agnon House — the building after restoration', ru: 'Дом Ш.Й. Агнона — здание после реставрации', fr: 'Maison S.Y. Agnon — le bâtiment après restauration' },
+    'בית ש"י עגנון - חזית הבניין והגדר': { en: 'S.Y. Agnon House — building façade and fence', ru: 'Дом Ш.Й. Агнона — фасад здания и ограда', fr: 'Maison S.Y. Agnon — façade du bâtiment et clôture' },
+    'בית ש"י עגנון - הכניסה מהרחוב': { en: 'S.Y. Agnon House — entrance from the street', ru: 'Дом Ш.Й. Агнона — вход со стороны улицы', fr: 'Maison S.Y. Agnon — entrée depuis la rue' }
   };
 
   window.GAD_T = T;   // לשימוש חלון הפרויקט (script.js)
 
   var STORAGE_KEY = 'gad_lang';
+
+  function gmLang() { return document.documentElement.getAttribute('lang') || 'he'; }
+  function gmT(key, fallback) {
+    var entry = T[key];
+    var lang = gmLang();
+    if (entry && entry[lang] != null) { return entry[lang]; }
+    return fallback == null ? '' : fallback;
+  }
+  function gmFill(key, map, fallback) {
+    return gmT(key, fallback).replace(/\{(\w+)\}/g, function (_, k) { return map && map[k] != null ? map[k] : ''; });
+  }
+  // "שם - תמונה 3" → השם המתורגם + photo 3. כיתוב תיאורי — מתוך PHOTO_ALT.
+  function gmPhotoCaption(alt, translatedName) {
+    var lang = gmLang();
+    if (!alt || lang === 'he') { return alt || ''; }
+    var row = PHOTO_ALT[alt];
+    if (row && row[lang]) { return row[lang]; }
+    var m = / - תמונה (\d+)$/.exec(alt);
+    if (m) {
+      var name = translatedName || alt.slice(0, m.index);
+      return name + ' — ' + gmT('photo_word', 'photo') + ' ' + m[1];
+    }
+    return translatedName && alt.indexOf(translatedName) === -1 ? alt : alt;
+  }
+  window.gmLang = gmLang;
+  window.gmT = gmT;
+  window.gmFill = gmFill;
+  window.gmPhotoCaption = gmPhotoCaption;
 
   function applyLanguage(lang) {
     if (!NATIVE[lang]) { lang = 'he'; }
@@ -476,7 +763,7 @@
     var pageTitle = titleKey && T[titleKey] && T[titleKey][lang];
     // עמודים נפרדים (data-title-brand): "<שם העמוד> | GAD MIVNIM" בכל שפה
     if (pageTitle && html.hasAttribute('data-title-brand')) { pageTitle = pageTitle.replace(/<[^>]+>/g, '') + ' | GAD MIVNIM'; }
-    document.title = pageTitle || DOC_TITLE[lang];
+    document.title = pageTitle || DOC_TITLE[lang] || DOC_TITLE.he;
     if (window.GAD_PAGE_TITLE) { document.title = window.GAD_PAGE_TITLE; }
 
     document.querySelectorAll('[data-i18n]').forEach(function (el) {
@@ -490,6 +777,11 @@
     document.querySelectorAll('[data-i18n-ph]').forEach(function (el) {
       var entry = T[el.getAttribute('data-i18n-ph')];
       if (entry && entry[lang] != null) { el.setAttribute('placeholder', entry[lang]); }
+    });
+
+    document.querySelectorAll('[data-i18n-aria]').forEach(function (el) {
+      var entry = T[el.getAttribute('data-i18n-aria')];
+      if (entry && entry[lang] != null) { el.setAttribute('aria-label', entry[lang].replace(/<[^>]+>/g, '')); }
     });
 
     var label = document.getElementById('langLabel');

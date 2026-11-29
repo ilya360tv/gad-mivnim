@@ -62,7 +62,7 @@ const SUBPAGES = {
 };
 
 /* ---------- נגן הפרסומות המשותף: משובץ ב-<head> של כל עמוד ציבורי חוץ מ"שירות לקוחות" (מקור יחיד: js/promo-boot.js + js/promo-window.js + css/promo.css) ---------- */
-const ADS_VER = '21';
+const ADS_VER = '22';
 const NO_ADS = ['contact'];   // עמודים ציבוריים בלי פרסומות בכלל
 function adsBlock() {
   const boot = read('js/promo-boot.js').replace(/\/\*[\s\S]*?\*\//, '').trim();   // בלי הערת הכותרת (חוסך משקל בכל עמוד)
@@ -104,6 +104,11 @@ function markCurrent(header, id) {
 // סימון "ביקור ראשון בסשן" — אנימציית הכניסה של עמודות הצד רק פעם אחת
 const NAV_SEEN = "  <script>try{if(sessionStorage.getItem('gm:navSeen')){document.documentElement.classList.add('nav-seen');}else{sessionStorage.setItem('gm:navSeen','1');}}catch(e){}</script>\n";
 const HAS_JS = "  <script>document.documentElement.classList.add('has-js');</script>\n";
+const LANG_BOOT = '  <script>try{var l=localStorage.getItem(\'gad_lang\');if(l===\'en\'||l===\'ru\'||l===\'fr\'){document.documentElement.lang=l;document.documentElement.dir=\'ltr\';}}catch(e){}</script>\n';
+function withLangBoot(html) {
+  if (html.includes('gad_lang')) { return html; }
+  return html.replace('<head>', '<head>\n' + LANG_BOOT);
+}
 function addNavSeen(head) {
   if (head.includes('gm:navSeen')) { return head; }
   if (!head.includes(HAS_JS)) { throw new Error('has-js script not found'); }
@@ -220,13 +225,13 @@ Object.keys(SUBPAGES).forEach((file) => {
   if (s.indexOf('js/nav-3d.js') < 0) { s = s.replace(/(\n[ \t]*)(<script src="js\/a11y\.js[^"]*"><\/script>)/, '$1$2$1<script src="js/nav-3d.js?v=3"></script>'); }
   s = rewriteLinks(s);
   const h = s.indexOf('</head>');
-  s = addNavSeen(s.slice(0, h)) + s.slice(h);
+  s = withLangBoot(addNavSeen(s.slice(0, h))) + s.slice(h);
   s = withAds(s, false);
   write(file, s);
   console.log('updated', file);
 });
 
-EXTRA_PUBLIC.forEach((file) => { write(file, withAds(read(file), false)); console.log('ads block:', file); });
+EXTRA_PUBLIC.forEach((file) => { write(file, withLangBoot(withAds(read(file), false))); console.log('ads block:', file); });
 
 /* ---------- sitemap.xml ---------- */
 const urls = PAGES.map((p) => (p.id === 'hero' ? SITE : SITE + p.file)).concat(Object.keys(SUBPAGES).filter((f) => f !== 'project.html').map((f) => SITE + f));
