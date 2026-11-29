@@ -89,6 +89,11 @@
     root = document.createElement('div');
     root.className = 'gmpr-root';
     function adT(key, fb) { return window.gmT ? window.gmT(key, fb) : fb; }
+    function adName(raw) {
+      var s = raw || '';
+      if ((document.documentElement.getAttribute('lang') || 'he') !== 'he' && /[\u0590-\u05FF]/.test(s)) return adT('ad_badge', 'Ad');
+      return s || adT('ad_badge', 'Ad');
+    }
     root.innerHTML =
       '<div class="gmpr-backdrop" hidden></div>' +
       '<div class="gmpr-card" data-state="min" tabindex="-1" hidden>' +
@@ -116,14 +121,14 @@
       var el = document.createElement('div');
       el.className = 'gmpr-slide';
       el.setAttribute('role', 'group');
-      el.setAttribute('aria-label', a.title || adT('ad_badge', 'פרסומת'));             // השם הנגיש של הפרסומת (הכותרת לא מוצגת באתר)
+      el.setAttribute('aria-label', adName(a.title));             // השם הנגיש של הפרסומת (הכותרת לא מוצגת באתר)
       el.setAttribute('aria-hidden', 'true');
       var href = safeHref(a.link_url);
       var inner;
       if (a.media_type === 'video') {
-        inner = '<video muted playsinline preload="none" aria-label="' + esc(a.alt_text) + '"' + (a.poster_path ? ' poster="' + esc(BUCKET_URL + a.poster_path) + '"' : '') + (multi ? '' : ' loop') + '></video>';
+        inner = '<video muted playsinline preload="none" aria-label="' + esc(adName(a.alt_text || a.title)) + '"' + (a.poster_path ? ' poster="' + esc(BUCKET_URL + a.poster_path) + '"' : '') + (multi ? '' : ' loop') + '></video>';
       } else {
-        inner = '<img alt="' + esc(a.alt_text) + '" decoding="async"' + (i === 0 ? ' fetchpriority="high"' : '') + ' draggable="false">';
+        inner = '<img alt="' + esc(adName(a.alt_text || a.title)) + '" decoding="async"' + (i === 0 ? ' fetchpriority="high"' : '') + ' draggable="false">';
       }
       // רקע: עותק מטושטש ומוחשך של אותה מדיה (לסרטון — תמונת הפתיחה), כדי שבמסך מלא לא יהיו פסים שחורים ושום דבר לא ייחתך
       inner = '<img class="gmpr-bg" alt="" aria-hidden="true" decoding="async" draggable="false">' + inner;
@@ -272,6 +277,15 @@
       if (yfull) { yfull.setAttribute('aria-label', adT('ad_full', 'מסך מלא')); yfull.title = adT('ad_full_tip', 'הגדלה'); }
       if (yt && yt.player) { yt.player.setAttribute('aria-label', adT('ad_player', 'נגן הפרסומות')); }
       updatePauseBtn();
+      slides.forEach(function (el, i) {
+        var a = ads[i];
+        el.setAttribute('aria-label', adName(a.title));
+        var mediaEl = el.querySelector('img:not(.gmpr-bg), video');
+        if (mediaEl) {
+          if (mediaEl.tagName === 'IMG') mediaEl.alt = adName(a.alt_text || a.title);
+          else mediaEl.setAttribute('aria-label', adName(a.alt_text || a.title));
+        }
+      });
     }
     function updatePauseBtn() {
       btnPause.textContent = paused ? '▶' : '⏸';

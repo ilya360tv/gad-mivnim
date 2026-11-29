@@ -273,8 +273,11 @@ document.addEventListener('DOMContentLoaded', function () {
       var lg = document.documentElement.getAttribute('lang') || 'he';
       var tr = (lg !== 'he' && dd.i18n && dd.i18n[lg]) || {};
       var tn = c.querySelector('.gm-title'), ts = c.querySelector('.gm-sub');
-      if (tn) { tn.textContent = tr.name || dd.name; }
+      var name = tr.name || dd.name;
+      if (tn) { tn.textContent = name; }
       if (ts) { ts.textContent = tr.title || dd.title || ''; }
+      var im = c.querySelector('img');
+      if (im && name) { im.alt = name; }
     });
     var cards = matching();
     var empty = !cards.length;
@@ -585,8 +588,8 @@ document.addEventListener('DOMContentLoaded', function () {
   if (contactForm) {
     var cf = function (id) { return document.getElementById(id); };
     var contactFE = FE ? FE.attach(contactForm, [
-      { el: cf('firstName'), check: function () { return FE.V.required(cf('firstName').value, 'שם'); } },
-      { el: cf('lastName'), check: function () { return FE.V.required(cf('lastName').value, 'שם משפחה'); } },
+      { el: cf('firstName'), check: function () { return FE.V.required(cf('firstName').value, window.gmT('f_first', 'שם')); } },
+      { el: cf('lastName'), check: function () { return FE.V.required(cf('lastName').value, window.gmT('f_last', 'משפחה')); } },
       { el: cf('phone'), check: function () { return FE.V.phone(cf('phone').value); } }
     ]) : null;
     contactForm.addEventListener('submit', function (e) {
@@ -998,7 +1001,7 @@ document.addEventListener('DOMContentLoaded', function () {
       var teamErr = formErrEl(teamOk);
       var tv = function (id) { return document.getElementById(id).value; };
       var teamFE = FE ? FE.attach(teamForm, [
-        { el: document.getElementById('teamName'), check: function () { return FE.V.required(tv('teamName'), 'שם מלא'); } },
+        { el: document.getElementById('teamName'), check: function () { return FE.V.required(tv('teamName'), window.gmT('car_f_name', 'שם מלא')); } },
         { el: document.getElementById('teamPhone'), check: function () { return FE.V.phone(tv('teamPhone')); } },
         { el: teamMount, own: 'teamFieldErr', check: function () {   // תחום חובה — ההודעה הקיימת מתחת לתיבה
           var bad = !!teamSel && !teamSel.value().length;
@@ -1008,9 +1011,9 @@ document.addEventListener('DOMContentLoaded', function () {
         } },
         { el: document.getElementById('teamYears'), check: function () {
           var y = String(tv('teamYears')).trim();
-          return y === '' ? 'יש למלא ניסיון בשנים' : /^\d{1,2}$/.test(y) && Number(y) <= 60 ? '' : 'יש להזין מספר שנים בין 0 ל-60';
+          return y === '' ? window.gmT('car_err_years', 'יש למלא ניסיון בשנים') : /^\d{1,2}$/.test(y) && Number(y) <= 60 ? '' : window.gmT('car_err_years_n', 'יש להזין מספר שנים בין 0 ל-60');
         } },
-        { el: document.getElementById('teamArea'), check: function () { return FE.V.required(tv('teamArea'), 'אזור עבודה'); } }
+        { el: document.getElementById('teamArea'), check: function () { return FE.V.required(tv('teamArea'), window.gmT('car_f_area', 'אזור עבודה')); } }
       ]) : null;
       teamForm.addEventListener('submit', function (e) {
         e.preventDefault();
@@ -1067,7 +1070,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // שליחה למסד הנתונים (type "job" + קורות החיים לאחסון הפרטי; js/data-store.js)
     var rmFE = FE ? FE.attach(rmForm, [
-      { el: rmForm.querySelector('#roleFormName'), check: function () { return FE.V.required(rmForm.querySelector('#roleFormName').value, 'שם מלא'); } },
+      { el: rmForm.querySelector('#roleFormName'), check: function () { return FE.V.required(rmForm.querySelector('#roleFormName').value, window.gmT('car_f_name', 'שם מלא')); } },
       { el: rmForm.querySelector('#roleFormPhone'), check: function () { return FE.V.phone(rmForm.querySelector('#roleFormPhone').value); } },
       { el: cvInput, own: 'roleFormCvErr', check: function () {      // לתיבת הקובץ יש הודעה משלה (cv-drop__err)
         if (!cvCheck()) { return 'cv'; }

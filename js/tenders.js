@@ -91,7 +91,7 @@
   forgotSend.addEventListener('click', function () {
     var code = forgotCode.value.trim();
     if (!code) {
-      if (FE) { FE.set(forgotCode, 'יש להזין קוד משתמש'); FE.jump(forgotCode); sizeCard(); } else { forgotCode.focus(); }
+      if (FE) { FE.set(forgotCode, t('tn_need_code')); FE.jump(forgotCode); sizeCard(); } else { forgotCode.focus(); }
       return;
     }
     if (FE) { FE.clear(forgotCode); }
@@ -178,8 +178,8 @@
     np1.focus();
   }
   var npFE = FE ? FE.attach(npForm, [
-    { el: np1, check: function () { return np1.value.length >= 8 ? '' : 'הסיסמה חייבת להכיל לפחות 8 תווים'; } },
-    { el: np2, check: function () { return np2.value && np2.value === np1.value ? '' : 'הסיסמאות אינן זהות'; } }
+    { el: np1, check: function () { return np1.value.length >= 8 ? '' : t('tn_pass_len'); } },
+    { el: np2, check: function () { return np2.value && np2.value === np1.value ? '' : t('tn_pass_match'); } }
   ], { before: npForm.querySelector('.tn-login-fields') }) : null;
   npForm.addEventListener('submit', function (e) {
     e.preventDefault();
@@ -200,8 +200,8 @@
   });
 
   var loginFE = FE ? FE.attach(loginForm, [
-    { el: userInput, check: function () { return userInput.value.trim() ? '' : 'יש להזין קוד משתמש'; } },
-    { el: passInput, check: function () { return passInput.value ? '' : 'יש להזין סיסמה'; } }
+    { el: userInput, check: function () { return userInput.value.trim() ? '' : t('tn_need_code'); } },
+    { el: passInput, check: function () { return passInput.value ? '' : t('tn_need_pass'); } }
   ], { before: loginForm.querySelector('.tn-login-fields') }) : null;
   // קוד / סיסמה שגויים: ההודעה הקיימת (tnLoginError) + סימון שדה הקוד, קפיצה ופוקוס אליו
   function wrongLogin() {

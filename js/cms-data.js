@@ -293,12 +293,13 @@
     return changed;
   }
   function applyImgs() {
+    var lang = document.documentElement.getAttribute('lang') || 'he';
     Array.prototype.forEach.call(document.querySelectorAll('[data-cms-img]'), function (el) {
       var b = blockImgs[el.getAttribute('data-cms-img')];
       if (!b) { return; }
       el.src = b.image_path;
       el.removeAttribute('srcset');
-      if (b.image_alt) { el.alt = b.image_alt; }
+      if (b.image_alt && (lang === 'he' || !/[\u0590-\u05FF]/.test(b.image_alt))) { el.alt = b.image_alt; }
     });
   }
 
@@ -340,6 +341,7 @@
       document.body.appendChild(bar);
     }
     applyImgs();
+    if (window.setLanguage) { window.setLanguage(document.documentElement.getAttribute('lang') || 'he'); }
     var prow = window.GM_CMS_PARTNERS;
     if (prow && applied.partners) {
       var chips = document.querySelectorAll('.pt-item[data-slug]'), by = {};
