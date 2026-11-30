@@ -34,6 +34,8 @@
   var editingId = null;
   var ordering = false;
   var orderSaving = false;
+  var dragging = null;
+  var dropTarget = null;
   var loaded = false;
   var accessCheck = 0;
 
@@ -138,6 +140,7 @@
 
   function exitOrdering() {
     ordering = false;
+    stopDrag();
     syncOrderControls();
     if (!panel.hidden) { (orderToggle.hidden ? addToggle : orderToggle).focus(); }
   }
@@ -145,6 +148,7 @@
   function syncOrderControls() {
     var order = currentOrder();
     var dirty = !sameOrder(order, savedOrder);
+    panel.classList.toggle('gmp-ordering', ordering);
     orderToggle.hidden = ordering || order.length < 2;
     orderToggle.disabled = adding || removing > 0;
     orderToggle.setAttribute('aria-expanded', String(ordering));
@@ -156,18 +160,37 @@
     addButton.disabled = adding || orderSaving;
     addCancel.disabled = adding;
     order.forEach(function (id, index) { rows.get(id).setPosition(index + 1, order.length); });
-    if (!dirty && orderStatus.dataset.kind === 'dirty') { setStatus(orderStatus, orderHint); }
     return dirty;
   }
 
-  function movePosition(item, position) {
-    var target = list.children[Number(position.value) - 1];
-    if (!target || target === item) { return; }
-    var focused = document.activeElement === position;
-    var items = Array.from(list.children);
-    list.insertBefore(item, items.indexOf(item) < items.indexOf(target) ? target.nextElementSibling : target);
-    if (syncOrderControls()) { setStatus(orderStatus, 'יש שינויים בסדר שטרם נשמרו.', 'dirty'); }
-    if (focused) { position.focus(); }
+  function moveRow(item, before) {
+    if (item === before || item.nextElementSibling === before) { return; }
+    list.insertBefore(item, before);
+    var dirty = syncOrderControls();
+    var row = rows.get(item.dataset.id);
+    var index = currentOrder().indexOf(item.dataset.id) + 1;
+    var message = row.displayName() + ' במיקום ' + index + ' מתוך ' + list.children.length + '.';
+    setStatus(orderStatus, dirty ? message + ' יש לשמור את הסדר.' : message, dirty ? 'dirty' : '');
+  }
+
+  function clearDropTarget() {
+    if (dropTarget) { dropTarget.classList.remove('gmp-drop-before', 'gmp-drop-after'); }
+    dropTarget = null;
+  }
+
+  function stopDrag() {
+    clearDropTarget();
+    if (dragging) { dragging.classList.remove('gmp-dragging'); }
+    dragging = null;
+  }
+
+  function canDrop(target) {
+    return ordering && !orderSaving && !panel.hidden && dragging && dragging !== target && dragging.parentNode === list;
+  }
+
+  function dropAfter(target, pointerY) {
+    var bounds = target.getBoundingClientRect();
+    return pointerY >= bounds.top + bounds.height / 2;
   }
 
   function newConsultantId() {
@@ -195,9 +218,10 @@
     var price = node('div', 'gmp-price');
     var input = node('input', 'adm-input');
     var unit = node('span', '', '₪');
-    var positionField = node('div', 'adm-field gmp-position');
-    var positionLabel = node('label', '', 'מיקום');
-    var position = node('select', 'adm-input');
+    var reorder = node('div', 'gmp-reorder-controls');
+    var dragHandle = node('span', 'gmp-drag-handle', '⠿');
+    var up = node('button', 'adm-btn adm-btn-ghost gmp-move', '↑');
+    var down = node('button', 'adm-btn adm-btn-ghost gmp-move', '↓');
     var actions = node('div', 'gmp-actions');
     var save = node('button', 'adm-btn adm-btn-primary', 'שמירה');
     var cancel = node('button', 'adm-btn adm-btn-ghost', 'ביטול');
@@ -233,8 +257,9 @@
     input.setAttribute('aria-describedby', input.id + '-status');
     name.setAttribute('aria-describedby', input.id + '-status');
     priceLabel.htmlFor = input.id;
-    position.id = 'gmp-position-' + consultant.id;
-    positionLabel.htmlFor = position.id;
+    dragHandle.setAttribute('aria-hidden', 'true');
+    up.type = 'button';
+    down.type = 'button';
     unit.setAttribute('aria-hidden', 'true');
     save.type = 'submit';
     cancel.type = 'button';
@@ -248,7 +273,9 @@
       edit.setAttribute('aria-label', 'עריכה של ' + savedLabel);
       name.setAttribute('aria-label', 'שם לתצוגה עבור ' + savedLabel);
       input.setAttribute('aria-label', 'מחיר בשקלים עבור ' + savedLabel);
-      position.setAttribute('aria-label', 'מיקום ברשימה עבור ' + savedLabel);
+      dragHandle.title = 'גרירה של ' + savedLabel;
+      up.setAttribute('aria-label', 'העברת ' + savedLabel + ' למעלה');
+      down.setAttribute('aria-label', 'העברת ' + savedLabel + ' למטה');
       save.setAttribute('aria-label', 'שמירה של ' + savedLabel);
       remove.setAttribute('aria-label', 'הסרה של ' + savedLabel + ' מהמחירון');
     }
@@ -261,21 +288,27 @@
     }
 
     function setPosition(index, count) {
-      if (position.options.length !== count) {
-        var options = [];
-        for (var i = 1; i <= count; i++) {
-          var suffix = count > 1 && i === 1 ? ' · ראשון' : count > 1 && i === count ? ' · אחרון' : '';
-          var option = node('option', '', String(i) + suffix);
-          option.value = String(i);
-          options.push(option);
-        }
-        position.replaceChildren.apply(position, options);
-      }
-      position.value = String(index);
-      positionField.hidden = !ordering;
-      position.disabled = !ordering || busy || orderSaving || count < 2;
+      var enabled = ordering && !busy && !orderSaving && count > 1;
+      reorder.hidden = !ordering;
+      summaryPrice.hidden = ordering;
+      dragHandle.draggable = enabled;
+      up.disabled = !enabled || index <= 1;
+      down.disabled = !enabled || index >= count;
       edit.hidden = ordering || !form.hidden;
       remove.disabled = busy || orderSaving;
+    }
+
+    function focusOrder(preferred) {
+      (preferred && !preferred.disabled ? preferred : !up.disabled ? up : !down.disabled ? down : orderCancel).focus();
+    }
+
+    function stepRow(button, downward) {
+      if (button.disabled || panel.hidden) { return; }
+      var neighbor = downward ? item.nextElementSibling : item.previousElementSibling;
+      if (!neighbor) { return; }
+      var focused = document.activeElement === button;
+      moveRow(item, downward ? neighbor.nextElementSibling : neighbor);
+      if (focused) { focusOrder(button); }
     }
 
     function lock(locked) {
@@ -308,7 +341,8 @@
       setStatus(listStatus, message, kind);
       if (moveFocus && !panel.hidden) {
         var adjacent = neighbor && rows.get(neighbor.dataset.id);
-        (adjacent ? (ordering ? adjacent.position : adjacent.edit) : addToggle).focus();
+        if (ordering && adjacent) { adjacent.focusOrder(); }
+        else { (ordering ? orderCancel : adjacent ? adjacent.edit : addToggle).focus(); }
       }
     }
 
@@ -343,8 +377,41 @@
       });
     });
 
-    position.addEventListener('change', function () {
-      if (!position.disabled && !panel.hidden) { movePosition(item, position); }
+    up.addEventListener('click', function () { stepRow(up, false); });
+    down.addEventListener('click', function () { stepRow(down, true); });
+
+    dragHandle.addEventListener('dragstart', function (event) {
+      if (!dragHandle.draggable || panel.hidden || !event.dataTransfer) { event.preventDefault(); return; }
+      stopDrag();
+      event.dataTransfer.effectAllowed = 'move';
+      event.dataTransfer.setData('text/plain', consultant.id);
+      dragging = item;
+      item.classList.add('gmp-dragging');
+    });
+
+    dragHandle.addEventListener('dragend', stopDrag);
+
+    item.addEventListener('dragover', function (event) {
+      if (!canDrop(item)) { return; }
+      event.preventDefault();
+      if (event.dataTransfer) { event.dataTransfer.dropEffect = 'move'; }
+      if (dropTarget !== item) { clearDropTarget(); dropTarget = item; }
+      var after = dropAfter(item, event.clientY);
+      item.classList.toggle('gmp-drop-before', !after);
+      item.classList.toggle('gmp-drop-after', after);
+    });
+
+    item.addEventListener('dragleave', function (event) {
+      if (dropTarget === item && !item.contains(event.relatedTarget)) { clearDropTarget(); }
+    });
+
+    item.addEventListener('drop', function (event) {
+      if (!canDrop(item)) { return; }
+      event.preventDefault();
+      var source = dragging;
+      var after = dropAfter(item, event.clientY);
+      stopDrag();
+      moveRow(source, after ? item.nextElementSibling : item);
     });
 
     form.addEventListener('submit', function (event) {
@@ -406,13 +473,14 @@
     nameField.append(nameLabel, name);
     price.append(input, unit);
     priceField.append(priceLabel, price);
-    positionField.append(positionLabel, position);
+    reorder.append(dragHandle, up, down);
     actions.append(save, cancel, remove);
     form.append(nameField, priceField, actions, status);
-    summary.append(summaryName, summaryPrice, edit, positionField);
+    summary.append(summaryName, summaryPrice, edit, reorder);
     item.append(summary, form);
     updateLabels();
-    return { item: item, edit: edit, position: position, setEditing: setEditing, setPosition: setPosition, updateSaved: updateSaved };
+    return { item: item, edit: edit, focusOrder: focusOrder, displayName: function () { return savedLabel; },
+      setEditing: setEditing, setPosition: setPosition, updateSaved: updateSaved };
   }
 
   function readPrices(result) {
@@ -587,7 +655,7 @@
     ordering = true;
     setStatus(orderStatus, orderHint);
     syncOrderControls();
-    rows.get(currentOrder()[0]).position.focus();
+    rows.get(currentOrder()[0]).focusOrder();
   });
 
   orderCancel.addEventListener('click', function () {
@@ -601,6 +669,7 @@
     var submitted = currentOrder();
     var orderComplete = false;
     orderSaving = true;
+    stopDrag();
     syncOrderControls();
     setStatus(orderStatus, 'שומר סדר…');
 
