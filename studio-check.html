@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>בדיקת עריכה · GAD MIVNIM</title>
+  <link rel="stylesheet" href="css/admin.css">
+  <link rel="stylesheet" href="css/content.css">
+</head>
+<body class="ct">
+  <div class="ct-app">
+    <header class="ct-top"><div class="ct-brand"><img src="images/gad_mivnim_logo.svg" alt="" width="44" height="44"><strong>מערכת ניהול אתר הבית</strong></div></header>
+    <div class="ct-layout">
+      <nav id="smokeMenu" class="ct-side is-open" aria-label="עמודים"></nav>
+      <main id="smokePanel" class="ct-main"></main>
+    </div>
+    <p id="smokeFeedback" role="status"></p>
+  </div>
+  <script src="js/studio-block-labels.js"></script>
+  <script src="js/studio-page-editor.js"></script>
+  <script src="js/studio.js"></script>
+  <script>
+    (function () {
+      const panel = document.getElementById('smokePanel');
+      const menu = document.getElementById('smokeMenu');
+      const feedback = document.getElementById('smokeFeedback');
+      const rows = [
+        { id: 'about-1', type: 'text', key: 'about_eyebrow', value_he: 'אודות הקבוצה', status: 'published' },
+        { id: 'about-2', type: 'text', key: 'about_title', value_he: 'מדוע נולד הרעיון לאחד את הבנייה והעיצובים לבית אחד ולקבוצה אחת שמנצחת על הכל!', status: 'published' },
+        { id: 'about-3', type: 'rich', key: 'ab2_p1', value_he: '<bdi>GAD MIVNIM</bdi> היא קבוצת בנייה ועיצובים מבית <strong>BENHAR GROUP</strong>.', value_en: '<b>GAD MIVNIM</b> is a construction and design group.', status: 'published' },
+        { id: 'about-4', type: 'text', key: 'ab2_p2', value_he: 'מייסד הקבוצה והשותפים למלאכה מביאים איתם ניסיון רב שנים.', status: 'draft' },
+        { id: 'about-5', type: 'image', key: 'img.about.feature', image_path: 'images/showroom.jpg', image_alt: 'אולם התצוגה', status: 'published' }
+      ];
+      const store = { cms: {
+        previewToken: () => Promise.resolve(''),
+        blocks: page => Promise.resolve(page === 'about' ? rows : [{ id: 'home-1', type: 'text', key: 'hero_soon', value_he: 'בקרוב', status: 'published' }]),
+        updateBlock: (row, patch) => {
+          feedback.textContent = 'בדיקה מקומית: ' + Object.keys(patch).sort().join(',');
+          return Promise.resolve({ ...row, ...patch });
+        }
+      } };
+      window.Studio.init({ store, toast() {}, confirmBox: () => Promise.resolve(false) });
+      menu.innerHTML = window.Studio.menuHtml();
+      menu.addEventListener('click', event => {
+        const choice = event.target.closest('[data-sec]');
+        if (choice && ['about', 'home'].includes(choice.dataset.sec)) window.Studio.render(choice.dataset.sec, panel);
+      });
+      window.Studio.render('about', panel);
+    })();
+  </script>
+</body>
+</html>
