@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl" data-title-key="nav_pricing" data-title-brand>
+<head>
+  <script>try{var l=localStorage.getItem('gad_lang');if(l==='en'||l==='ru'||l==='fr'){document.documentElement.lang=l;document.documentElement.dir='ltr';}}catch(e){}</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>מחירון ביקור | GAD MIVNIM</title>
+  <meta name="description" content="מחירון ביקור וייעוץ בבית הלקוח של GAD MIVNIM — יועץ בנייה ועיצובים, יועץ הנדסה וקונסטרוקציה ומפקח בנייה. המחיר לשעת ביקור.">
+  <link rel="canonical" href="https://gad-mivnim.vercel.app/pricing.html">
+
+  <!-- מסמן שיש JavaScript — מונע הבהוב באנימציות הגלילה -->
+  <script>document.documentElement.classList.add('has-js');</script>
+  <script>try{if(sessionStorage.getItem('gm:navSeen')){document.documentElement.classList.add('nav-seen');}else{sessionStorage.setItem('gm:navSeen','1');}}catch(e){}</script>
+
+  <!-- פונט Rubik — תומך עברית, לטינית וקירילית (רוסית) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Gveret+Levin&family=Rubik:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+
+  <!-- העיצוב שלנו -->
+  <link rel="stylesheet" href="css/style.css?v=20261130pr">
+  <link rel="stylesheet" href="css/field-select.css?v=2">
+  <meta name="theme-color" content="#0b0d10">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <!-- gm-ads:start — חלון פרסומות משותף (נבנה ע"י tools/build-pages.js; לא עורכים ידנית) -->
+  <link rel="preconnect" href="https://sihttuieondsukpjdsvv.supabase.co" crossorigin>
+  <script>
+(function () {
+  var U = 'https://sihttuieondsukpjdsvv.supabase.co', K = 'sb_publishable_LHWYdDvkw_uK83ZE8RyxPQ_1G5vClXN';
+  var TTL = 10 * 60 * 1000;
+  var G = window.GMAds = { url: U, key: K, bucket: U + '/storage/v1/object/public/site-ads/', list: null };
+  function ss(k, v) {
+    try { if (v === undefined) { return sessionStorage.getItem(k); } sessionStorage.setItem(k, v); } catch (e) { /* ignore */ }
+    return null;
+  }
+  try { sessionStorage.removeItem('gm:ads-closed'); localStorage.removeItem('gm:ads-closed'); } catch (e) { /* ignore */ }   // סימון 'נסגר' ישן — מנוקה
+  if (!window.fetch) { G.list = Promise.resolve([]); return; }
+  var firstPage = ss('gm:ads-large-shown') !== '1';
+  // פרסומת חדשה נכנסת בסוף הסדר, ולכן מבקר היה מגיע אליה רק אחרי כל הסבב. מה שהועלה ב-48 השעות האחרונות מוצג ראשון
+  // (החדש ביותר קודם); אחר כך שאר הפרסומות בסדר שנקבע בניהול
+  var NEW_MS = 48 * 60 * 60 * 1000;
+  function newestFirst(rows) {
+    var at = function (r) { return Date.parse(r.created_at) || 0; };
+    var isNew = function (r) { return Date.now() - at(r) < NEW_MS; };
+    return rows.filter(isNew).sort(function (a, b) { return at(b) - at(a); }).concat(rows.filter(function (r) { return !isNew(r); }));
+  }
+  function preload(rows) {
+    var f = rows[0], p = f && (f.media_type === 'video' ? f.poster_path : f.media_path);
+    if (!firstPage || !p) { return; }
+    var l = document.createElement('link');
+    l.rel = 'preload'; l.as = 'image'; l.href = G.bucket + p;
+    document.head.appendChild(l);
+  }
+  var cached = null;
+  try {
+    var c = JSON.parse(ss('gm:ads-list') || 'null');
+    if (c && Array.isArray(c.rows) && c.t <= Date.now() && Date.now() - c.t < TTL) { cached = c.rows; }
+  } catch (e) { /* ignore */ }
+  if (cached) { cached = newestFirst(cached); G.list = Promise.resolve(cached); preload(cached); return; }
+  G.list = fetch(U + '/rest/v1/ads?select=id,title,media_path,media_type,poster_path,alt_text,link_url,created_at&order=sort_order.asc,created_at.asc&limit=100',
+    { headers: { apikey: K, Authorization: 'Bearer ' + K } })
+    .then(function (r) { return r.ok ? r.json() : Promise.reject(new Error('http_' + r.status)); })
+    .then(function (rows) {
+      rows = Array.isArray(rows) ? rows : [];
+      ss('gm:ads-list', JSON.stringify({ t: Date.now(), rows: rows }));
+      rows = newestFirst(rows);
+      preload(rows);
+      return rows;
+    });
+  G.list.catch(function () { /* בלי פרסומות — האתר ממשיך כרגיל */ });
+})();
+  </script>
+  <link rel="stylesheet" href="css/promo.css?v=23" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="css/promo.css?v=23"></noscript>
+  <script src="js/promo-window.js?v=23" defer></script>
+  <!-- gm-ads:end -->
+</head>
+<body class="page-split" data-page="pricing">
+
+  <a class="skip-link" href="#main" data-i18n="skip">דילוג לתוכן</a>
+
+  <!-- ===== Header / תפריט ניווט ===== -->
+  <header class="site-header">
+    <div class="container header-inner">
+
+      <!-- ימין ויזואלי: כפתור המבורגר — בכל הגדלים -->
+      <button class="nav-toggle" id="navToggle" type="button"
+              data-i18n-aria="nav_open" aria-label="פתיחת תפריט" aria-expanded="false" aria-controls="mainNav">
+        <span></span><span></span><span></span>
+        <span class="nav-toggle-label" data-i18n="nav_menu">תפריט</span>
+      </button>
+
+      <!-- מרכז: הלוגו העגול — קישור לדף הבית -->
+      <a href="index.html" class="logo" data-i18n-aria="logo_home" aria-label="GAD MIVNIM — דף הבית">
+        <img src="images/gad_mivnim_logo.svg" alt="GAD MIVNIM" class="logo-img" decoding="async">
+      </a>
+
+      <!-- שמאל ויזואלי: שם המותג + בורר שפה -->
+      <div class="header-side">
+        <span class="logo-text">GAD MIVNIM</span>
+        <div class="lang-switch" id="langSwitch">
+          <button class="lang-btn" id="langBtn" type="button" aria-haspopup="true" aria-expanded="false">
+            <span class="flag flag-he" id="langFlag" aria-hidden="true"></span>
+            <span id="langLabel">עברית</span> <span class="lang-caret">▾</span>
+          </button>
+          <ul class="lang-menu" id="langMenu" hidden>
+            <li><button type="button" data-lang="he"><span class="flag flag-he" aria-hidden="true"></span> <span data-i18n="lang_opt_he">עברית</span></button></li>
+            <li><button type="button" data-lang="en"><span class="flag flag-en" aria-hidden="true"></span> <span data-i18n="lang_opt_en">English</span></button></li>
+            <li><button type="button" data-lang="ru"><span class="flag flag-ru" aria-hidden="true"></span> <span data-i18n="lang_opt_ru">Русский</span></button></li>
+            <li><button type="button" data-lang="fr"><span class="flag flag-fr" aria-hidden="true"></span> <span data-i18n="lang_opt_fr">Français</span></button></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- ניווט — בסדר של מסמך המקור -->
+    <nav class="main-nav" id="mainNav" data-i18n-aria="nav_main" aria-label="תפריט ראשי">
+      <ul class="container">
+        <li><a href="index.html"        data-i18n="nav_home">דף הבית</a></li>
+        <li><a href="about.html"       data-i18n="nav_about">אודות הקבוצה</a></li>
+        <li><a href="services.html"    data-i18n="nav_services">השירותים שלנו</a></li>
+        <li><a href="pricing.html" class="is-current" aria-current="page"     data-i18n="nav_pricing">מחירון ביקור</a></li>
+        <li><a href="projects.html"    data-i18n="nav_projects">הפרויקטים שלנו</a></li>
+        <li><a href="in-progress.html" data-i18n="nav_in_progress">פרויקטים בביצוע</a></li>
+        <li><a href="teams.html"       data-i18n="nav_teams">הצוותים שלנו</a></li>
+        <li><a href="partners.html"    data-i18n="nav_partners">השותפים שלנו</a></li>
+        <li><a href="info.html"        data-i18n="nav_info">מידע לאזרח ולבונה</a></li>
+        <li><a href="podcast.html"     data-i18n="nav_podcast">פודקאסט</a></li>
+        <li><a href="gallery.html"     data-i18n="nav_gallery_short">גלריה / השראות</a></li>
+        <li><a href="careers.html"     data-i18n="nav_careers">דרושים</a></li>
+        <li><a href="tenders.html"     data-i18n="nav_tenders">מכרזים / מנויים</a></li>
+        <li><a href="app.html"         data-i18n="nav_app">אפליקציה / מנויים</a></li>
+        <li><a href="contact.html"     data-i18n="nav_contact">שירות לקוחות</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main">
+
+  <!-- ===== מחירון ביקור / ייעוץ בבית הלקוח ===== -->
+  <section id="pricing" class="section app-plans visit-pricing">
+    <div class="container">
+      <span class="section-eyebrow page-eyebrow reveal" data-i18n="nav_pricing">מחירון ביקור</span>
+      <h1 class="section-title reveal reveal-d1" data-i18n="pr_title">מחירון ביקור / ייעוץ בבית הלקוח</h1>
+      <div class="plans-grid reveal-group">
+        <article class="role-card plan-card" data-price-key="design">
+          <h3 data-i18n="pr_s1">יועץ בנייה ועיצובים</h3>
+          <p class="plan-price is-placeholder">₪ <span class="pr-price-blank">___</span> לשעת ביקור</p>
+          <a href="contact.html" class="plan-btn" data-i18n="pr_cta">לתיאום ביקור</a>
+        </article>
+        <article class="role-card plan-card" data-price-key="engineering">
+          <h3 data-i18n="pr_s2">יועץ הנדסה וקונסטרוקציה</h3>
+          <p class="plan-price is-placeholder">₪ <span class="pr-price-blank">___</span> לשעת ביקור</p>
+          <a href="contact.html" class="plan-btn" data-i18n="pr_cta">לתיאום ביקור</a>
+        </article>
+        <article class="role-card plan-card" data-price-key="supervisor">
+          <h3 data-i18n="pr_s3">מפקח בנייה</h3>
+          <p class="plan-price is-placeholder">₪ <span class="pr-price-blank">___</span> לשעת ביקור</p>
+          <a href="contact.html" class="plan-btn" data-i18n="pr_cta">לתיאום ביקור</a>
+        </article>
+      </div>
+      <p class="pr-note reveal" data-i18n="pr_note">המחיר הוא לשעת ביקור. כל שעה נוספת או חלק ממנה תחויב כשעה מלאה.</p>
+      <p class="pr-letter reveal" data-i18n="pr_letter">הביקור כולל מכתב סיכום בכתב.</p>
+      <div class="pr-pay reveal">
+        <h3 data-i18n="pr_pay_title">אופן תשלום</h3>
+        <p data-i18n="pr_pay_body">ניתן לשלם לפני הביקור או בסיום הביקור. הפרטים יסוכמו בעת תיאום הביקור.</p>
+      </div>
+      <div class="pr-actions reveal">
+        <a class="btn btn-primary" href="contact.html" data-i18n="pr_cta">לתיאום ביקור</a>
+        <a class="btn btn-outline" href="services.html" data-i18n="svc_back">חזרה לכל השירותים</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Lightbox (הגדלת תמונה) ===== -->
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <button class="lightbox-close" id="lightboxClose" data-i18n-aria="lb_close" aria-label="סגירה">&times;</button>
+    <button class="lightbox-nav lightbox-prev" id="lightboxPrev" data-i18n-aria="lb_prev" aria-label="הקודמת">&#8250;</button>
+    <figure class="lightbox-fig"><img class="lightbox-img" id="lightboxImg" src="" alt=""><figcaption class="lightbox-cap" id="lightboxCap" hidden></figcaption></figure>
+    <button class="lightbox-nav lightbox-next" id="lightboxNext" data-i18n-aria="lb_next" aria-label="הבאה">&#8249;</button>
+  </div>
+
+  </main>
+
+  <!-- ===== Footer ===== -->
+
+  <!-- כפתור חזרה למעלה -->
+  <button class="back-top" id="backTop" type="button" aria-label="Back to top"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg></button>
+
+  <!-- ===== תוסף נגישות ===== -->
+  <button class="a11y-fab" id="a11yFab" type="button"
+          data-i18n-aria="a11y_open" aria-label="פתיחת תפריט נגישות" aria-haspopup="dialog"
+          aria-expanded="false" aria-controls="a11yPanel">
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
+      <circle cx="12" cy="3.6" r="2.1"/>
+      <path d="M20 7.2c-.3-.9-1.2-1.3-2.1-1.1l-3.8.9c-1.4.3-2.8.3-4.2 0l-3.8-.9C5.2 5.9 4.3 6.3 4 7.2c-.3.9.2 1.8 1.1 2l3.4.8v2.2l-1.7 6.1c-.3.9.3 1.9 1.2 2.1.9.3 1.9-.3 2.1-1.2l1.5-4.7h.8l1.5 4.7c.2.9 1.2 1.5 2.1 1.2.9-.2 1.5-1.2 1.2-2.1l-1.7-6.1V10l3.4-.8c.9-.2 1.4-1.1 1.1-2z"/>
+    </svg>
+  </button>
+
+  <!-- פאנל הנגישות -->
+  <div class="a11y-panel" id="a11yPanel" role="dialog" aria-modal="true"
+       aria-labelledby="a11yPanelTitle" aria-hidden="true">
+    <div class="a11y-panel__head">
+      <h2 id="a11yPanelTitle" data-i18n="a11y_title">תפריט נגישות</h2>
+      <button class="a11y-close" id="a11yClose" type="button" data-i18n-aria="a11y_close" aria-label="סגירת תפריט נגישות">✕</button>
+    </div>
+    <div class="a11y-panel__body">
+
+      <div class="a11y-row">
+        <span class="a11y-row__label" data-i18n="a11y_text">גודל טקסט</span>
+        <div class="a11y-stepper" role="group" data-i18n-aria="a11y_text_group" aria-label="שינוי גודל טקסט">
+          <button type="button" id="a11yTextMinus" data-i18n-aria="a11y_minus" aria-label="הקטנת טקסט">A−</button>
+          <span class="a11y-step-val" id="a11yTextVal" aria-live="polite" data-i18n-aria="a11y_size_now" aria-label="גודל נוכחי">100%</span>
+          <button type="button" id="a11yTextPlus" data-i18n-aria="a11y_plus" aria-label="הגדלת טקסט">A+</button>
+        </div>
+      </div>
+
+      <button class="a11y-toggle" type="button" data-a11y="contrast" aria-pressed="false">
+        <span class="a11y-toggle__ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3v18" fill="currentColor" stroke="none"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"/></svg></span>
+        <span data-i18n="a11y_contrast">ניגודיות גבוהה</span>
+      </button>
+
+      <button class="a11y-toggle" type="button" data-a11y="grayscale" aria-pressed="false">
+        <span class="a11y-toggle__ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 12h18M12 3v18"/></svg></span>
+        <span data-i18n="a11y_gray">גווני אפור</span>
+      </button>
+
+      <button class="a11y-toggle" type="button" data-a11y="links" aria-pressed="false">
+        <span class="a11y-toggle__ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></span>
+        <span data-i18n="a11y_links">הדגשת קישורים</span>
+      </button>
+
+      <button class="a11y-toggle" type="button" data-a11y="readable" aria-pressed="false">
+        <span class="a11y-toggle__ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7V5h16v2M9 5v14M7 19h4"/></svg></span>
+        <span data-i18n="a11y_font">פונט קריא</span>
+      </button>
+
+      <button class="a11y-toggle" type="button" data-a11y="motion" aria-pressed="false">
+        <span class="a11y-toggle__ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><rect x="9" y="9" width="6" height="6" fill="currentColor" stroke="none"/></svg></span>
+        <span data-i18n="a11y_motion">עצירת אנימציות</span>
+      </button>
+
+      <button class="a11y-toggle" type="button" data-a11y="cursor" aria-pressed="false">
+        <span class="a11y-toggle__ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1"><path d="M5 3v15l4-4 3 6 2-1-3-6h6z"/></svg></span>
+        <span data-i18n="a11y_cursor">סמן גדול</span>
+      </button>
+
+      <button class="a11y-reset a11y-undo" id="a11yUndo" type="button" data-i18n="a11y_undo" disabled>↩ חזרה לשלב הקודם</button>
+      <button class="a11y-reset" id="a11yReset" type="button" data-i18n="a11y_reset">איפוס — חזרה להגדרות המקוריות</button>
+      <a href="#" class="a11y-statement-link js-a11y-statement" data-i18n="a11y_statement">הצהרת נגישות</a>
+    </div>
+  </div>
+
+  <!-- מודאל הצהרת נגישות -->
+  <div class="a11y-modal" id="a11yStatementModal" role="dialog" aria-modal="true"
+       aria-labelledby="a11yStmtTitle" aria-hidden="true">
+    <div class="a11y-modal__box">
+      <button class="a11y-modal__close" id="a11yStmtClose" type="button" data-i18n-aria="a11y_stmt_close" aria-label="סגירת ההצהרה">✕</button>
+      <h2 id="a11yStmtTitle" data-i18n="a11y_statement">הצהרת נגישות</h2>
+      <div class="a11y-modal__content">
+        <p data-i18n="a11y_p1">חברת <strong>גד מבנים בע"מ</strong> רואה חשיבות רבה במתן שירות שוויוני לכלל הלקוחות ובשיפור השירות הניתן לאנשים עם מוגבלות. אנו משקיעים מאמצים ומשאבים רבים בהנגשת אתר האינטרנט שלנו, מתוך אמונה שלכל אדם מגיעה הזכות לחיות בשוויון, בכבוד, בנוחות ובעצמאות.</p>
+        <p data-i18n="a11y_p2">אתר זה עומד בדרישות תקנות שוויון זכויות לאנשים עם מוגבלות (התאמות נגישות לשירות), התשע"ג-2013, והונגש בהתאם לתקן הישראלי <strong>ת"י 5568</strong> לנגישות תכני אינטרנט ברמת AA, המבוסס על הנחיות <strong>WCAG 2.0</strong> של ארגון W3C.</p>
+        <p data-i18n="a11y_p3">באתר מוטמע תפריט נגישות המאפשר, בין היתר:</p>
+        <ul>
+          <li data-i18n="a11y_li1">הגדלה והקטנה של גודל הטקסט</li>
+          <li data-i18n="a11y_li2">הפעלת ניגודיות גבוהה וגווני אפור</li>
+          <li data-i18n="a11y_li3">הדגשת קישורים ומעבר לפונט קריא</li>
+          <li data-i18n="a11y_li4">עצירת אנימציות ותנועה באתר</li>
+          <li data-i18n="a11y_li5">הגדלת סמן העכבר</li>
+          <li data-i18n="a11y_li6">ניווט מלא באמצעות מקלדת</li>
+        </ul>
+        <p data-i18n="a11y_p4">אנו ממשיכים במאמצים לשפר את נגישות האתר כחלק ממחויבותנו לאפשר שימוש בו עבור כלל האוכלוסייה, לרבות אנשים עם מוגבלות.</p>
+        <p data-i18n="a11y_p5"><strong>נתקלתם בבעיית נגישות?</strong> נשמח לקבל את פנייתכם. ניתן ליצור עמנו קשר באמצעות <a href="contact.html" class="js-a11y-close-to-contact">טופס יצירת הקשר</a> באתר, ואנו נטפל בפנייה בהקדם האפשרי.</p>
+        <p style="color:#6b7280;font-size:.85rem;" data-i18n="a11y_updated">הצהרת נגישות זו עודכנה בחודש יולי 2026.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- הסקריפטים שלנו -->
+
+  <script src="js/page-scroll.js?v=20261127gmc"></script>
+  <script src="js/i18n.js?v=20261130pr"></script>
+  <script src="js/visit-prices.js?v=1"></script>
+  <script src="js/premium.js?v=20261119ps1"></script>
+  <script src="js/cms-data.js?v=4"></script>
+  <script src="js/script.js?v=20261129c"></script>
+  <script src="js/a11y.js?v=20261118fab1"></script>
+  <script src="js/nav-3d.js?v=3"></script>
+</body>
+</html>

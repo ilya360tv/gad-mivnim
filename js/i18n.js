@@ -26,6 +26,7 @@
     nav_home:     { he: 'דף הבית', ru: 'Главная', en: 'Home', fr: 'Accueil' },
     nav_about:    { he: 'אודות הקבוצה', ru: 'О группе', en: 'About the Group', fr: 'À propos du groupe' },
     nav_services: { he: 'השירותים שלנו', ru: 'Наши услуги', en: 'Our Services', fr: 'Nos services' },
+    nav_pricing:  { he: 'מחירון ביקור', ru: 'Цены на выезд', en: 'Visit pricing', fr: 'Tarifs de visite' },
     nav_projects: { he: 'הפרויקטים שלנו', ru: 'Наши проекты', en: 'Our Projects', fr: 'Nos projets' },
     nav_partners: { he: 'השותפים שלנו', ru: 'Наши партнёры', en: 'Our Partners', fr: 'Nos partenaires' },
     nav_teams:    { he: 'הצוותים שלנו', ru: 'Наши команды', en: 'Our Teams', fr: 'Nos équipes' },
@@ -422,6 +423,19 @@
 
     /* ----- דפי חטיבות ----- */
     svc_back:     { he: 'חזרה לכל השירותים', ru: 'Назад ко всем услугам', en: 'Back to all services', fr: 'Retour à tous les services' },
+    /* ----- מחירון ביקור / ייעוץ בבית הלקוח ----- */
+    pr_title: { he: 'מחירון ביקור / ייעוץ בבית הלקוח', en: 'Home visit / consultation price list', ru: 'Прайс-лист выезда / консультации на дому', fr: 'Tarifs de visite / conseil à domicile' },
+    pr_s1: { he: 'יועץ בנייה ועיצובים', en: 'Building and design consultant', ru: 'Консультант по строительству и дизайну', fr: 'Conseiller en construction et design' },
+    pr_s2: { he: 'יועץ הנדסה וקונסטרוקציה', en: 'Engineering and construction consultant', ru: 'Консультант по инженерии и конструкциям', fr: 'Conseiller en ingénierie et structure' },
+    pr_s3: { he: 'מפקח בנייה', en: 'Construction supervisor', ru: 'Строительный надзор', fr: 'Superviseur de chantier' },
+    pr_price_ph: { he: '₪ ___ לשעת ביקור', en: '₪ ___ per visit hour', ru: '₪ ___ за час выезда', fr: '₪ ___ de l’heure de visite' },
+    pr_price: { he: '₪ {n} לשעת ביקור', en: '₪ {n} per visit hour', ru: '₪ {n} за час выезда', fr: '₪ {n} de l’heure de visite' },
+    pr_note: { he: 'המחיר הוא לשעת ביקור. כל שעה נוספת או חלק ממנה תחויב כשעה מלאה.', en: 'The price is per visit hour. Any additional hour, or part of an hour, is charged as a full hour.', ru: 'Цена указана за час выезда. Каждый дополнительный час или его часть оплачивается как полный час.', fr: 'Le tarif est à l’heure de visite. Toute heure supplémentaire, ou fraction d’heure, est facturée comme une heure pleine.' },
+    pr_letter: { he: 'הביקור כולל מכתב סיכום בכתב.', en: 'The visit includes a written summary letter.', ru: 'Визит включает письменное итоговое письмо.', fr: 'La visite comprend une lettre de synthèse écrite.' },
+    pr_pay_title: { he: 'אופן תשלום', en: 'Payment', ru: 'Порядок оплаты', fr: 'Modalités de paiement' },
+    pr_pay_body: { he: 'ניתן לשלם לפני הביקור או בסיום הביקור. הפרטים יסוכמו בעת תיאום הביקור.', en: 'Payment may be made before the visit or at the end of the visit. Details will be agreed when the visit is scheduled.', ru: 'Оплату можно внести до визита или по его окончании. Подробности согласовываются при записи.', fr: 'Le règlement peut se faire avant la visite ou à son issue. Les détails seront convenus lors de la prise de rendez-vous.' },
+    pr_cta: { he: 'לתיאום ביקור', en: 'Schedule a visit', ru: 'Записаться на визит', fr: 'Prendre rendez-vous' },
+
     pg_d1: { he: 'חטיבת תכנון והנדסה | GAD MIVNIM', ru: 'Подразделение проектирования и инженерии | GAD MIVNIM', en: 'Planning & Engineering Division | GAD MIVNIM', fr: 'Division planification et ingénierie | GAD MIVNIM' },
     pg_d2: { he: 'חטיבת בינוי ותשתיות | GAD MIVNIM', ru: 'Подразделение строительства и инфраструктуры | GAD MIVNIM', en: 'Construction & Infrastructure Division | GAD MIVNIM', fr: 'Division construction et infrastructures | GAD MIVNIM' },
     pg_d3: { he: 'חטיבת שותפויות נדל"ן | GAD MIVNIM', ru: 'Подразделение партнёрств в недвижимости | GAD MIVNIM', en: 'Real-Estate Partnerships Division | GAD MIVNIM', fr: 'Division partenariats immobiliers | GAD MIVNIM' },

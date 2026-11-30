@@ -16,7 +16,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Gveret+Levin&family=Rubik:wght@300;400;500;700;900&display=swap" rel="stylesheet">
 
   <!-- העיצוב שלנו -->
-  <link rel="stylesheet" href="css/style.css?v=20261129menu">
+  <link rel="stylesheet" href="css/style.css?v=20261130pr">
   <link rel="stylesheet" href="css/field-select.css?v=2">
   <meta name="theme-color" content="#0b0d10">
   <link rel="icon" href="/favicon.ico" sizes="any">
@@ -67,6 +67,7 @@
         <li><a href="#hero"        data-i18n="nav_home">דף הבית</a></li>
         <li><a href="#about"       data-i18n="nav_about">אודות הקבוצה</a></li>
         <li><a href="#services"    data-i18n="nav_services">השירותים שלנו</a></li>
+        <li><a href="#pricing"     data-i18n="nav_pricing">מחירון ביקור</a></li>
         <li><a href="#projects"    data-i18n="nav_projects">הפרויקטים שלנו</a></li>
         <li><a href="#in-progress" data-i18n="nav_in_progress">פרויקטים בביצוע</a></li>
         <li><a href="#teams"       data-i18n="nav_teams">הצוותים שלנו</a></li>
@@ -224,6 +225,9 @@
           <p class="gm-sub" data-i18n="d5_slogan">מובילים שינוי למבנה שלכם !</p>
         </a>
       </div>
+      <p class="visit-price-link reveal">
+        <a href="pricing.html" class="btn btn-outline" data-i18n="pr_title">מחירון ביקור / ייעוץ בבית הלקוח</a>
+      </p>
 
       <!-- ✓ מאפיינים — פס נע מתחת לכרטיסי החטיבות (js/script.js: svcMqSetup). הטקסט האמיתי פעם אחת ב-.svc-pills__src; העותקים הנעים aria-hidden -->
       <div class="svc-pills reveal reveal-d2">
@@ -235,6 +239,41 @@
         <div class="svc-mq" aria-hidden="true"><div class="svc-mq__track"></div></div>
       </div>
 
+    </div>
+  </section>
+
+  <!-- ===== מחירון ביקור / ייעוץ בבית הלקוח ===== -->
+  <section id="pricing" class="section app-plans visit-pricing">
+    <div class="container">
+      <span class="section-eyebrow page-eyebrow reveal" data-i18n="nav_pricing">מחירון ביקור</span>
+      <h2 class="section-title reveal reveal-d1" data-i18n="pr_title">מחירון ביקור / ייעוץ בבית הלקוח</h2>
+      <div class="plans-grid reveal-group">
+        <article class="role-card plan-card" data-price-key="design">
+          <h3 data-i18n="pr_s1">יועץ בנייה ועיצובים</h3>
+          <p class="plan-price is-placeholder">₪ <span class="pr-price-blank">___</span> לשעת ביקור</p>
+          <a href="contact.html" class="plan-btn" data-i18n="pr_cta">לתיאום ביקור</a>
+        </article>
+        <article class="role-card plan-card" data-price-key="engineering">
+          <h3 data-i18n="pr_s2">יועץ הנדסה וקונסטרוקציה</h3>
+          <p class="plan-price is-placeholder">₪ <span class="pr-price-blank">___</span> לשעת ביקור</p>
+          <a href="contact.html" class="plan-btn" data-i18n="pr_cta">לתיאום ביקור</a>
+        </article>
+        <article class="role-card plan-card" data-price-key="supervisor">
+          <h3 data-i18n="pr_s3">מפקח בנייה</h3>
+          <p class="plan-price is-placeholder">₪ <span class="pr-price-blank">___</span> לשעת ביקור</p>
+          <a href="contact.html" class="plan-btn" data-i18n="pr_cta">לתיאום ביקור</a>
+        </article>
+      </div>
+      <p class="pr-note reveal" data-i18n="pr_note">המחיר הוא לשעת ביקור. כל שעה נוספת או חלק ממנה תחויב כשעה מלאה.</p>
+      <p class="pr-letter reveal" data-i18n="pr_letter">הביקור כולל מכתב סיכום בכתב.</p>
+      <div class="pr-pay reveal">
+        <h3 data-i18n="pr_pay_title">אופן תשלום</h3>
+        <p data-i18n="pr_pay_body">ניתן לשלם לפני הביקור או בסיום הביקור. הפרטים יסוכמו בעת תיאום הביקור.</p>
+      </div>
+      <div class="pr-actions reveal">
+        <a class="btn btn-primary" href="contact.html" data-i18n="pr_cta">לתיאום ביקור</a>
+        <a class="btn btn-outline" href="services.html" data-i18n="svc_back">חזרה לכל השירותים</a>
+      </div>
     </div>
   </section>
 
@@ -878,6 +917,7 @@
         <a href="#hero"     data-i18n="nav_home">דף הבית</a>
         <a href="#about"    data-i18n="about_eyebrow">אודות הקבוצה</a>
         <a href="#services" data-i18n="nav_services">השירותים שלנו</a>
+        <a href="#pricing"  data-i18n="nav_pricing">מחירון ביקור</a>
         <a href="#projects" data-i18n="nav_projects">הפרויקטים שלנו</a>
         <a href="#gallery"  data-i18n="nav_gallery">גלריה בנייה ועיצובים</a>
         <a href="#contact"  data-i18n="nav_contact">שירות לקוחות</a>
@@ -992,7 +1032,8 @@
   </form>
 
   <script src="js/page-scroll.js?v=20261127gmc"></script>
-  <script src="js/i18n.js?v=20261129c"></script>
+  <script src="js/i18n.js?v=20261130pr"></script>
+  <script src="js/visit-prices.js?v=1"></script>
   <script src="js/premium.js?v=20261119ps1"></script>
   <script src="js/projects-data.js?v=1"></script>
   <script src="js/in-progress-data.js?v=1"></script>

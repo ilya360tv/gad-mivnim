@@ -27,6 +27,8 @@ const PAGES = [
     desc: 'אודות GAD MIVNIM (גד מבנים) — מסורת משפחתית, איכות, מקצועיות ויחס אישי. מדוע נולד הרעיון לאחד את הבנייה והעיצובים לבית אחד.' },
   { id: 'services',    file: 'services.html',    nav: 'nav_services',      data: [],
     desc: 'השירותים של GAD MIVNIM — תכנון והנדסה, בינוי ותשתיות, שותפויות נדל"ן ושירותי בנייה. רמת תכנון, ניהול וביצוע מהגבוהות ביותר.' },
+  { id: 'pricing',     file: 'pricing.html',     nav: 'nav_pricing',       data: ['visit-prices'],
+    desc: 'מחירון ביקור וייעוץ בבית הלקוח של GAD MIVNIM — יועץ בנייה ועיצובים, יועץ הנדסה וקונסטרוקציה ומפקח בנייה. המחיר לשעת ביקור.' },
   { id: 'projects',    file: 'projects.html',    nav: 'nav_projects',      data: ['projects-data'],
     desc: 'הפרויקטים של GAD MIVNIM — מבנים פרטיים ועסקיים, מלונות, קניונים, בתי אבות ומבני ציבור.' },
   { id: 'in-progress', file: 'in-progress.html', nav: 'nav_in_progress',   data: ['projects-data', 'in-progress-data'],
