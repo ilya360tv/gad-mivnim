@@ -7625,6 +7625,7 @@ html[dir] body #tenders .tn-modal-box { position: relative; width: 100%; max-wid
 .tn-modal-form { display: flex; flex-direction: column; gap: 14px; }
 .tn-modal-title { margin: 0; font-size: 1.2rem; font-weight: 700; color: #ffffff; }
 .tn-modal-tender { margin: -6px 0 0; color: var(--lb); font-weight: 500; }
+#contactForm .form-field textarea,
 .tn-modal .form-field textarea {
   width: 100%;
   min-height: 96px;
@@ -7636,7 +7637,9 @@ html[dir] body #tenders .tn-modal-box { position: relative; width: 100%; max-wid
   border-radius: 10px;
   resize: vertical;
 }
+#contactForm .form-field textarea:focus,
 .tn-modal .form-field textarea:focus { outline: none; border-color: var(--lb); }
+#contactForm .form-field textarea:focus-visible,
 .tn-modal .form-field textarea:focus-visible { outline: 2px solid var(--lb); outline-offset: 3px; }
 .tn-modal-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .tn-modal-actions .form-submit { margin: 0; }

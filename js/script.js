@@ -579,7 +579,7 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   /* ---------------------------------------------------------------
-     3) טופס צור קשר — הצגת הודעת הצלחה (בלי שרת)
+     3) טופס צור קשר — בדיקת השדות והפניה לחיוג
      --------------------------------------------------------------- */
   var contactForm = document.getElementById('contactForm');
   var formSuccess = document.getElementById('formSuccess');
@@ -589,8 +589,11 @@ document.addEventListener('DOMContentLoaded', function () {
     var cf = function (id) { return document.getElementById(id); };
     var contactFE = FE ? FE.attach(contactForm, [
       { el: cf('firstName'), check: function () { return FE.V.required(cf('firstName').value, window.gmT('f_first', 'שם')); } },
-      { el: cf('lastName'), check: function () { return FE.V.required(cf('lastName').value, window.gmT('f_last', 'משפחה')); } },
-      { el: cf('phone'), check: function () { return FE.V.phone(cf('phone').value); } }
+      { el: cf('lastName'), check: function () { return FE.V.required(cf('lastName').value, window.gmT('f_lastname', 'שם משפחה')); } },
+      { el: cf('clientType'), check: function () {
+        return /^(private|business|house-committee)$/.test(cf('clientType').value) ? '' : window.gmT('f_client_choose', 'בחרו סוג לקוח');
+      } },
+      { el: cf('inquiry'), check: function () { return FE.V.required(cf('inquiry').value, window.gmT('f_inquiry', 'מהות הפנייה')); } }
     ]) : null;
     contactForm.addEventListener('submit', function (e) {
       e.preventDefault(); // אין שרת — לא שולחים לשום מקום
@@ -601,10 +604,7 @@ document.addEventListener('DOMContentLoaded', function () {
         return;
       }
 
-      // הצגת הודעת ההצלחה וניקוי הטופס
       formSuccess.hidden = false;
-      contactForm.reset();
-      if (contactFE) { contactFE.reset(); }
     });
   }
 

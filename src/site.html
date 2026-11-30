@@ -816,20 +816,30 @@
                 <input type="text" id="firstName" name="firstName" autocomplete="given-name" data-i18n-ph="f_first" placeholder="שם" required>
               </div>
               <div class="form-field">
-                <label for="lastName" data-i18n="f_last">משפחה</label>
-                <input type="text" id="lastName" name="lastName" autocomplete="family-name" data-i18n-ph="f_last" placeholder="משפחה" required>
+                <label for="lastName" data-i18n="f_lastname">שם משפחה</label>
+                <input type="text" id="lastName" name="lastName" autocomplete="family-name" data-i18n-ph="f_lastname" placeholder="שם משפחה" required>
               </div>
             </div>
 
             <div class="form-field">
-              <label for="phone" data-i18n="f_phone">טלפון</label>
-              <input type="tel" id="phone" name="phone" autocomplete="tel" placeholder="00000000" required>
+              <label for="clientType" data-i18n="f_client_type">סוג לקוח</label>
+              <select id="clientType" name="clientType" required>
+                <option value="" data-i18n="f_client_choose" disabled selected>בחרו סוג לקוח</option>
+                <option value="private" data-i18n="f_client_private">לקוח פרטי</option>
+                <option value="business" data-i18n="f_client_business">לקוח עסקי</option>
+                <option value="house-committee" data-i18n="f_client_committee">וועד בית</option>
+              </select>
+            </div>
+
+            <div class="form-field">
+              <label for="inquiry" data-i18n="f_inquiry">מהות הפנייה</label>
+              <textarea id="inquiry" name="inquiry" rows="4" required></textarea>
             </div>
 
             <button type="submit" class="btn btn-primary form-submit" data-i18n="f_submit">שלח</button>
 
-            <p class="form-success" id="formSuccess" role="status" data-i18n="f_success" hidden>
-              קוד המשתמש בדרך אליכם..     תודה שבחרתם לצפות באתר הבית שלנו
+            <p class="form-success" id="formSuccess" role="status" data-i18n="f_contact_unavailable" hidden>
+              שליחה דרך הטופס אינה זמינה כרגע. אפשר לפנות אלינו דרך כפתור החיוג.
             </p>
           </form>
         </div>
