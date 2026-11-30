@@ -25,7 +25,15 @@ function env() {
   return { url, key };
 }
 
-module.exports = handler(async (req) => {
+const listConsultants = handler(async (req, res) => {
+  res.setHeader('Vary', 'Origin');
+  if (req.headers.origin === 'https://gadmivnim.netlify.app') {
+    res.setHeader('Access-Control-Allow-Origin', 'https://gadmivnim.netlify.app');
+  }
+  return consultantPrices.list();
+}, 'GET');
+
+const handlePost = handler(async (req) => {
   const body = readBody(req);
   if (body.action === 'consultant-prices-list') { return consultantPrices.list(); }
   if (body.action === 'consultant-price-save') { return consultantPrices.save(req, body); }
@@ -83,6 +91,13 @@ module.exports = handler(async (req) => {
   if (!token) { throw httpError(502, 'storage_error'); }
   return { path: path, token: token };
 });
+
+module.exports = (req, res) => {
+  if (req.method === 'GET' && req.query?.view === 'consultant-prices') {
+    return listConsultants(req, res);
+  }
+  return handlePost(req, res);
+};
 
 const PDF_NAME = 'signed-agreement.pdf';
 const PDF_LINK_SECONDS = 15 * 60;

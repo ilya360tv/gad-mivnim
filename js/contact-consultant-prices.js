@@ -8,6 +8,11 @@
   var empty = document.getElementById('contactServiceTypesEmpty');
   if (!select || !amount || !error || !retry || !empty) { return; }
 
+  var listUrl = '/api/upload-url?view=consultant-prices';
+  if (window.location.origin === 'https://gadmivnim.netlify.app') {
+    listUrl = 'https://gad-mivnim.vercel.app' + listUrl;
+  }
+
   var prices = null;
   var loading = false;
   var number = new Intl.NumberFormat('he-IL');
@@ -72,11 +77,7 @@
     error.hidden = true;
     retry.hidden = true;
     empty.hidden = true;
-    fetch('/api/upload-url', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action: 'consultant-prices-list' })
-    }).then(function (response) {
+    fetch(listUrl, { credentials: 'omit' }).then(function (response) {
       if (!response.ok) { throw new Error('catalog_unavailable'); }
       return response.json();
     }).then(function (data) {

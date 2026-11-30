@@ -120,10 +120,10 @@ function readBody(req) {
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-// עטיפה לכל פונקציה: POST בלבד, שגיאות בלי פרטים פנימיים
-function handler(fn) {
+// עטיפה לפונקציות: אימות שיטת הבקשה ושגיאות בלי פרטים פנימיים
+function handler(fn, method = 'POST') {
   return async (req, res) => {
-    if (req.method !== 'POST') { res.setHeader('Allow', 'POST'); return send(res, 405, { error: 'method_not_allowed' }); }
+    if (req.method !== method) { res.setHeader('Allow', method); return send(res, 405, { error: 'method_not_allowed' }); }
     try {
       const out = await fn(req, res);
       return send(res, 200, out);
