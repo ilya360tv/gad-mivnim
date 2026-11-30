@@ -9369,3 +9369,83 @@ html:not(.a11y-contrast) body .site-header .nav-toggle.is-open {
 @media (prefers-reduced-motion: no-preference) {
   html:not(.a11y-no-motion) body .site-header .nav-toggle:active { transform: translateY(2px); }
 }
+
+/* ==========================================================================
+   #pricing — מחירון ביקור / ייעוץ בבית הלקוח (אותם כרטיסים כמו #app)
+   ========================================================================== */
+#pricing { background: #12151a; }
+html[dir] body #pricing .section-title,
+html[dir] body #pricing .section-eyebrow {
+  display: block;
+  width: auto;
+  max-width: 900px;
+  text-align: center !important;
+  margin-inline: auto !important;
+}
+html[dir] body #pricing .plans-grid {
+  margin-inline: auto !important;
+  justify-content: center;
+}
+#pricing .plan-price {
+  font-size: 1.15rem;
+  font-weight: 700;
+  margin: 8px 0 14px;
+}
+#pricing .pr-price-blank {
+  display: inline-block;
+  min-width: 3.25em;
+  padding: 0 .2em;
+  border-bottom: 2px dashed currentColor;
+  letter-spacing: .14em;
+  text-align: center;
+}
+#pricing .pr-note,
+#pricing .pr-letter {
+  max-width: 720px;
+  margin: 22px auto 0;
+  text-align: center;
+  color: var(--ink-soft);
+  line-height: 1.65;
+  font-size: 1.02rem;
+}
+#pricing .pr-pay {
+  max-width: 720px;
+  margin: 28px auto 0;
+  padding: 18px 22px;
+  text-align: center;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+}
+#pricing .pr-pay h3 {
+  margin: 0 0 8px;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+#pricing .pr-pay p {
+  margin: 0;
+  color: var(--ink-soft);
+  line-height: 1.55;
+}
+#pricing .pr-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 28px;
+}
+.visit-price-link {
+  display: flex;
+  justify-content: center;
+  margin: 22px 0 0;
+}
+.visit-price-link .btn { text-decoration: none; }
+@media (min-width: 1024px) {
+  html[dir] body #pricing { padding-block: 48px; }
+  html[dir] body #pricing .plans-grid { margin-top: 28px; }
+}
+@media (max-width: 767.98px) {
+  #pricing .plan-price { font-size: 1.05rem; }
+}
+#pricing .page-scroll { padding-bottom: 110px; }
