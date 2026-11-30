@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>ניהול תוכן | גד מבנים</title>
+  <link rel="icon" href="images/gad_mivnim_logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/simple-editor.css">
+  <script src="js/simple-editor-content.js" defer></script>
+  <script src="js/simple-editor-images.js" defer></script>
+  <script src="js/simple-editor.js" defer></script>
+</head>
+<body>
+  <header class="site-bar">
+    <div class="site-bar-inner">
+      <div class="site-brand">
+        <span class="site-logo"><img src="images/gad_mivnim_logo.svg" alt="גד מבנים" width="32" height="32"></span>
+        <h1>ניהול תוכן</h1>
+      </div>
+      <p>מצב ניסיון · השינויים נשמרים בדפדפן הזה</p>
+    </div>
+  </header>
+
+  <main class="editor-layout">
+    <aside class="category-panel">
+      <h2 id="categoryTitle">קטגוריות</h2>
+      <nav id="simpleCategories" aria-labelledby="categoryTitle"></nav>
+      <select id="simpleCategorySelect" aria-labelledby="categoryTitle"></select>
+    </aside>
+
+    <form id="simpleForm" class="text-panel" aria-labelledby="simpleTitle">
+      <div class="section-header">
+        <h2 id="simpleTitle">אודות</h2>
+      </div>
+      <div id="simpleLoading" role="status">טוען את התוכן…</div>
+      <div id="simpleBody" hidden>
+        <div id="simpleFields" class="text-fields"></div>
+        <div id="simpleParagraphs" class="text-fields"></div>
+        <button type="button" id="simpleAdd" class="add-paragraph">הוסף פסקה</button>
+        <section class="image-section" aria-labelledby="simpleImagesTitle">
+          <div class="image-header">
+            <h3 id="simpleImagesTitle">תמונות</h3>
+            <label class="add-image">הוסף תמונה<input type="file" id="simpleUpload" accept="image/*"></label>
+          </div>
+          <p id="simpleImageStatus" class="image-status" role="status"></p>
+          <div id="simpleImages" class="image-grid"></div>
+        </section>
+      </div>
+      <div class="form-actions">
+        <button type="submit" id="simpleSave" class="save-button" disabled>שמור שינויים</button>
+        <p id="simpleStatus" role="status"></p>
+      </div>
+    </form>
+  </main>
+</body>
+</html>
