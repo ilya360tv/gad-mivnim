@@ -32,6 +32,18 @@
 .gmp-empty { padding-block: 16px; }
 .gmp-list-status:not(:empty) { margin-bottom: 8px; }
 
+.gmp-toolbar,
+.gmp-add-actions,
+.gmp-order-actions,
+.gmp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.gmp-toolbar { margin-block: 12px; }
+
 .gmp-add {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -43,20 +55,46 @@
   border-radius: 12px;
 }
 
+.gmp-summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(70px, max-content) auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 58px;
+  padding-block: 6px;
+}
+
+.gmp-summary-name { color: var(--ink); font-weight: 700; overflow-wrap: anywhere; }
+.gmp-summary-price {
+  justify-self: end;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+.gmp-edit { min-height: 44px; padding-inline: 13px; }
+.gmp-edit[aria-expanded="true"] { background: var(--lb-bg); }
+
 .gmp-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(112px, 144px) minmax(100px, 116px) auto;
+  grid-template-columns: minmax(0, 1fr) minmax(108px, 155px);
   align-items: end;
   gap: 6px 12px;
-  padding-block: 11px;
+  padding: 12px;
+  margin-block-end: 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--field);
 }
 
 .gmp-price { display: flex; align-items: center; gap: 6px; color: var(--muted); }
 .gmp-price .adm-input { min-width: 0; text-align: left; }
-.gmp-name .adm-input, .gmp-position .adm-input { min-width: 0; }
-.gmp-position .adm-input { scroll-margin-block-start: 80px; }
+.gmp-name .adm-input { min-width: 0; }
+.gmp-position { min-width: 100px; scroll-margin-block-start: 100px; }
+.gmp-position .adm-input { min-width: 0; }
 .gmp-panel .adm-input[aria-invalid="true"] { border-color: var(--bad); }
-.gmp-actions { display: flex; gap: 8px; }
+.gmp-actions { grid-column: 1 / -1; }
 .gmp-actions .adm-btn { min-height: 44px; padding-inline: 12px; }
 .gmp-order {
   position: sticky;
@@ -75,12 +113,11 @@
 .gmp-status[data-kind="success"] { color: var(--ok); }
 .gmp-status[data-kind="error"] { color: var(--bad); }
 
-@media (max-width: 650px) {
-  .gmp-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 10px; }
-  .gmp-name, .gmp-actions { grid-column: 1 / -1; }
+@media (max-width: 520px) {
+  .gmp-add { grid-template-columns: 1fr; }
+  .gmp-summary { gap: 8px; grid-template-columns: minmax(0, 1fr) max-content auto; }
 }
 
 @media (max-width: 360px) {
-  .gmp-add { grid-template-columns: 1fr; }
-  .gmp-add .adm-btn { justify-self: start; }
+  .gmp-row { grid-template-columns: minmax(0, 1fr); }
 }

@@ -428,10 +428,25 @@
   };
 
   /* ---------- בקשות הצטרפות (מנהל) ---------- */
-  function callApi(path, body) {
+  function sessionAccessToken(result) {
+    return result.data && result.data.session ? result.data.session.access_token : '';
+  }
+
+  var consultantAuthRecovery = null;
+  function renewConsultantToken(sb, rejectedToken) {
+    if (!consultantAuthRecovery) {
+      consultantAuthRecovery = sb.auth.getSession().then(function (current) {
+        var token = sessionAccessToken(current);
+        if (token && token !== rejectedToken) { return token; }
+        return sb.auth.refreshSession().then(sessionAccessToken);
+      }).finally(function () { consultantAuthRecovery = null; });
+    }
+    return consultantAuthRecovery;
+  }
+
+  function callApi(path, body, retryConsultantAuth) {
     return client().then(function (sb) {
-      return sb.auth.getSession().then(function (r) {
-        var token = r.data && r.data.session ? r.data.session.access_token : '';
+      function send(token) {
         return fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify(body) })
           .then(function (res) {
             return res.json().catch(function () { return {}; }).then(function (data) {
@@ -439,6 +454,18 @@
               return data;
             });
           });
+      }
+
+      return sb.auth.getSession().then(function (result) {
+        var token = sessionAccessToken(result);
+        return send(token).catch(function (failure) {
+          // בשמירת המחירון, 401 מסוג זה מוחזר לפני כתיבה. מנסים שוב פעם אחת עם התחברות שחודשה.
+          if (!retryConsultantAuth || failure.status !== 401 || !/^(missing|invalid)_token$/.test(failure.message)) { throw failure; }
+          return renewConsultantToken(sb, token).then(function (freshToken) {
+            if (!freshToken) { throw failure; }
+            return send(freshToken);
+          }, function () { throw failure; });
+        });
       });
     });
   }
@@ -745,16 +772,16 @@
   var consultantPrices = {
     list: function () { return callApi('/api/upload-url', { action: 'consultant-prices-list' }); },
     add: function (consultant, label) {
-      return callApi('/api/upload-url', { action: 'consultant-add', consultant: consultant, label: label });
+      return callApi('/api/upload-url', { action: 'consultant-add', consultant: consultant, label: label }, true);
     },
     remove: function (consultant) {
-      return callApi('/api/upload-url', { action: 'consultant-remove', consultant: consultant });
+      return callApi('/api/upload-url', { action: 'consultant-remove', consultant: consultant }, true);
     },
     order: function (order) {
-      return callApi('/api/upload-url', { action: 'consultant-order', order: order });
+      return callApi('/api/upload-url', { action: 'consultant-order', order: order }, true);
     },
     save: function (consultant, agorot, label) {
-      return callApi('/api/upload-url', { action: 'consultant-price-save', consultant: consultant, agorot: agorot, label: label });
+      return callApi('/api/upload-url', { action: 'consultant-price-save', consultant: consultant, agorot: agorot, label: label }, true);
     }
   };
 

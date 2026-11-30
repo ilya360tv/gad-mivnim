@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/admin.css?v=18">
-  <link rel="stylesheet" href="css/consultant-pricing.css?v=3">
+  <link rel="stylesheet" href="css/consultant-pricing.css?v=4">
 </head>
 <body>
   <main class="gmp-shell">
@@ -42,26 +42,36 @@
     <section id="gmpPrices" class="adm-card gmp-panel" aria-labelledby="gmpListTitle" hidden>
       <h2 id="gmpListTitle" class="adm-h2">רשימת היועצים</h2>
       <p class="gmp-panel-note">השמות, המחירים והסדר שנשמרו יופיעו בעמוד שירות לקוחות.</p>
-      <form id="gmpAddForm" class="gmp-add" novalidate>
+      <div class="gmp-toolbar">
+        <button type="button" id="gmpAddToggle" class="adm-btn adm-btn-primary" aria-controls="gmpAddForm" aria-expanded="false">הוספת יועץ</button>
+        <button type="button" id="gmpOrderToggle" class="adm-btn adm-btn-ghost" aria-controls="gmpOrderBar" aria-expanded="false" hidden>סידור הרשימה</button>
+      </div>
+      <form id="gmpAddForm" class="gmp-add" novalidate hidden>
         <div class="adm-field">
           <label for="gmpAddName">שם היועץ או סוג הייעוץ</label>
           <input type="text" id="gmpAddName" class="adm-input" required maxlength="80" autocomplete="off" aria-describedby="gmpAddStatus">
         </div>
-        <button type="submit" id="gmpAddButton" class="adm-btn adm-btn-primary">הוספת יועץ</button>
+        <div class="gmp-add-actions">
+          <button type="submit" id="gmpAddButton" class="adm-btn adm-btn-primary">הוספה</button>
+          <button type="button" id="gmpAddCancel" class="adm-btn adm-btn-ghost">ביטול</button>
+        </div>
         <p id="gmpAddStatus" class="gmp-status" role="status"></p>
       </form>
       <p id="gmpListStatus" class="gmp-status gmp-list-status" role="status"></p>
       <div id="gmpOrderBar" class="gmp-order" hidden>
-        <button type="button" id="gmpOrderSave" class="adm-btn adm-btn-primary" aria-describedby="gmpOrderStatus" disabled>שמירת סדר</button>
+        <div class="gmp-order-actions">
+          <button type="button" id="gmpOrderSave" class="adm-btn adm-btn-primary" aria-describedby="gmpOrderStatus" disabled>שמירת סדר</button>
+          <button type="button" id="gmpOrderCancel" class="adm-btn adm-btn-ghost">ביטול</button>
+        </div>
         <p id="gmpOrderStatus" class="gmp-status" role="status">בחרו מיקום ליועצים ושמרו את הסדר.</p>
       </div>
-      <p id="gmpEmpty" class="adm-empty gmp-empty" hidden>המחירון ריק. אפשר להוסיף יועץ בטופס שמעל הרשימה.</p>
+      <p id="gmpEmpty" class="adm-empty gmp-empty" hidden>המחירון ריק. אפשר להוסיף יועץ בלחיצה על „הוספת יועץ”.</p>
       <ul id="gmpList" class="gmp-list"></ul>
     </section>
   </main>
 
   <script src="js/supabase-config.js?v=1"></script>
-  <script src="js/data-store.js?v=24"></script>
-  <script src="js/consultant-pricing-admin.js?v=3"></script>
+  <script src="js/data-store.js?v=25"></script>
+  <script src="js/consultant-pricing-admin.js?v=4"></script>
 </body>
 </html>
