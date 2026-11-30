@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/admin.css?v=18">
-  <link rel="stylesheet" href="css/consultant-pricing.css?v=1">
+  <link rel="stylesheet" href="css/consultant-pricing.css?v=2">
 </head>
 <body>
   <main class="gmp-shell">
@@ -42,13 +42,22 @@
     <section id="gmpPrices" class="adm-card gmp-panel" aria-labelledby="gmpListTitle" hidden>
       <h2 id="gmpListTitle" class="adm-h2">מחירים בשקלים</h2>
       <p class="gmp-panel-note">המחיר שנשמר יוצג ללקוחות בעמוד שירות לקוחות.</p>
+      <form id="gmpAddForm" class="gmp-add" novalidate>
+        <div class="adm-field">
+          <label for="gmpAddName">שם היועץ או סוג הייעוץ</label>
+          <input type="text" id="gmpAddName" class="adm-input" required maxlength="80" autocomplete="off" aria-describedby="gmpAddStatus">
+        </div>
+        <button type="submit" id="gmpAddButton" class="adm-btn adm-btn-primary">הוספת יועץ</button>
+        <p id="gmpAddStatus" class="gmp-status" role="status"></p>
+      </form>
+      <p id="gmpListStatus" class="gmp-status gmp-list-status" role="status"></p>
+      <p id="gmpEmpty" class="adm-empty gmp-empty" hidden>המחירון ריק. אפשר להוסיף יועץ בטופס שמעל הרשימה.</p>
       <ul id="gmpList" class="gmp-list"></ul>
     </section>
   </main>
 
   <script src="js/supabase-config.js?v=1"></script>
-  <script src="js/data-store.js?v=22"></script>
-  <script src="js/consultant-prices.js?v=1"></script>
-  <script src="js/consultant-pricing-admin.js?v=1"></script>
+  <script src="js/data-store.js?v=23"></script>
+  <script src="js/consultant-pricing-admin.js?v=2"></script>
 </body>
 </html>

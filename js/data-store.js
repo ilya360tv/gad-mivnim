@@ -744,6 +744,12 @@
 
   var consultantPrices = {
     list: function () { return callApi('/api/upload-url', { action: 'consultant-prices-list' }); },
+    add: function (consultant, label) {
+      return callApi('/api/upload-url', { action: 'consultant-add', consultant: consultant, label: label });
+    },
+    remove: function (consultant) {
+      return callApi('/api/upload-url', { action: 'consultant-remove', consultant: consultant });
+    },
     save: function (consultant, agorot) {
       return callApi('/api/upload-url', { action: 'consultant-price-save', consultant: consultant, agorot: agorot });
     }

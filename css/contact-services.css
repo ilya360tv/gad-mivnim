@@ -49,18 +49,30 @@
   font-size: .85rem;
 }
 
-.contact-service-types-call {
+.contact-service-price-note {
+  margin: 10px 0 0;
+  color: var(--ink-soft, #b7c3cf);
+  font-size: .85rem;
+  line-height: 1.5;
+}
+
+.contact-service-price-retry {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  margin-block-start: 6px;
+  padding: 0;
+  border: 0;
+  background: transparent;
   color: var(--lb, #42b8ec);
+  font: inherit;
   font-weight: 700;
   text-underline-offset: 4px;
+  cursor: pointer;
 }
 
-.contact-service-types-call:hover { text-decoration: underline; }
-.contact-service-types-call:focus-visible { outline: 2px solid var(--lb, #42b8ec); outline-offset: 3px; }
+.contact-service-price-retry[hidden] { display: none; }
+.contact-service-price-retry:hover { text-decoration: underline; }
+.contact-service-price-retry:focus-visible { outline: 2px solid var(--lb, #42b8ec); outline-offset: 3px; }
 
 @media (max-width: 340px) {
   .contact-service-choice { grid-template-columns: minmax(0, 1fr); }
