@@ -423,6 +423,7 @@
     f_client_business: { he: 'לקוח עסקי', ru: 'Корпоративный клиент', en: 'Business customer', fr: 'Client professionnel' },
     f_client_committee: { he: 'וועד בית', ru: 'Домовой комитет', en: 'Building committee', fr: 'Conseil de copropriété' },
     f_contact_person: { he: 'איש קשר (לא חובה)', ru: 'Контактное лицо (необязательно)', en: 'Contact person (optional)', fr: 'Personne à contacter (facultatif)' },
+    f_contact_role: { he: 'תפקיד איש הקשר (לא חובה)', ru: 'Должность контактного лица (необязательно)', en: 'Contact person’s role (optional)', fr: 'Fonction de la personne à contacter (facultatif)' },
     f_inquiry: { he: 'מהות הפנייה', ru: 'Тема обращения', en: 'Reason for contacting us', fr: 'Motif de votre demande' },
     f_contact_unavailable: { he: 'שליחה דרך הטופס אינה זמינה כרגע. אפשר לפנות אלינו דרך כפתור החיוג.', ru: 'Отправка через форму сейчас недоступна. Позвоните нам, нажав на номер телефона.', en: 'The form is currently unavailable for sending. Use the call button to contact us.', fr: 'L’envoi via le formulaire est indisponible pour le moment. Utilisez le bouton d’appel pour nous joindre.' },
     f_phone:  { he: 'טלפון', ru: 'Телефон', en: 'Phone', fr: 'Téléphone' },
