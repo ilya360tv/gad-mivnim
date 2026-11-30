@@ -252,30 +252,34 @@
     /* ---------- הצגת פרסומת + סיבוב ---------- */
     function visibleNow() { return (state === 'large' || state === 'float' || state === 'inline') && !document.hidden && !gated; }
     function applyAdLabels() {
-      var label = root.querySelector('.gmpr-label');
+      // בדף הבית toInline() מעביר את הכרטיס אל .hero-showroom-frame (מחוץ ל-root).
+      // חיפוש רק ב-root היה מפספס את התג והתוויות — הן נשארו בעברית עד רענון.
+      var find = function (sel) { return (card && card.querySelector(sel)) || root.querySelector(sel); };
+      var label = find('.gmpr-label');
       if (label) { label.textContent = adT('ad_badge', 'פרסומת'); }
-      var badge = root.querySelector('.gmpr-badge');
+      var badge = find('.gmpr-badge');
       if (badge) { badge.textContent = adT('ad_badge', 'פרסומת'); }
       if (tab) {
         tab.textContent = adT('ad_tab', 'פרסומות ▲');
         tab.setAttribute('aria-label', adT('ad_open', 'פתיחת הפרסומות'));
       }
-      var shrink = root.querySelector('.gmpr-shrink');
+      var shrink = find('.gmpr-shrink');
       if (shrink) {
         shrink.textContent = adT('ad_shrink_btn', 'הקטנה ⤡');
         shrink.setAttribute('aria-label', adT('ad_shrink', 'הקטנת החלון'));
       }
-      var x = root.querySelector('.gmpr-close');
+      var x = find('.gmpr-close');
       if (x) { x.setAttribute('aria-label', adT('lb_close', 'סגירה')); }
-      var nxt = root.querySelector('.gmpr-next');
+      var nxt = find('.gmpr-next');
       if (nxt) { nxt.setAttribute('aria-label', adT('ad_next', 'פרסומת הבאה')); }
-      var fmin = root.querySelector('.gmpr-fmin');
+      var fmin = find('.gmpr-fmin');
       if (fmin) { fmin.setAttribute('aria-label', adT('ad_min', 'מזעור הפרסומות')); fmin.title = adT('ad_min_tip', 'מזעור'); }
-      var ynext = root.querySelector('.gmpr-ynext');
+      var ynext = find('.gmpr-ynext');
       if (ynext) { ynext.setAttribute('aria-label', adT('ad_next', 'פרסומת הבאה')); ynext.title = adT('ad_next', 'פרסומת הבאה'); }
-      var yfull = root.querySelector('.gmpr-yfull');
+      var yfull = find('.gmpr-yfull');
       if (yfull) { yfull.setAttribute('aria-label', adT('ad_full', 'מסך מלא')); yfull.title = adT('ad_full_tip', 'הגדלה'); }
       if (yt && yt.player) { yt.player.setAttribute('aria-label', adT('ad_player', 'נגן הפרסומות')); }
+      setRole();
       updatePauseBtn();
       slides.forEach(function (el, i) {
         var a = ads[i];
