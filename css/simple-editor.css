@@ -155,6 +155,20 @@ button { cursor: pointer; }
 .form-actions p[data-tone="ok"] { color: var(--green); }
 .form-actions p[data-tone="error"] { color: #8a2a2a; }
 
+#simpleAds :is(h3, .ad-status) { margin: 0; }
+#simpleAds h3 { font-size: 1.05rem; }
+.ad-new { margin: 0; }
+.ad-list { display: grid; gap: 6px; list-style: none; margin: 9px 0 16px; padding: 0; }
+.ad-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; }
+.ad-row span { min-width: 0; overflow-wrap: anywhere; }
+.ad-row button, .ad-cancel { min-height: 40px; padding-inline: 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--green); font-weight: 650; }
+.ad-row button:hover, .ad-cancel:hover { background: var(--soft-green); }
+.ad-preview { display: grid; place-items: center; width: min(100%, 340px); aspect-ratio: 16 / 10; margin-top: 10px; border-radius: 9px; overflow: hidden; background: #19211d; }
+.ad-preview[hidden] { display: none; }
+.ad-preview :is(img, video) { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+#simpleAds .ad-status:not(:empty) { margin-top: 8px; color: var(--muted); font-size: .9rem; }
+#simpleAds .ad-status[data-error="true"] { color: #8a2a2a; }
+
 @media (max-width: 650px) {
   .site-bar-inner, .editor-layout { width: calc(100% - 24px); }
   .editor-layout { grid-template-columns: minmax(0, 1fr); margin-top: 13px; gap: 12px; }

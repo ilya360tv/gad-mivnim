@@ -6,6 +6,7 @@
   const pages = new Map(content.groups.flatMap(group => group.pages.map(page => [page.id, page])));
   const records = new Map();
   const nav = document.getElementById('simpleCategories');
+  const pageForm = document.getElementById('simpleForm');
   const select = document.getElementById('simpleCategorySelect');
   const title = document.getElementById('simpleTitle');
   const loading = document.getElementById('simpleLoading');
@@ -19,6 +20,10 @@
   const save = document.getElementById('simpleSave');
   let current;
   let database;
+  const ads = window.GADSimpleAds.mount(document.getElementById('simpleAds'), {
+    load: () => readSaved('trial:ads'),
+    save: items => writeSaved('trial:ads', items)
+  });
 
   function element(tag, className, text) {
     const node = document.createElement(tag);
@@ -251,6 +256,10 @@
       } else item.removeAttribute('aria-current');
     });
     history.replaceState(null, '', `#${page.id}`);
+    const showAds = page.id === 'ads';
+    pageForm.hidden = showAds;
+    ads.show(showAds);
+    if (showAds) return;
     body.hidden = true;
     loading.hidden = false;
     loading.textContent = 'טוען את התוכן…';
@@ -308,7 +317,7 @@
     upload.value = '';
     prepareImage(current.record, file);
   });
-  document.getElementById('simpleForm').addEventListener('submit', async event => {
+  pageForm.addEventListener('submit', async event => {
     event.preventDefault();
     const record = current?.record;
     if (!record?.dirty || record.pending || record.saving) return;

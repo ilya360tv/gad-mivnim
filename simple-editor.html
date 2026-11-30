@@ -9,6 +9,8 @@
   <link rel="stylesheet" href="css/simple-editor.css">
   <script src="js/simple-editor-content.js" defer></script>
   <script src="js/simple-editor-images.js" defer></script>
+  <script src="js/simple-editor-ad-media.js" defer></script>
+  <script src="js/simple-editor-ads.js" defer></script>
   <script src="js/simple-editor.js" defer></script>
 </head>
 <body>
@@ -29,10 +31,11 @@
       <select id="simpleCategorySelect" aria-labelledby="categoryTitle"></select>
     </aside>
 
-    <form id="simpleForm" class="text-panel" aria-labelledby="simpleTitle">
+    <section class="text-panel" aria-labelledby="simpleTitle">
       <div class="section-header">
         <h2 id="simpleTitle">אודות</h2>
       </div>
+      <form id="simpleForm">
       <div id="simpleLoading" role="status">טוען את התוכן…</div>
       <div id="simpleBody" hidden>
         <div id="simpleFields" class="text-fields"></div>
@@ -51,7 +54,39 @@
         <button type="submit" id="simpleSave" class="save-button" disabled>שמור שינויים</button>
         <p id="simpleStatus" role="status"></p>
       </div>
-    </form>
+      </form>
+      <div id="simpleAds" hidden>
+        <section data-ad-list-section hidden aria-labelledby="adListTitle">
+          <div class="image-header">
+            <h3 id="adListTitle">פרסומות שנשמרו בניסוי</h3>
+            <button type="button" class="add-paragraph ad-new" data-ad-new>הוסף פרסומת</button>
+          </div>
+          <ul class="ad-list" data-ad-list></ul>
+        </section>
+        <form data-ad-form hidden>
+          <div class="text-fields">
+            <div class="text-field">
+              <label for="simpleAdName">תיאור קצר של הפרסומת</label>
+              <input type="text" id="simpleAdName" dir="auto" maxlength="80" required>
+            </div>
+            <div>
+              <label class="add-image">בחר תמונה או סרטון<input id="simpleAdFile" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,.jpg,.jpeg,.png,.webp,.mp4"></label>
+              <p class="image-status" data-ad-media-status role="status"></p>
+              <div class="ad-preview" data-ad-preview hidden></div>
+            </div>
+            <div class="text-field">
+              <label for="simpleAdLink">קישור בלחיצה על הפרסומת (לא חובה)</label>
+              <input type="text" id="simpleAdLink" dir="ltr" maxlength="500" inputmode="url" placeholder="https://">
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="save-button" data-ad-save disabled>שמור פרסומת</button>
+            <button type="button" class="ad-cancel" data-ad-cancel hidden>סגור עריכה</button>
+          </div>
+        </form>
+        <p class="ad-status" data-ad-status role="status"></p>
+      </div>
+    </section>
   </main>
 </body>
 </html>

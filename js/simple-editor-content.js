@@ -2,6 +2,7 @@
   'use strict';
 
   const groups = [
+    { label: '', pages: [{ id: 'ads', label: 'פרסומות' }] },
     { label: 'האתר והחברה', pages: [
       { id: 'home', label: 'דף הבית', file: 'index.html' },
       { id: 'about', label: 'אודות הקבוצה', file: 'about.html' },
@@ -194,7 +195,7 @@
 
   async function load(page) {
     const known = pages.get(typeof page === 'string' ? page : page?.id);
-    if (!known) throw new Error('העמוד לא נמצא.');
+    if (!known?.file) throw new Error('העמוד לא נמצא.');
     const url = new URL(known.file, window.location.href);
     const html = await readText(url);
     const doc = new DOMParser().parseFromString(html, 'text/html');
