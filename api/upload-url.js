@@ -33,6 +33,7 @@ const handlePost = handler(async (req) => {
   if (body.action === 'consultant-price-save') { return consultantPrices.save(req, body); }
   if (body.action === 'consultant-add') { return consultantPrices.add(req, body); }
   if (body.action === 'consultant-remove') { return consultantPrices.remove(req, body); }
+  if (body.action === 'consultant-order') { return consultantPrices.order(req, body); }
   // פרסומות בדף הבית (מנהל בלבד — הבדיקה בתוך api/_ads.js)
   if (body.action === 'ads-sign') { return ads.sign(req, body); }
   if (body.action === 'ads-verify') { return ads.verify(req, body); }

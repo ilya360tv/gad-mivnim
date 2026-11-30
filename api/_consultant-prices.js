@@ -7,7 +7,8 @@ const BUCKET = 'consultant-pricing';
 const FILE_LIMIT = 1024;
 const MIME_TYPE = 'application/json';
 const PAGE_SIZE = 100;
-const CORE_IDS = new Set(CONSULTANTS.map(({ id }) => id));
+const ORDER_PATH = 'order.json';
+const CORE_LABELS = new Map(CONSULTANTS.map(({ id, label }) => [id, label]));
 const CUSTOM_ID = /^custom-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 const LABEL_LIMIT = 80;
 const HIDDEN_CONTROLS = /[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/;
@@ -39,14 +40,14 @@ function storageError(result, status, code, legacyMessage) {
   return data.code === code || (Number(data.statusCode) === status && !data.code && data.message === legacyMessage);
 }
 
-async function privateBucketExists() {
+async function privateBucket() {
   const result = await storage('/bucket/' + BUCKET);
-  if (storageError(result, 404, 'NoSuchBucket', 'Bucket not found')) { return false; }
+  if (storageError(result, 404, 'NoSuchBucket', 'Bucket not found')) { return null; }
   if (!result.ok || !result.data || result.data.id !== BUCKET || result.data.public !== false ||
       !Array.isArray(result.data.allowed_mime_types) || !result.data.allowed_mime_types.includes(MIME_TYPE)) {
     throw httpError(502, 'consultant_prices_storage_error');
   }
-  return true;
+  return result.data;
 }
 
 async function createPrivateBucket() {
@@ -58,9 +59,10 @@ async function createPrivateBucket() {
   const createdAsRequested = created.ok && created.data && created.data.name === BUCKET;
   const alreadyCreated = storageError(created, 409, 'BucketAlreadyExists', 'The resource already exists') ||
     storageError(created, 409, 'ResourceAlreadyExists', 'The resource already exists');
-  if ((!createdAsRequested && !alreadyCreated) || !(await privateBucketExists())) {
-    throw httpError(502, 'consultant_prices_storage_error');
-  }
+  if (!createdAsRequested && !alreadyCreated) { throw httpError(502, 'consultant_prices_storage_error'); }
+  const bucket = await privateBucket();
+  if (!bucket) { throw httpError(502, 'consultant_prices_storage_error'); }
+  return bucket;
 }
 
 function validPrice(agorot) {
@@ -72,7 +74,7 @@ function isCustom(id) {
 }
 
 function isConsultant(id) {
-  return CORE_IDS.has(id) || isCustom(id);
+  return CORE_LABELS.has(id) || isCustom(id);
 }
 
 function cleanLabel(value) {
@@ -137,11 +139,14 @@ async function catalogRecord(id) {
   return record;
 }
 
-async function readPrice(id, missingIsZero) {
+async function readPriceRecord(id, missingIsZero) {
   const price = await readObject(pricePath(id));
-  if (price === null && missingIsZero) { return 0; }
-  if (!price || !validPrice(price.agorot)) { throw httpError(502, 'consultant_prices_storage_error'); }
-  return price.agorot;
+  if (price === null && missingIsZero) { return { agorot: 0 }; }
+  if (!price || !validPrice(price.agorot) ||
+      (Object.hasOwn(price, 'label') && (!price.label || cleanLabel(price.label) !== price.label))) {
+    throw httpError(502, 'consultant_prices_storage_error');
+  }
+  return price;
 }
 
 async function readActiveConsultants(names) {
@@ -159,13 +164,24 @@ async function readActiveConsultants(names) {
 }
 
 async function list() {
-  if (!(await privateBucketExists())) {
+  if (!(await privateBucket())) {
     return { consultants: CONSULTANTS, prices: Object.fromEntries(CONSULTANTS.map(({ id }) => [id, 0])) };
   }
   const [catalog, saved] = await Promise.all([objectNames('catalog'), objectNames('')]);
-  const consultants = await readActiveConsultants(catalog);
-  const prices = await Promise.all(consultants.map(async ({ id }) => [id, saved.has(pricePath(id)) ? await readPrice(id) : 0]));
-  return { consultants, prices: Object.fromEntries(prices) };
+  const [consultants, order] = await Promise.all([
+    readActiveConsultants(catalog),
+    saved.has(ORDER_PATH) ? readOrder() : []
+  ]);
+  const rows = await Promise.all(applyOrder(consultants, order).map(async ({ id, label }) => {
+    const price = saved.has(pricePath(id)) ? await readPriceRecord(id) : { agorot: 0 };
+    const consultant = { id, label: price.label || label };
+    if (CORE_LABELS.has(id) && consultant.label !== label) { consultant.renamed = true; }
+    return { consultant, agorot: price.agorot };
+  }));
+  return {
+    consultants: rows.map(({ consultant }) => consultant),
+    prices: Object.fromEntries(rows.map(({ consultant, agorot }) => [consultant.id, agorot]))
+  };
 }
 
 async function save(req, body) {
@@ -174,14 +190,21 @@ async function save(req, body) {
   const { consultant, agorot } = body;
   if (!isConsultant(consultant)) { throw httpError(400, 'bad_consultant'); }
   if (!validPrice(agorot)) { throw httpError(400, 'bad_consultant_price'); }
+  const hasLabel = Object.hasOwn(body, 'label');
+  const requestedLabel = hasLabel ? cleanLabel(body.label) : '';
+  if (hasLabel && !requestedLabel) { throw httpError(400, 'bad_consultant_label'); }
 
-  const exists = await privateBucketExists();
-  const record = exists ? await catalogRecord(consultant) : null;
+  const bucket = await privateBucket();
+  const record = bucket ? await catalogRecord(consultant) : null;
   if (record?.removed || (!record && isCustom(consultant))) { throw httpError(404, 'consultant_not_found'); }
-  if (!exists) { await createPrivateBucket(); }
+  const defaultLabel = record ? record.label : CORE_LABELS.get(consultant);
+  const prior = !hasLabel && bucket ? await readPriceRecord(consultant, true) : null;
+  const label = requestedLabel || prior?.label || defaultLabel;
+  if (!bucket) { await createPrivateBucket(); }
 
-  await writeObject(pricePath(consultant), { agorot });
-  return { consultant, agorot };
+  const price = label === defaultLabel ? { agorot } : { agorot, label };
+  await writeObject(pricePath(consultant), price);
+  return { consultant, agorot, label };
 }
 
 async function add(req, body) {
@@ -192,7 +215,7 @@ async function add(req, body) {
   if (!isCustom(id)) { throw httpError(400, 'bad_consultant'); }
   if (!label) { throw httpError(400, 'bad_consultant_label'); }
 
-  if (!(await privateBucketExists())) { await createPrivateBucket(); }
+  if (!(await privateBucket())) { await createPrivateBucket(); }
   const created = await writeObject(catalogPath(id), { label, createdAt: new Date().toISOString() }, false);
   if (created) { return { consultant: { id, label }, agorot: 0 }; }
 
@@ -200,7 +223,8 @@ async function add(req, body) {
   if (!existing || existing.removed || existing.label !== label) {
     throw httpError(409, 'consultant_id_conflict');
   }
-  return { consultant: { id, label }, agorot: await readPrice(id, true) };
+  const price = await readPriceRecord(id, true);
+  return { consultant: { id, label: price.label || label }, agorot: price.agorot };
 }
 
 async function remove(req, body) {
@@ -209,14 +233,77 @@ async function remove(req, body) {
   const { consultant } = body;
   if (!isConsultant(consultant)) { throw httpError(400, 'bad_consultant'); }
 
-  const exists = await privateBucketExists();
-  const record = exists ? await catalogRecord(consultant) : null;
+  const bucket = await privateBucket();
+  const record = bucket ? await catalogRecord(consultant) : null;
   if (!record && isCustom(consultant)) { throw httpError(404, 'consultant_not_found'); }
   if (!record?.removed) {
-    if (!exists) { await createPrivateBucket(); }
+    if (!bucket) { await createPrivateBucket(); }
     await writeObject(catalogPath(consultant), { removed: true });
   }
   return { consultant };
 }
 
-module.exports = { list, save, add, remove };
+function validOrder(ids) {
+  return Array.isArray(ids) && ids.every(isConsultant) && new Set(ids).size === ids.length;
+}
+
+async function readOrder() {
+  const manifest = await readObject(ORDER_PATH);
+  if (!manifest || !validOrder(manifest.order)) { throw httpError(502, 'consultant_prices_storage_error'); }
+  return manifest.order;
+}
+
+function applyOrder(consultants, order) {
+  const remaining = new Map(consultants.map((consultant) => [consultant.id, consultant]));
+  const ordered = [];
+  for (const id of order) {
+    if (!remaining.has(id)) { continue; }
+    ordered.push(remaining.get(id));
+    remaining.delete(id);
+  }
+  return ordered.concat([...remaining.values()]);
+}
+
+function canStoreManifest(bucket, size) {
+  return bucket.file_size_limit === null || Number(bucket.file_size_limit ?? FILE_LIMIT) >= size;
+}
+
+async function ensureManifestCapacity(bucket, manifest) {
+  const size = Buffer.byteLength(JSON.stringify(manifest), 'utf8');
+  if (canStoreManifest(bucket, size)) { return; }
+
+  const current = await privateBucket();
+  if (!current) { throw httpError(502, 'consultant_prices_storage_error'); }
+  if (canStoreManifest(current, size)) { return; }
+
+  const result = await storage('/bucket/' + BUCKET, {
+    method: 'PUT',
+    headers: { 'Content-Type': MIME_TYPE },
+    body: { file_size_limit: size }
+  });
+  if (!result.ok) { throw httpError(502, 'consultant_prices_storage_error'); }
+  const updated = await privateBucket();
+  if (!updated || !canStoreManifest(updated, size)) { throw httpError(502, 'consultant_prices_storage_error'); }
+}
+
+async function order(req, body) {
+  await requireAdmin(req);
+
+  const ids = body.order;
+  if (!validOrder(ids)) { throw httpError(400, 'bad_consultant_order'); }
+
+  const bucket = await privateBucket();
+  const consultants = bucket ? await readActiveConsultants(await objectNames('catalog')) : CONSULTANTS;
+  const active = new Set(consultants.map(({ id }) => id));
+  if (ids.length !== active.size || !ids.every((id) => active.has(id))) {
+    throw httpError(409, 'consultant_catalog_changed');
+  }
+
+  const manifest = { order: ids };
+  await ensureManifestCapacity(bucket || await createPrivateBucket(), manifest);
+  await writeObject(ORDER_PATH, manifest);
+  return manifest;
+}
+
+module.exports = { list, save, add, remove, order };
+

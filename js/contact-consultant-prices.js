@@ -37,7 +37,7 @@
     var selected = select.value;
     var options = entries.map(function (entry) {
       var option = document.createElement('option');
-      var key = translations.get(entry.id);
+      var key = entry.renamed === true ? null : translations.get(entry.id);
       option.value = entry.id;
       option.textContent = key && typeof window.gmT === 'function' ? window.gmT(key, entry.label) : entry.label;
       if (key) { option.setAttribute('data-i18n', key); }

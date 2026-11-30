@@ -750,8 +750,11 @@
     remove: function (consultant) {
       return callApi('/api/upload-url', { action: 'consultant-remove', consultant: consultant });
     },
-    save: function (consultant, agorot) {
-      return callApi('/api/upload-url', { action: 'consultant-price-save', consultant: consultant, agorot: agorot });
+    order: function (order) {
+      return callApi('/api/upload-url', { action: 'consultant-order', order: order });
+    },
+    save: function (consultant, agorot, label) {
+      return callApi('/api/upload-url', { action: 'consultant-price-save', consultant: consultant, agorot: agorot, label: label });
     }
   };
 
