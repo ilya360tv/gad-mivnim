@@ -587,16 +587,26 @@ document.addEventListener('DOMContentLoaded', function () {
   var FE = window.GMFormErrors;                   // הודעות שגיאה ליד השדה + קפיצה לשדה הראשון (js/form-errors.js)
   if (contactForm) {
     var cf = function (id) { return document.getElementById(id); };
+    function requiredContactField(id, key, label) {
+      var field = cf(id);
+      return { el: field, check: function () { return FE.V.required(field.value, window.gmT(key, label)); } };
+    }
     var contactFE = FE ? FE.attach(contactForm, [
-      { el: cf('firstName'), check: function () { return FE.V.required(cf('firstName').value, window.gmT('f_first', 'שם')); } },
-      { el: cf('lastName'), check: function () { return FE.V.required(cf('lastName').value, window.gmT('f_lastname', 'שם משפחה')); } },
+      requiredContactField('firstName', 'f_first', 'שם'),
+      requiredContactField('lastName', 'f_lastname', 'שם משפחה'),
+      requiredContactField('contactCity', 'f_contact_city', 'עיר'),
+      requiredContactField('contactAddress', 'f_contact_address', 'כתובת'),
+      requiredContactField('contactBuilding', 'f_contact_building', 'מספר בניין'),
+      requiredContactField('contactFloor', 'f_contact_floor', 'קומה'),
+      requiredContactField('contactApartment', 'f_contact_apartment', 'מספר דירה'),
       { el: cf('clientType'), check: function () {
         return /^(private|business|house-committee)$/.test(cf('clientType').value) ? '' : window.gmT('f_client_choose', 'בחרו סוג לקוח');
       } },
-      { el: cf('inquiry'), check: function () { return FE.V.required(cf('inquiry').value, window.gmT('f_inquiry', 'מהות הפנייה')); } }
+      requiredContactField('inquiry', 'f_inquiry', 'מהות הפנייה')
     ]) : null;
     contactForm.addEventListener('submit', function (e) {
       e.preventDefault(); // אין שרת — לא שולחים לשום מקום
+      formSuccess.hidden = true;
 
       // בדיקת השדות — הודעה מתחת לכל שדה וקפיצה לראשון
       if (contactFE ? !contactFE.check() : !contactForm.checkValidity()) {

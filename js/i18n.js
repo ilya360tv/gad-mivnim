@@ -425,7 +425,7 @@
     f_contact_person: { he: 'איש קשר', ru: 'Контактное лицо', en: 'Contact person', fr: 'Personne à contacter' },
     f_contact_role: { he: 'תפקיד', ru: 'Должность', en: 'Role', fr: 'Fonction' },
     f_contact_role_aria: { he: 'תפקיד איש הקשר', ru: 'Должность контактного лица', en: 'Contact person’s role', fr: 'Fonction de la personne à contacter' },
-    f_visit_address: { he: "פרטי כתובת לביקור (לא חובה)", en: "Visit address (optional)", ru: "Адрес для визита (необязательно)", fr: "Adresse de visite (facultatif)" },
+    f_visit_address: { he: "פרטי כתובת לביקור (חובה)", en: "Visit address (required)", ru: "Адрес для визита (обязательно)", fr: "Adresse de visite (obligatoire)" },
     f_contact_city: { he: "עיר", en: "City", ru: "Город", fr: "Ville" },
     f_contact_address: { he: "כתובת", en: "Address", ru: "Адрес", fr: "Adresse" },
     f_contact_street: { he: "שם הרחוב", en: "Street name", ru: "Название улицы", fr: "Nom de la rue" },

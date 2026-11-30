@@ -821,6 +821,34 @@
               </div>
             </div>
 
+            <fieldset class="contact-address-fields">
+              <legend data-i18n="f_visit_address">פרטי כתובת לביקור (חובה)</legend>
+              <div class="form-row">
+                <div class="form-field">
+                  <label for="contactCity" data-i18n="f_contact_city">עיר</label>
+                  <input type="text" id="contactCity" name="city" autocomplete="address-level2" required>
+                </div>
+                <div class="form-field">
+                  <label for="contactAddress" data-i18n="f_contact_address">כתובת</label>
+                  <input type="text" id="contactAddress" name="address" autocomplete="address-line1" data-i18n-ph="f_contact_street" placeholder="שם הרחוב" required>
+                </div>
+              </div>
+              <div class="form-row contact-address-details">
+                <div class="form-field">
+                  <label for="contactBuilding" data-i18n="f_contact_building">מספר בניין</label>
+                  <input type="text" id="contactBuilding" name="building" dir="auto" required>
+                </div>
+                <div class="form-field">
+                  <label for="contactFloor" data-i18n="f_contact_floor">קומה</label>
+                  <input type="text" id="contactFloor" name="floor" dir="auto" required>
+                </div>
+                <div class="form-field">
+                  <label for="contactApartment" data-i18n="f_contact_apartment">מספר דירה</label>
+                  <input type="text" id="contactApartment" name="apartment" autocomplete="address-line2" dir="auto" required>
+                </div>
+              </div>
+            </fieldset>
+
             <div class="form-field">
               <label for="clientType" data-i18n="f_client_type">סוג לקוח</label>
               <select id="clientType" name="clientType" required>
@@ -841,34 +869,6 @@
                 <input type="text" id="contactRole" name="contactRole" autocomplete="organization-title" aria-label="תפקיד איש הקשר" data-i18n-aria="f_contact_role_aria">
               </div>
             </div>
-
-            <fieldset class="contact-address-fields">
-              <legend data-i18n="f_visit_address">פרטי כתובת לביקור (לא חובה)</legend>
-              <div class="form-row">
-                <div class="form-field">
-                  <label for="contactCity" data-i18n="f_contact_city">עיר</label>
-                  <input type="text" id="contactCity" name="city" autocomplete="address-level2">
-                </div>
-                <div class="form-field">
-                  <label for="contactAddress" data-i18n="f_contact_address">כתובת</label>
-                  <input type="text" id="contactAddress" name="address" autocomplete="address-line1" data-i18n-ph="f_contact_street" placeholder="שם הרחוב">
-                </div>
-              </div>
-              <div class="form-row contact-address-details">
-                <div class="form-field">
-                  <label for="contactBuilding" data-i18n="f_contact_building">מספר בניין</label>
-                  <input type="text" id="contactBuilding" name="building" dir="auto">
-                </div>
-                <div class="form-field">
-                  <label for="contactFloor" data-i18n="f_contact_floor">קומה</label>
-                  <input type="text" id="contactFloor" name="floor" dir="auto">
-                </div>
-                <div class="form-field">
-                  <label for="contactApartment" data-i18n="f_contact_apartment">מספר דירה</label>
-                  <input type="text" id="contactApartment" name="apartment" autocomplete="address-line2" dir="auto">
-                </div>
-              </div>
-            </fieldset>
 
             <div class="form-field">
               <label for="inquiry" data-i18n="f_inquiry">מהות הפנייה</label>
@@ -1090,7 +1090,7 @@
   </form>
 
   <script src="js/page-scroll.js?v=20261127gmc"></script>
-  <script src="js/i18n.js?v=20261130e"></script>
+  <script src="js/i18n.js?v=20261130f"></script>
   <script src="js/premium.js?v=20261119ps1"></script>
   <script src="js/projects-data.js?v=1"></script>
   <script src="js/in-progress-data.js?v=1"></script>
@@ -1111,7 +1111,7 @@
   <script src="js/password-eye.js?v=1"></script>
   <script src="js/tenders.js?v=20261129b"></script>
   <script src="js/about.js?v=20261118rp1"></script>
-  <script src="js/script.js?v=20261130a"></script>
+  <script src="js/script.js?v=20261130b"></script>
   <script src="js/a11y.js?v=20261118fab1"></script>
   <script src="js/nav-3d.js?v=3"></script>
 
