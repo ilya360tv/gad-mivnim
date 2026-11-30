@@ -184,7 +184,7 @@
       '<div class="ct-bar"><h2 class="adm-h2" id="stTitle" tabindex="-1">' + esc(m.label) + '</h2>' +
         '<button type="button" class="adm-btn ct-big" id="stPreview">תצוגה מקדימה של העמוד ↗</button></div>' +
       (m.table ? '<div class="ct-seg" role="group" aria-label="תצוגה"><button type="button" data-tab="list" aria-pressed="' + (curTab === 'list') + '">' + esc(CFG[m.table].label) + '</button>' +
-        '<button type="button" data-tab="texts" aria-pressed="' + (curTab === 'texts') + '">טקסטים ותמונות של העמוד</button></div>' : '') +
+        '<button type="button" data-tab="texts" aria-pressed="' + (curTab === 'texts') + '">טקסטים ותמונות</button></div>' : '') +
       '<div id="stBody"></div>';
     $('stPreview').addEventListener('click', function () { preview(m.file); });
     Array.prototype.forEach.call(panel.querySelectorAll('[data-tab]'), function (b) {
@@ -195,26 +195,62 @@
   var bodyEl = function () { return $('stBody'); };
 
   /* ======================= טקסטים ותמונות של עמוד (page_blocks) ======================= */
+  var blockViews = new Map();
+  function isPageMedia(row) { return row.type === 'image' || row.type === 'video'; }
   function renderBlocks(m) {
+    var root = bodyEl();
+    var previous = blockViews.get(m.id);
+    if (previous) { root.append(previous); return; }
     var pages = [m.page].concat(m.extra || []);
-    bodyEl().innerHTML = '<p class="adm-empty adm-card">טוען…</p>';
+    var isCurrent = function () { return curSec === m && curTab === 'texts' && bodyEl() === root; };
+    root.innerHTML = '<p class="adm-empty adm-card">טוען את התוכן…</p>';
     Promise.all(pages.map(function (p) { return store.cms.blocks(p); })).then(function (all) {
+      if (!isCurrent()) { return; }
       var rows = [].concat.apply([], all);
-      if (curTab !== 'texts' || !bodyEl()) { return; }
-      bodyEl().innerHTML = '<p class="adm-note">הבלוקים לפי הסדר שבו הם מופיעים בעמוד. טקסט שלא נערך נשאר כמו שהוא באתר. שפות אחרות שנשארות ריקות מציגות את התרגום הקיים (ואם אין — עברית).</p>' +
-        (rows.length ? '<div class="st-blocks">' + rows.map(blockHtml).join('') + '</div>' : '<p class="adm-empty adm-card">אין בלוקים לעמוד הזה.</p>');
-      rows.forEach(function (r) { wireBlock(r); });
-    }, function () { bodyEl().innerHTML = '<p class="adm-error">טעינת הבלוקים נכשלה, נסו שוב.</p>'; });
+      if (!rows.length) { root.innerHTML = '<p class="adm-empty adm-card">אין תוכן זמין לעריכה בעמוד הזה.</p>'; return; }
+      var view = document.createElement('div');
+      var texts = rows.filter(function (row) { return !isPageMedia(row); });
+      var media = rows.filter(isPageMedia);
+      if (texts.length) {
+        var editor = document.createElement('div');
+        view.append(editor);
+        window.GMStudioPageEditor.mount(editor, {
+          rows: texts, label: window.GMStudioBlockLabels, cleanRich: cleanRich, plainText: plainText,
+          toolbar: toolbar, bindTools: bindTools, toast: ctx.toast,
+          update: store.cms.updateBlock,
+          versions: function (row, restore) { versionsDialog('page_blocks', row.id, window.GMStudioBlockLabels(row), restore); }
+        });
+      }
+      if (media.length) {
+        var mediaGroup = document.createElement('section');
+        mediaGroup.className = 'st-page-media';
+        mediaGroup.innerHTML = '<h3 class="adm-h2">תמונות וסרטונים</h3><div class="st-blocks"></div>';
+        var mediaList = mediaGroup.querySelector('.st-blocks');
+        media.forEach(function (row, index) { mediaList.append(makeMediaBlock(row, index)); });
+        view.append(mediaGroup);
+      }
+      blockViews.set(m.id, view);
+      root.replaceChildren(view);
+    }).catch(function () {
+      if (!isCurrent()) { return; }
+      root.innerHTML = '<p class="adm-error">טעינת התוכן נכשלה.</p><button type="button" class="adm-btn">נסה שוב</button>';
+      root.querySelector('button').addEventListener('click', function () { renderBlocks(m); });
+    });
   }
-  var blockSnip = function (r) { return r.type === 'image' || r.type === 'video' ? (r.image_alt || r.image_path) : plain(r.value_he); };
-  function blockHtml(r) {
-    var st = r.status === 'published' ? (r.updated_by ? chip('active', 'נערך ופורסם') : chip('draft', 'מקורי')) : chip('pending', 'טיוטה');
-    return '<details class="st-block adm-card" data-id="' + esc(r.id) + '"><summary><span class="st-bk"><bdi>' + esc(r.key) + '</bdi></span>' +
-      '<span class="st-bt">' + esc((blockSnip(r) || '—').slice(0, 90)) + '</span>' + st + '</summary><div class="st-bbody" id="bb-' + esc(r.id) + '"></div></details>';
-  }
-  function wireBlock(r) {
-    var d = panel.querySelector('details[data-id="' + r.id + '"]');
-    d.addEventListener('toggle', function () { if (d.open && !d.getAttribute('data-init')) { d.setAttribute('data-init', '1'); blockEditor(r, d.querySelector('.st-bbody')); } });
+
+  function makeMediaBlock(row, index) {
+    var detail = document.createElement('details');
+    detail.className = 'st-block adm-card';
+    var label = window.GMStudioBlockLabels(row, index);
+    detail.innerHTML = '<summary><span class="st-media-summary">' + esc(label) + '</span>' +
+      '<span class="adm-muted">' + (row.type === 'video' ? 'החלף סרטון' : 'החלף תמונה') + '</span></summary><div class="st-bbody"></div>';
+    detail.addEventListener('toggle', function () {
+      if (detail.open && !detail.dataset.ready) {
+        detail.dataset.ready = 'true';
+        mediaBlockEditor(row, detail.querySelector('.st-bbody'), label);
+      }
+    });
+    return detail;
   }
   function toolbar() {
     return '<div class="st-tools" role="toolbar" aria-label="עיצוב טקסט">' +
@@ -238,65 +274,115 @@
       });
     });
   }
-  function blockEditor(r, box) {
-    var isImg = r.type === 'image' || r.type === 'video', rich = r.type === 'rich';
-    var fid = 'bk' + r.id.slice(0, 8);
-    var fieldFor = function (lang, label, val) {
-      var id = fid + '_' + lang;
-      return '<div class="adm-field" data-fe-host><label for="' + id + '">' + label + '</label>' +
-        (rich ? '<div id="' + id + '" class="st-rich adm-input" contenteditable="true" role="textbox" aria-multiline="true" dir="' + (lang === 'he' ? 'rtl' : 'ltr') + '">' + cleanRich(val || '') + '</div>'
-          : '<textarea id="' + id + '" class="adm-input" rows="3" dir="' + (lang === 'he' ? 'rtl' : 'ltr') + '">' + esc(plainText(val)) + '</textarea>') + '</div>';
-    };
-    var html;
-    if (isImg) {
-      html = '<div class="st-img" id="' + fid + '_img" data-src="' + esc(r.image_path || '') + '">' + imgField(r.image_path, r.image_alt, fid) + '</div>';
-    } else {
-      html = (rich ? toolbar() : '') + fieldFor('he', 'עברית *', r.value_he) +
-        '<details class="st-tr"><summary>תרגומים (לא חובה)</summary>' + LANGS.map(function (l) { return fieldFor(l[0], l[1], r['value_' + l[0]]); }).join('') + '</details>' +
-        '<div class="st-prev"><p class="adm-note">תצוגה מקדימה</p><div class="st-prev-box" id="' + fid + '_pv"></div></div>';
+  function mediaBlockEditor(row, box, label) {
+    var video = row.type === 'video';
+    var fileLabel = video ? 'בחר סרטון MP4' : 'בחר תמונה';
+    var id = 'page-media-' + row.id;
+    box.innerHTML = '<form class="adm-form" novalidate>' +
+      '<div class="st-img-prev" data-media-preview></div>' +
+      '<div class="adm-field" data-fe-host><label for="' + esc(id) + '">' + fileLabel + '</label>' +
+      '<input type="file" class="adm-input" id="' + esc(id) + '" accept="' + (video ? '.mp4,video/mp4' : '.jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp') + '"></div>' +
+      '<div class="adm-field" data-fe-host><label for="' + esc(id) + '-alt">תיאור קצר</label>' +
+      '<input class="adm-input" id="' + esc(id) + '-alt" data-alt maxlength="200"></div>' +
+      '<p class="adm-note" role="status" data-media-status hidden></p>' +
+      '<div class="adm-form-actions"><button type="submit" class="adm-btn adm-btn-primary" data-publish>פרסום</button></div>' +
+      '<details class="st-tr"><summary>אפשרויות נוספות</summary><div class="adm-form-actions">' +
+      '<button type="button" class="adm-btn" data-draft></button>' +
+      '<button type="button" class="adm-btn adm-btn-ghost" data-ver>גרסאות</button></div></details></form>';
+
+    var form = box.querySelector('form'), input = form.querySelector('input[type=file]');
+    var alt = form.querySelector('[data-alt]'), previewBox = form.querySelector('[data-media-preview]');
+    var status = form.querySelector('[data-media-status]'), publish = form.querySelector('[data-publish]');
+    var draft = form.querySelector('[data-draft]'), versions = form.querySelector('[data-ver]');
+    var selected, uploaded, localUrl = '', busy = false;
+    alt.value = row.image_alt || '';
+
+    function setMessage(message, failed) {
+      status.hidden = !message;
+      status.textContent = message;
+      status.className = failed ? 'adm-error' : 'adm-note';
     }
-    box.innerHTML = '<form class="adm-form" novalidate>' + html + '<p class="adm-error" role="alert" hidden></p>' +
-      '<div class="adm-form-actions"><button type="submit" class="adm-btn adm-btn-primary" data-mode="published">פרסום</button>' +
-      '<button type="submit" class="adm-btn" data-mode="draft">שמירה כטיוטה</button>' +
-      '<button type="button" class="adm-btn adm-btn-ghost" data-ver>גרסאות</button></div></form>';
-    var form = box.querySelector('form'), err = form.querySelector('.adm-error'), get = {};
-    if (isImg) { get.img = wireImg($(fid + '_img'), fid); }
-    else {
-      ['he', 'en', 'ru', 'fr'].forEach(function (l) {
-        var el = $(fid + '_' + l);
-        get[l] = function () { return rich ? cleanRich(el.innerHTML).replace(/^(<br>)+|(<br>)+$/g, '').trim() : el.value.trim(); };
-      });
-      var pv = function () { var v = get.he(); $(fid + '_pv').innerHTML = rich ? cleanRich(v) : esc(v).replace(/\n/g, '<br>'); };
-      $(fid + '_he').addEventListener('input', pv); pv();
-      if (rich) { bindTools(box, $(fid + '_he')); }
+
+    function sync() {
+      publish.disabled = draft.disabled = versions.disabled = input.disabled = alt.disabled = busy;
+      draft.textContent = row.status === 'published' ? 'העבר לטיוטה' : 'שמור כטיוטה';
     }
-    box.querySelector('[data-ver]').addEventListener('click', function () { versionsDialog('page_blocks', r.id, r.key, function (row) { r = row; box.innerHTML = ''; d_reopen(r, box); }); });
-    form.addEventListener('submit', function (e) {
-      e.preventDefault();
-      var mode = (e.submitter && e.submitter.getAttribute('data-mode')) || 'published';
-      err.hidden = true;
-      var patch = { status: mode };
-      if (isImg) {
-        var v = get.img();
-        if (!v.src) { FE.set($(fid + '_img').querySelector('input[type=file]'), 'יש לבחור תמונה'); return; }
-        if (!v.alt) { FE.set($(fid + '_alt'), 'יש למלא תיאור לתמונה (alt)'); FE.jump($(fid + '_alt')); return; }
-        patch.image_path = v.src; patch.image_alt = v.alt;
-      } else {
-        if (!get.he()) { FE.set($(fid + '_he'), 'יש למלא את הטקסט בעברית'); FE.jump($(fid + '_he')); return; }
-        patch.value_he = get.he(); ['en', 'ru', 'fr'].forEach(function (l) { patch['value_' + l] = get[l]() || null; });
+
+    function dropLocalUrl() {
+      if (localUrl) { URL.revokeObjectURL(localUrl); localUrl = ''; }
+    }
+
+    function paint(src) {
+      previewBox.replaceChildren();
+      previewBox.hidden = !src;
+      if (!src) { return; }
+      var item = document.createElement(video ? 'video' : 'img');
+      if (video) { item.controls = true; item.playsInline = true; item.preload = 'metadata'; }
+      else { item.alt = alt.value; }
+      item.src = src;
+      previewBox.append(item);
+    }
+
+    input.addEventListener('change', function () {
+      var file = input.files[0];
+      input.value = '';
+      if (!file) { return; }
+      var ext = extOf(file.name);
+      if (video ? ext !== 'mp4' : IMG_EXT.indexOf(ext) < 0) {
+        setMessage(video ? 'יש לבחור קובץ MP4.' : 'יש לבחור תמונה JPG, PNG או WebP.', true);
+        return;
       }
-      var btns = form.querySelectorAll('button[type=submit]');
-      btns.forEach(function (b) { b.disabled = true; });
-      store.cms.update('page_blocks', r.id, patch).then(function (row) {
-        Object.assign(r, row);
-        ctx.toast(mode === 'published' ? 'פורסם ✓ (יופיע באתר תוך עד 10 דקות לגולשים שכבר גלשו)' : 'נשמר כטיוטה ✓');
-        var sm = panel.querySelector('details[data-id="' + r.id + '"] summary');
-        if (sm) { sm.querySelector('.st-bt').textContent = (blockSnip(r) || '—').slice(0, 90); var c = sm.querySelector('.adm-chip'); if (c) { c.outerHTML = r.status === 'published' ? chip('active', 'נערך ופורסם') : chip('pending', 'טיוטה'); } }
-      }, function (er) { err.textContent = errMsg(er, 'השמירה נכשלה, נסו שוב'); err.hidden = false; })
-        .then(function () { btns.forEach(function (b) { b.disabled = false; }); });
+      selected = file;
+      uploaded = null;
+      dropLocalUrl();
+      localUrl = URL.createObjectURL(file);
+      paint(localUrl);
+      setMessage(file.name);
     });
+
+    function save(mode) {
+      if (busy) { return; }
+      var description = alt.value.trim();
+      if (!selected && !row.image_path) { setMessage('יש לבחור קובץ.', true); input.focus(); return; }
+      if (!description) { setMessage('יש למלא תיאור קצר.', true); alt.focus(); return; }
+      busy = true;
+      sync();
+      setMessage('שומר…');
+      Promise.resolve().then(function () {
+        if (!selected || uploaded) { return; }
+        return (video ? uploadOther(selected, 'video') : uploadImage(selected)).then(function (asset) { uploaded = asset; });
+      }).then(function () {
+        return store.cms.updateBlock(row, { status: mode, image_path: uploaded ? uploaded.url : row.image_path, image_alt: description });
+      }).then(function (saved) {
+        Object.assign(row, saved);
+        selected = uploaded = null;
+        dropLocalUrl();
+        paint(row.image_path);
+        setMessage('');
+        ctx.toast(mode === 'published' ? 'פורסם באתר' : 'נשמר כטיוטה');
+      }, function (error) {
+        setMessage(errMsg(error, 'השמירה נכשלה. אפשר לנסות שוב.'), true);
+      }).finally(function () { busy = false; sync(); });
+    }
+
+    form.addEventListener('submit', function (event) { event.preventDefault(); save('published'); });
+    draft.addEventListener('click', function () {
+      if (row.status === 'published') {
+        ctx.confirmBox('העברה לטיוטה', 'הגרסה המקורית תוצג באתר עד לפרסום הבא.', 'העבר לטיוטה', false).then(function (yes) {
+          if (yes) { save('draft'); }
+        });
+      } else { save('draft'); }
+    });
+    versions.addEventListener('click', function () {
+      versionsDialog('page_blocks', row.id, label, function (restored) {
+        Object.assign(row, restored);
+        dropLocalUrl();
+        mediaBlockEditor(row, box, label);
+      });
+    });
+    paint(row.image_path);
+    sync();
   }
-  function d_reopen(r, box) { blockEditor(r, box); }
   // DOMParser: מסמך מנותק — שום תג לא נטען ולא רץ
   function plainText(v) { return new DOMParser().parseFromString(String(v || '').replace(/<br\s*\/?>/gi, '\n'), 'text/html').body.textContent || ''; }
 
