@@ -25,13 +25,7 @@ function env() {
   return { url, key };
 }
 
-const listConsultants = handler(async (req, res) => {
-  res.setHeader('Vary', 'Origin');
-  if (req.headers.origin === 'https://gadmivnim.netlify.app') {
-    res.setHeader('Access-Control-Allow-Origin', 'https://gadmivnim.netlify.app');
-  }
-  return consultantPrices.list();
-}, 'GET');
+const listConsultants = handler(() => consultantPrices.list(), 'GET');
 
 const handlePost = handler(async (req) => {
   const body = readBody(req);

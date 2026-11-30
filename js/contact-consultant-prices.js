@@ -8,11 +8,6 @@
   var empty = document.getElementById('contactServiceTypesEmpty');
   if (!select || !amount || !error || !retry || !empty) { return; }
 
-  var listUrl = '/api/upload-url?view=consultant-prices';
-  if (window.location.origin === 'https://gadmivnim.netlify.app') {
-    listUrl = 'https://gad-mivnim.vercel.app' + listUrl;
-  }
-
   var prices = null;
   var loading = false;
   var number = new Intl.NumberFormat('he-IL');
@@ -69,6 +64,17 @@
     amount.textContent = whole + (fraction ? '.' + String(fraction).padStart(2, '0') : '') + ' ₪';
   }
 
+  function requestCatalog() {
+    return fetch('/api/upload-url?view=consultant-prices', { credentials: 'omit' }).then(function (response) {
+      if (!response.ok) {
+        var failure = new Error('catalog_unavailable');
+        failure.status = response.status;
+        throw failure;
+      }
+      return response.json();
+    });
+  }
+
   function load(focusOnSuccess) {
     if (loading) { return; }
     loading = true;
@@ -77,9 +83,9 @@
     error.hidden = true;
     retry.hidden = true;
     empty.hidden = true;
-    fetch(listUrl, { credentials: 'omit' }).then(function (response) {
-      if (!response.ok) { throw new Error('catalog_unavailable'); }
-      return response.json();
+    requestCatalog().catch(function (failure) {
+      if (failure.status && failure.status < 500) { throw failure; }
+      return new Promise(function (resolve) { window.setTimeout(resolve, 500); }).then(requestCatalog);
     }).then(function (data) {
       prices = readCatalog(data);
       updateOptions(data.consultants);
