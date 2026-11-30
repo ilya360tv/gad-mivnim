@@ -52,7 +52,7 @@
 
   /* ---------- לקוח Supabase (נטען פעם אחת, לפי אזור: "site" = קבלנים, "staff" = צוות) ---------- */
   // manage.html / admin.html / content.html חולקים התחברות אחת. עמוד המכרזים נפרד (מנהל שפותח אותו לא "נכנס" בו כקבלן)
-  var area = /\/(manage|admin|content)(\.html)?$/.test(location.pathname) ? 'staff' : 'site';
+  var area = /\/(manage|admin|content|consultant-pricing)(\.html)?$/.test(location.pathname) ? 'staff' : 'site';
   var clientPromise = null;
   function client() {
     if (!clientPromise) {
@@ -742,6 +742,13 @@
     remove: function (id) { return callApi('/api/upload-url', { action: 'editors-remove', id: id }); }
   };
 
+  var consultantPrices = {
+    list: function () { return callApi('/api/upload-url', { action: 'consultant-prices-list' }); },
+    save: function (consultant, agorot) {
+      return callApi('/api/upload-url', { action: 'consultant-price-save', consultant: consultant, agorot: agorot });
+    }
+  };
+
   window.dataStore = {
     FIELDS: FIELDS, TENDER_FIELDS: TENDER_FIELDS, GENERAL: GENERAL, MAX_FIELDS: MAX_FIELDS, MAX_FILE: MAX_FILE,
     fieldByName: function (name) { return FIELDS.filter(function (f) { return f.name === name; })[0] || null; },
@@ -749,6 +756,6 @@
     checkFile: checkFile, rateLimited: rateLimited, submitApplicant: submitApplicant,
     signInContractor: signInContractor, currentContractor: currentContractor, signInAdmin: signInAdmin, currentAdmin: currentAdmin, signInEditor: signInEditor, currentEditor: currentEditor, activeEditor: activeEditor,
     signOut: signOut, changePassword: changePassword, adminReset: adminReset,
-    uploadReason: uploadReason, tenders: tenders, applications: applications, applicants: applicants, contractors: contractors, contractorJoin: contractorJoin, ads: ads, editors: editors, cms: cms
+    uploadReason: uploadReason, tenders: tenders, applications: applications, applicants: applicants, contractors: contractors, contractorJoin: contractorJoin, ads: ads, editors: editors, cms: cms, consultantPrices: consultantPrices
   };
 })();

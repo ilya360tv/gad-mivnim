@@ -13,6 +13,7 @@ const resubmit = require('./_resubmit');
 const ads = require('./_ads');
 const editors = require('./_editors');
 const media = require('./_media');
+const consultantPrices = require('./_consultant-prices');
 
 const BUCKET = 'applicant-docs';
 const MAX_FILES_PER_APPLICANT = 30;
@@ -26,6 +27,8 @@ function env() {
 
 module.exports = handler(async (req) => {
   const body = readBody(req);
+  if (body.action === 'consultant-prices-list') { return consultantPrices.list(); }
+  if (body.action === 'consultant-price-save') { return consultantPrices.save(req, body); }
   // פרסומות בדף הבית (מנהל בלבד — הבדיקה בתוך api/_ads.js)
   if (body.action === 'ads-sign') { return ads.sign(req, body); }
   if (body.action === 'ads-verify') { return ads.verify(req, body); }

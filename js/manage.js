@@ -13,10 +13,10 @@
   var $ = function (id) { return document.getElementById(id); };
   var RS = store.adminReset;
   var isInvite = /[#&]type=invite(&|$)/.test(String(location.hash || ''));
-  // קישור ישן (למשל admin.html#applicants ממייל): אחרי הכניסה הכפתור המתאים מוביל בדיוק לשם. רק שני הדפים האלה מותרים.
+  // קישור ישן (למשל admin.html#applicants ממייל): אחרי הכניסה הכפתור המתאים מוביל בדיוק לשם. רק הדפים המורשים מופיעים כאן.
   var next = /[?&]next=([^&]*)/.exec(location.search);
   try { next = next ? decodeURIComponent(next[1]) : ''; } catch (e) { next = ''; }
-  if (!/^(admin|content)\.html(#[a-z-]+)?$/.test(next)) { next = ''; }
+  if (!/^(admin|content|consultant-pricing)\.html(#[a-z-]+)?$/.test(next)) { next = ''; }
 
   var views = { login: $('mgLogin'), forgot: $('mgForgotView'), reset: $('mgResetView'), choose: $('mgChoose'), denied: $('mgDenied') };
   function showOnly(name) {
@@ -34,6 +34,7 @@
     };
     link('mgToContent', 'content.html', content);
     link('mgToAdmin', 'admin.html', admin);
+    link('mgToConsultantPricing', 'consultant-pricing.html', admin);
     if (!admin) { location.replace($('mgToContent').getAttribute('href')); return; }    // אפשרות אחת — ישר לשם
     $('mgWho').textContent = p.email || '';
     showOnly('choose');

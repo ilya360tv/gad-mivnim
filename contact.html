@@ -24,7 +24,7 @@
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
   <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
-  <link rel="stylesheet" href="css/contact-services.css?v=4">
+  <link rel="stylesheet" href="css/contact-services.css?v=5">
 </head>
 <body class="page-split" data-page="contact">
 
@@ -150,9 +150,6 @@
                   <option value="inspector" data-i18n="ct_profession_inspector">מפקח/ת</option>
                   <option value="architect" data-i18n="ct_profession_architect">אדריכל/ת</option>
                   <option value="interior" data-i18n="ct_profession_interior">מעצב/ת פנים</option>
-                  <option value="project-manager" data-i18n="ct_profession_project_manager">מנהל/ת פרויקט</option>
-                  <option value="site-manager" data-i18n="ct_profession_site_manager">מנהל/ת עבודה</option>
-                  <option value="contractor" data-i18n="ct_profession_contractor">קבלן/ית ביצוע</option>
                   <option value="waterproofing" data-i18n="ct_profession_waterproofing">יועץ איטום</option>
                   <option value="electrical-communications" data-i18n="ct_profession_electrical_communications">יועץ חשמל ותקשורת</option>
                   <option value="plumbing-sewer" data-i18n="ct_profession_plumbing_sewer">יועץ אינסטלציה וביוב</option>
@@ -168,11 +165,12 @@
                   <option value="building-construction-assembly" data-i18n="ct_profession_building_construction_assembly">יועץ בניה והרכבת מבנים</option>
                 </select>
               </div>
-              <div class="contact-service-price">
+              <div class="contact-service-price" aria-live="polite" aria-atomic="true">
                 <span class="contact-service-price-label" data-i18n="ct_profession_price">מחיר</span>
-                <strong><bdi dir="ltr">0 ₪</bdi></strong>
+                <strong><bdi id="contactServicePriceAmount" dir="ltr">—</bdi></strong>
               </div>
             </div>
+            <p class="contact-service-price-error" id="contactServicePriceError" data-i18n="ct_profession_price_error" role="status" hidden>לא ניתן לטעון כרגע את המחיר.</p>
             <a class="contact-service-types-call" href="tel:0538588810" data-i18n="ct_profession_call">לתיאום עם איש מקצוע</a>
           </div>
         </div>
@@ -327,10 +325,11 @@
   <!-- הסקריפטים שלנו -->
 
   <script src="js/page-scroll.js?v=20261127gmc"></script>
-  <script src="js/i18n.js?v=20261130a"></script>
+  <script src="js/i18n.js?v=20261130b"></script>
   <script src="js/premium.js?v=20261119ps1"></script>
   <script src="js/cms-data.js?v=4"></script>
   <script src="js/form-errors.js?v=20261129lang"></script>
+  <script src="js/contact-consultant-prices.js?v=1"></script>
   <script src="js/script.js?v=20261129c"></script>
   <script src="js/a11y.js?v=20261118fab1"></script>
   <script src="js/nav-3d.js?v=3"></script>

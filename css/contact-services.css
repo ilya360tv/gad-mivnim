@@ -43,6 +43,12 @@
 .contact-service-price-label { color: var(--ink-soft, #b7c3cf); font-size: .72rem; }
 .contact-service-price strong { color: var(--lb, #42b8ec); font-size: .9rem; font-variant-numeric: tabular-nums; }
 
+.contact-service-price-error {
+  margin: 8px 0 0;
+  color: var(--ink-soft, #b7c3cf);
+  font-size: .85rem;
+}
+
 .contact-service-types-call {
   display: inline-flex;
   align-items: center;

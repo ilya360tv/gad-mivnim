@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#0b0d10">
+  <title>ניהול מחירון יועצים | GAD MIVNIM</title>
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/admin.css?v=18">
+  <link rel="stylesheet" href="css/consultant-pricing.css?v=1">
+</head>
+<body>
+  <main class="gmp-shell">
+    <header class="gmp-header">
+      <div class="gmp-brand">
+        <img src="images/gad_mivnim_logo.svg" width="48" height="48" alt="">
+        <div>
+          <p class="gmp-brand-name" dir="ltr">GAD MIVNIM</p>
+          <h1 id="gmpTitle" tabindex="-1">מחירון יועצים</h1>
+        </div>
+      </div>
+      <a href="manage.html" class="adm-btn adm-btn-ghost">בחירת אזור ניהול</a>
+    </header>
+
+    <div id="gmpState" class="adm-card gmp-state">
+      <p id="gmpLoading" class="adm-empty" role="status">בודק הרשאות…</p>
+      <div id="gmpError" hidden>
+        <p id="gmpErrorText" class="adm-error" role="alert"></p>
+        <button type="button" id="gmpRetry" class="adm-btn adm-btn-ghost">ניסיון חוזר</button>
+      </div>
+      <div id="gmpDenied" hidden>
+        <h2 id="gmpDeniedTitle" tabindex="-1">אין הרשאה לניהול המחירון</h2>
+        <p>עריכת מחירים זמינה למנהל המערכת.</p>
+      </div>
+      <noscript><p>יש להפעיל JavaScript כדי לנהל את המחירון.</p></noscript>
+    </div>
+
+    <section id="gmpPrices" class="adm-card gmp-panel" aria-labelledby="gmpListTitle" hidden>
+      <h2 id="gmpListTitle" class="adm-h2">מחירים בשקלים</h2>
+      <p class="gmp-panel-note">המחיר שנשמר יוצג ללקוחות בעמוד שירות לקוחות.</p>
+      <ul id="gmpList" class="gmp-list"></ul>
+    </section>
+  </main>
+
+  <script src="js/supabase-config.js?v=1"></script>
+  <script src="js/data-store.js?v=22"></script>
+  <script src="js/consultant-prices.js?v=1"></script>
+  <script src="js/consultant-pricing-admin.js?v=1"></script>
+</body>
+</html>
