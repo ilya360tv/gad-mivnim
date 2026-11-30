@@ -686,6 +686,16 @@
     },
     insert: function (table, row) { return client().then(function (sb) { return sb.from(table).insert(row).select().single().then(unwrap); }); },
     update: function (table, id, patch) { return client().then(function (sb) { return sb.from(table).update(patch).eq('id', id).select().single().then(unwrap); }); },
+    updateBlock: function (row, patch) {
+      return client().then(function (sb) {
+        var update = sb.from('page_blocks').update(patch).eq('id', row.id).is('deleted_at', null);
+        if (row.updated_at) { update = update.eq('updated_at', row.updated_at); }
+        return update.select().maybeSingle().then(unwrap).then(function (saved) {
+          if (saved) { return saved; }
+          throw Object.assign(new Error('stale_block'), { he: 'התוכן השתנה בינתיים. העתיקו את העריכה לפני רענון העמוד.' });
+        });
+      });
+    },
     trash: function (table, id) { return cms.update(table, id, { deleted_at: new Date().toISOString() }); },
     restore: function (table, id) { return cms.update(table, id, { deleted_at: null }); },
     destroy: function (table, id) { return client().then(function (sb) { return sb.from(table).delete().eq('id', id).then(unwrap); }); },
