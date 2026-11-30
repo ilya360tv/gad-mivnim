@@ -24,7 +24,7 @@
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
   <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
-  <link rel="stylesheet" href="css/contact-services.css?v=3">
+  <link rel="stylesheet" href="css/contact-services.css?v=4">
 </head>
 <body class="page-split" data-page="contact">
 
@@ -141,18 +141,37 @@
           </form>
           <div class="contact-service-types" role="region" aria-labelledby="contactServiceTypesTitle">
             <h2 id="contactServiceTypesTitle" data-i18n="ct_profession_title">סוג יועץ</h2>
-            <div class="form-field">
-              <select id="contactServiceType" aria-labelledby="contactServiceTypesTitle">
-                <option value="" data-i18n="ct_profession_choose" selected disabled>בחרו סוג יועץ</option>
-                <option value="consultant" data-i18n="ct_profession_consultant">יועץ/ת בנייה</option>
-                <option value="engineer" data-i18n="ct_profession_engineer">מהנדס/ת</option>
-                <option value="inspector" data-i18n="ct_profession_inspector">מפקח/ת</option>
-                <option value="architect" data-i18n="ct_profession_architect">אדריכל/ת</option>
-                <option value="interior" data-i18n="ct_profession_interior">מעצב/ת פנים</option>
-                <option value="project-manager" data-i18n="ct_profession_project_manager">מנהל/ת פרויקט</option>
-                <option value="site-manager" data-i18n="ct_profession_site_manager">מנהל/ת עבודה</option>
-                <option value="contractor" data-i18n="ct_profession_contractor">קבלן/ית ביצוע</option>
-              </select>
+            <div class="contact-service-choice">
+              <div class="form-field">
+                <select id="contactServiceType" aria-labelledby="contactServiceTypesTitle">
+                  <option value="" data-i18n="ct_profession_choose" selected disabled>בחרו סוג יועץ</option>
+                  <option value="consultant" data-i18n="ct_profession_consultant">יועץ/ת בנייה</option>
+                  <option value="engineer" data-i18n="ct_profession_engineer">מהנדס/ת</option>
+                  <option value="inspector" data-i18n="ct_profession_inspector">מפקח/ת</option>
+                  <option value="architect" data-i18n="ct_profession_architect">אדריכל/ת</option>
+                  <option value="interior" data-i18n="ct_profession_interior">מעצב/ת פנים</option>
+                  <option value="project-manager" data-i18n="ct_profession_project_manager">מנהל/ת פרויקט</option>
+                  <option value="site-manager" data-i18n="ct_profession_site_manager">מנהל/ת עבודה</option>
+                  <option value="contractor" data-i18n="ct_profession_contractor">קבלן/ית ביצוע</option>
+                  <option value="waterproofing" data-i18n="ct_profession_waterproofing">יועץ איטום</option>
+                  <option value="electrical-communications" data-i18n="ct_profession_electrical_communications">יועץ חשמל ותקשורת</option>
+                  <option value="plumbing-sewer" data-i18n="ct_profession_plumbing_sewer">יועץ אינסטלציה וביוב</option>
+                  <option value="work-at-height" data-i18n="ct_profession_work_at_height">יועץ עבודות גובה</option>
+                  <option value="drywall-decoration" data-i18n="ct_profession_drywall_decoration">יועץ גבס ודקורציה</option>
+                  <option value="landscaping" data-i18n="ct_profession_landscaping">יועץ גננות ופיתוח סביבתי</option>
+                  <option value="roofing-pergolas" data-i18n="ct_profession_roofing_pergolas">יועץ גגות רעפים ופרגולות</option>
+                  <option value="sandblasting-spraying" data-i18n="ct_profession_sandblasting_spraying">יועץ ניקוי חול והתזות</option>
+                  <option value="infrastructure-development" data-i18n="ct_profession_infrastructure_development">יועץ תשתיות ופיתוח</option>
+                  <option value="asphalt-roads" data-i18n="ct_profession_asphalt_roads">יועץ אספלט וכבישים</option>
+                  <option value="renovation-property-improvement" data-i18n="ct_profession_renovation_property_improvement">יועץ שיפוצים והשבחת נכסים</option>
+                  <option value="building-rehabilitation" data-i18n="ct_profession_building_rehabilitation">יועץ שיקום מבנים</option>
+                  <option value="building-construction-assembly" data-i18n="ct_profession_building_construction_assembly">יועץ בניה והרכבת מבנים</option>
+                </select>
+              </div>
+              <div class="contact-service-price">
+                <span class="contact-service-price-label" data-i18n="ct_profession_price">מחיר</span>
+                <strong><bdi dir="ltr">0 ₪</bdi></strong>
+              </div>
             </div>
             <a class="contact-service-types-call" href="tel:0538588810" data-i18n="ct_profession_call">לתיאום עם איש מקצוע</a>
           </div>
@@ -308,7 +327,7 @@
   <!-- הסקריפטים שלנו -->
 
   <script src="js/page-scroll.js?v=20261127gmc"></script>
-  <script src="js/i18n.js?v=20261129c"></script>
+  <script src="js/i18n.js?v=20261130a"></script>
   <script src="js/premium.js?v=20261119ps1"></script>
   <script src="js/cms-data.js?v=4"></script>
   <script src="js/form-errors.js?v=20261129lang"></script>
