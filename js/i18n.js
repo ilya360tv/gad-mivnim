@@ -428,8 +428,6 @@
     f_inquiry: { he: 'מהות הפנייה', ru: 'Тема обращения', en: 'Reason for contacting us', fr: 'Motif de votre demande' },
     ct_profession_title: { he: "סוג יועץ", en: "Consultant type", ru: "Тип специалиста", fr: "Type de consultant" },
     ct_profession_choose: { he: "בחרו סוג יועץ", en: "Choose a consultant", ru: "Выберите специалиста", fr: "Choisissez un consultant" },
-    ct_profession_temporary: { he: "מחיר זמני", en: "Temporary rate", ru: "Временный тариф", fr: "Tarif provisoire" },
-    ct_profession_hour: { he: "לשעה", en: "per hour", ru: "в час", fr: "par heure" },
     ct_profession_call: { he: "לתיאום עם איש מקצוע", en: "Speak with a professional", ru: "Связаться со специалистом", fr: "Contacter un professionnel" },
     ct_profession_consultant: { he: "יועץ/ת בנייה", en: "Construction consultant", ru: "Консультант по строительству", fr: "Conseiller en construction" },
     ct_profession_engineer: { he: "מהנדס/ת", en: "Engineer", ru: "Инженер", fr: "Ingénieur·e" },
