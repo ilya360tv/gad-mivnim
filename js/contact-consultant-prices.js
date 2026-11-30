@@ -7,6 +7,10 @@
   var retry = document.getElementById('contactServicePriceRetry');
   var empty = document.getElementById('contactServiceTypesEmpty');
   if (!select || !amount || !error || !retry || !empty) { return; }
+  var demoAmount = document.getElementById('contactPaymentDemoAmount');
+  var demoButton = document.getElementById('contactPaymentDemoButton');
+  var demoHint = document.getElementById('contactPaymentDemoHint');
+  var demoStatus = document.getElementById('contactPaymentDemoStatus');
 
   var prices = null;
   var loading = false;
@@ -49,19 +53,25 @@
     empty.hidden = !!options.length;
   }
 
-  function render() {
-    if (!prices) { amount.textContent = '—'; return; }
-    if (!select.value) {
-      var hasPrices = Array.from(prices.values()).some(function (price) { return price > 0; });
-      amount.textContent = hasPrices || !prices.size ? '—' : '0 ₪';
-      return;
-    }
-
-    var agorot = prices.get(select.value);
-    if (!Number.isSafeInteger(agorot) || agorot < 0) { amount.textContent = '—'; return; }
+  function formatPrice(agorot) {
     var whole = number.format(Math.floor(agorot / 100));
     var fraction = agorot % 100;
-    amount.textContent = whole + (fraction ? '.' + String(fraction).padStart(2, '0') : '') + ' ₪';
+    return whole + (fraction ? '.' + String(fraction).padStart(2, '0') : '') + ' ₪';
+  }
+
+  function render() {
+    var agorot = !select.disabled && prices ? prices.get(select.value) : undefined;
+    var price = Number.isSafeInteger(agorot) && agorot >= 0 ? formatPrice(agorot) : '';
+    var allZero = !select.disabled && !select.value && prices && prices.size &&
+      Array.from(prices.values()).every(function (amount) { return amount === 0; });
+    amount.textContent = price || (allZero ? '0 ₪' : '—');
+
+    if (demoAmount && demoButton && demoHint && demoStatus) {
+      demoAmount.textContent = price || '—';
+      demoButton.disabled = !price;
+      demoHint.hidden = !!price;
+      demoStatus.hidden = true;
+    }
   }
 
   function requestCatalog() {
@@ -80,6 +90,7 @@
     loading = true;
     select.disabled = true;
     select.setAttribute('aria-busy', 'true');
+    render();
     error.hidden = true;
     retry.hidden = true;
     empty.hidden = true;
@@ -100,6 +111,12 @@
     }).finally(function () {
       loading = false;
       select.removeAttribute('aria-busy');
+    });
+  }
+
+  if (demoButton && demoStatus) {
+    demoButton.addEventListener('click', function () {
+      if (!demoButton.disabled) { demoStatus.hidden = false; }
     });
   }
 

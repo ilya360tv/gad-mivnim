@@ -1,3 +1,25 @@
+.contact-address-fields {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.contact-address-fields legend {
+  padding: 0;
+  margin-block-end: 8px;
+  color: var(--ink-soft, #b7c3cf);
+  font-weight: 600;
+}
+
+.contact-address-fields .form-field { min-width: 0; }
+
+@media (min-width: 640px) {
+  .contact-form .contact-address-details { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
 .contact-service-types {
   min-width: 0;
   margin-block-start: clamp(20px, 3vw, 30px);
@@ -78,3 +100,24 @@
   .contact-service-choice { grid-template-columns: minmax(0, 1fr); }
   .contact-service-price { justify-self: start; }
 }
+
+.contact-payment-demo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 8px 12px;
+  margin-block-start: 18px;
+  padding: clamp(12px, 3vw, 18px);
+  border: 1px solid #34414d;
+  border-radius: 12px;
+  background: #121820;
+}
+
+.contact-payment-demo h3 { margin: 0; color: #f4f6f8; font-size: 1rem; line-height: 1.4; }
+.contact-payment-demo p { margin: 0; color: var(--ink-soft, #b7c3cf); font-size: .85rem; }
+.contact-payment-demo-amount { display: grid; gap: 2px; text-align: end; white-space: nowrap; }
+.contact-payment-demo-amount strong { color: var(--lb, #42b8ec); font-size: 1rem; font-variant-numeric: tabular-nums; }
+.contact-payment-demo-button { grid-column: 1 / -1; justify-self: start; min-height: 44px; padding: 7px 15px; }
+.contact-payment-demo-button:disabled { opacity: .6; cursor: not-allowed; }
+.contact-payment-demo-status { grid-column: 1 / -1; }
+.contact-payment-demo-status[hidden] { display: none; }

@@ -606,6 +606,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
       formSuccess.hidden = false;
     });
+    var contactSubmit = cf('contactSubmit');
+    if (contactSubmit) { contactSubmit.disabled = false; }
   }
 
   /* ---------------------------------------------------------------
