@@ -210,7 +210,7 @@ PAGES.forEach((page) => {
   if (page.id !== 'careers') { post = post.replace(/\n  <!--[^\n]*-->\n  <form name="careers-application"[\s\S]*?<\/form>\n/, '\n').replace(/  <form name="careers-application"[\s\S]*?<\/form>\n/, ''); }
   const body = PRE_MAIN.replace(header, markCurrent(rewriteLinks(header), page.id)) + '\n\n' + promoteH1(SECTIONS[page.id], page.id) + MAIN_TAIL + post;
   if (!NO_ADS.includes(page.id)) { head = withAds(head, true); }
-  if (page.id === 'contact') { head += '\n  <link rel="stylesheet" href="css/contact-services.css?v=1">\n'; }
+  if (page.id === 'contact') { head += '\n  <link rel="stylesheet" href="css/contact-services.css?v=2">\n'; }
   const html = head + '</head>\n<body class="page-split" data-page="' + page.id + '">' + rewriteLinks(body) + scriptsFor(page) + '\n</body>\n</html>\n';
   write(page.file, html);
   console.log('built', page.file);

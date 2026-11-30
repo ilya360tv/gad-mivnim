@@ -24,7 +24,7 @@
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
   <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
-  <link rel="stylesheet" href="css/contact-services.css?v=1">
+  <link rel="stylesheet" href="css/contact-services.css?v=2">
 </head>
 <body class="page-split" data-page="contact">
 
@@ -140,17 +140,26 @@
             </p>
           </form>
           <div class="contact-service-types" role="region" aria-labelledby="contactServiceTypesTitle">
-            <h2 id="contactServiceTypesTitle" data-i18n="ct_profession_title">סוג השירות</h2>
-            <ul class="contact-service-types-list">
-              <li data-i18n="ct_profession_consultant">יועץ/ת בנייה</li>
-              <li data-i18n="ct_profession_engineer">מהנדס/ת</li>
-              <li data-i18n="ct_profession_inspector">מפקח/ת</li>
-              <li data-i18n="ct_profession_architect">אדריכל/ת</li>
-              <li data-i18n="ct_profession_interior">מעצב/ת פנים</li>
-              <li data-i18n="ct_profession_project_manager">מנהל/ת פרויקט</li>
-              <li data-i18n="ct_profession_site_manager">מנהל/ת עבודה</li>
-              <li data-i18n="ct_profession_contractor">קבלן/ית ביצוע</li>
-            </ul>
+            <h2 id="contactServiceTypesTitle" data-i18n="ct_profession_title">סוג יועץ</h2>
+            <div class="contact-service-choice">
+              <div class="form-field">
+                <select id="contactServiceType" aria-labelledby="contactServiceTypesTitle">
+                  <option value="" data-i18n="ct_profession_choose" selected disabled>בחרו סוג יועץ</option>
+                  <option value="consultant" data-i18n="ct_profession_consultant">יועץ/ת בנייה</option>
+                  <option value="engineer" data-i18n="ct_profession_engineer">מהנדס/ת</option>
+                  <option value="inspector" data-i18n="ct_profession_inspector">מפקח/ת</option>
+                  <option value="architect" data-i18n="ct_profession_architect">אדריכל/ת</option>
+                  <option value="interior" data-i18n="ct_profession_interior">מעצב/ת פנים</option>
+                  <option value="project-manager" data-i18n="ct_profession_project_manager">מנהל/ת פרויקט</option>
+                  <option value="site-manager" data-i18n="ct_profession_site_manager">מנהל/ת עבודה</option>
+                  <option value="contractor" data-i18n="ct_profession_contractor">קבלן/ית ביצוע</option>
+                </select>
+              </div>
+              <div class="contact-service-price">
+                <span class="contact-service-price-label" data-i18n="ct_profession_temporary">מחיר זמני</span>
+                <strong><bdi dir="ltr">0 ₪</bdi> <span data-i18n="ct_profession_hour">לשעה</span></strong>
+              </div>
+            </div>
             <a class="contact-service-types-call" href="tel:0538588810" data-i18n="ct_profession_call">לתיאום עם איש מקצוע</a>
           </div>
         </div>
