@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>עריכה חזותית | GAD MIVNIM</title>
+  <link rel="icon" href="images/gad_mivnim_logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/visual-editor.css">
+  <script src="js/visual-edit-projects.js" defer></script>
+  <script src="js/visual-editor.js" defer></script>
+</head>
+<body class="ve-shell">
+  <header class="ve-toolbar">
+    <div class="ve-brand">
+      <img src="images/gad_mivnim_logo.svg" alt="" width="34" height="34">
+      <div>
+        <h1>עריכה חזותית</h1>
+        <p>GAD MIVNIM</p>
+      </div>
+    </div>
+    <nav class="ve-pages" aria-label="עמוד לעריכה">
+      <button type="button" data-page="home" aria-pressed="true">דף הבית</button>
+      <button type="button" data-page="projects" aria-pressed="false">פרויקטים</button>
+    </nav>
+    <div class="ve-actions">
+      <button type="button" id="veMode" class="ve-secondary">תצוגה מקדימה</button>
+      <button type="button" id="vePublish" class="ve-primary" disabled>פרסם בניסוי</button>
+    </div>
+  </header>
+  <div class="ve-information">
+    <p id="veHint">לחצו על כותרת או תמונה כדי לערוך.</p>
+    <p class="ve-local">השינויים בניסוי נשמרים בדפדפן הזה בלבד.</p>
+  </div>
+  <main class="ve-workspace">
+    <iframe id="veFrame" title="דף הבית בתצוגת עריכה" sandbox="allow-same-origin allow-scripts"></iframe>
+    <section id="vePanel" class="ve-panel" aria-labelledby="vePanelTitle" hidden>
+      <div class="ve-panel-head">
+        <h2 id="vePanelTitle"></h2>
+        <button type="button" class="ve-close" id="veClose" aria-label="סגירת חלון העריכה">×</button>
+      </div>
+      <form id="veForm">
+        <div id="veFields"></div>
+        <button type="submit" id="veDone" class="ve-primary">סיום עריכה</button>
+      </form>
+    </section>
+    <p id="veStatus" class="ve-status" role="status"></p>
+  </main>
+</body>
+</html>
