@@ -916,19 +916,15 @@
             <button class="contact-service-price-retry" id="contactServicePriceRetry" type="button" data-i18n="ct_profession_retry" hidden>טעינה מחדש</button>
             <p class="contact-service-price-error" id="contactServiceTypesEmpty" data-i18n="ct_profession_empty" role="status" hidden>אין כרגע יועצים ברשימה.</p>
             <p class="contact-service-price-note"><span aria-hidden="true">*</span> <span data-i18n="ct_profession_hourly_note">המחיר המוצג הוא על שעת ביקור אחת.<br>על כל שעת ביקור נוספת או חלק ממנה הלקוח יחויב אוטומטית.</span></p>
-            <section class="contact-payment-demo" aria-labelledby="contactPaymentDemoTitle">
-              <div>
-                <h3 id="contactPaymentDemoTitle" data-i18n="ct_demo_title">תשלום לדוגמה</h3>
-                <p data-i18n="ct_demo_note">הדגמה ללא חיוב.</p>
-              </div>
-              <p class="contact-payment-demo-amount">
-                <span data-i18n="ct_demo_amount">סכום</span>
-                <strong><bdi id="contactPaymentDemoAmount" dir="ltr">—</bdi></strong>
-              </p>
-              <button type="button" class="btn btn-primary contact-payment-demo-button" id="contactPaymentDemoButton" data-i18n="ct_demo_action" disabled>הדגמת תשלום</button>
-              <p class="contact-payment-demo-status" id="contactPaymentDemoHint" data-i18n="ct_demo_hint">בחרו סוג יועץ להצגת הסכום.</p>
-              <p class="contact-payment-demo-status" id="contactPaymentDemoStatus" role="status" data-i18n="ct_demo_success" hidden>הדגמת התשלום הושלמה.</p>
-            </section>
+            <div class="contact-payment-method form-field">
+              <label for="contactPaymentMethod" data-i18n="ct_payment_method">אמצעי תשלום</label>
+              <select id="contactPaymentMethod" name="paymentMethod" form="contactForm" aria-describedby="contactPaymentMethodNote">
+                <option value="" selected data-i18n="ct_payment_method_choose">בחרו אמצעי תשלום מועדף</option>
+                <option value="card" data-i18n="ct_payment_method_card">כרטיס אשראי</option>
+                <option value="bank-transfer" data-i18n="ct_payment_method_transfer">העברה בנקאית</option>
+              </select>
+              <p id="contactPaymentMethodNote" data-i18n="ct_payment_method_note">התשלום יתואם עם המשרד.</p>
+            </div>
           </div>
         </div>
 
@@ -1090,7 +1086,7 @@
   </form>
 
   <script src="js/page-scroll.js?v=20261127gmc"></script>
-  <script src="js/i18n.js?v=20261130f"></script>
+  <script src="js/i18n.js?v=20261130g"></script>
   <script src="js/premium.js?v=20261119ps1"></script>
   <script src="js/projects-data.js?v=1"></script>
   <script src="js/in-progress-data.js?v=1"></script>
@@ -1104,7 +1100,7 @@
   <script src="js/data-store.js?v=12"></script>
   <script src="js/field-select.js?v=2"></script>
   <script src="js/form-errors.js?v=20261129lang"></script>
-  <script src="js/contact-consultant-prices.js?v=6"></script>
+  <script src="js/contact-consultant-prices.js?v=7"></script>
   <script src="js/contractor-docs.js?v=2"></script>
   <script src="js/agreement-data.js?v=2"></script>
   <script src="js/contractor-wizard.js?v=20261129lang"></script>

@@ -7,10 +7,6 @@
   var retry = document.getElementById('contactServicePriceRetry');
   var empty = document.getElementById('contactServiceTypesEmpty');
   if (!select || !amount || !error || !retry || !empty) { return; }
-  var demoAmount = document.getElementById('contactPaymentDemoAmount');
-  var demoButton = document.getElementById('contactPaymentDemoButton');
-  var demoHint = document.getElementById('contactPaymentDemoHint');
-  var demoStatus = document.getElementById('contactPaymentDemoStatus');
 
   var prices = null;
   var loading = false;
@@ -65,13 +61,6 @@
     var allZero = !select.disabled && !select.value && prices && prices.size &&
       Array.from(prices.values()).every(function (amount) { return amount === 0; });
     amount.textContent = price || (allZero ? '0 ₪' : '—');
-
-    if (demoAmount && demoButton && demoHint && demoStatus) {
-      demoAmount.textContent = price || '—';
-      demoButton.disabled = !price;
-      demoHint.hidden = !!price;
-      demoStatus.hidden = true;
-    }
   }
 
   function requestCatalog() {
@@ -111,12 +100,6 @@
     }).finally(function () {
       loading = false;
       select.removeAttribute('aria-busy');
-    });
-  }
-
-  if (demoButton && demoStatus) {
-    demoButton.addEventListener('click', function () {
-      if (!demoButton.disabled) { demoStatus.hidden = false; }
     });
   }
 
