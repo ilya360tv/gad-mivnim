@@ -169,6 +169,11 @@ html:not(.a11y-contrast) #contact legend * { color: #38bdf8; }
 /* מוסיפים לתיבת אמצעי התשלום את צבע הטקסט שהיה לה בתוך בלוק היועץ */
 .contact-form .contact-payment-method { color: #f4f6f8; }
 
+/* נגן הפרסומות: המקום (16:9) שמור מראש כדי שהטופס לא יקפוץ כשהנגן נטען. בלי פרסומות — המשבצת מוסתרת (js/promo-window.js).
+   ברירת המחדל: ברוחב מלא מעל הטופס */
+.contact-ads { grid-column: 1 / -1; box-sizing: border-box; width: 100%; min-width: 0; aspect-ratio: 16 / 9; }
+.contact-ads[hidden] { display: none; }
+
 /* ==========================================================================
    טופס קומפקטי (כ-85%) — מחשב וטאבלט בלבד. בטלפון (גם לרוחב) הכול נשאר כמו שהיה, ושדות ההקלדה 16px (בלי זום באייפון).
    המידות ביחידות rem, כדי ש"הגדלת טקסט" בתפריט הנגישות תמשיך לעבוד. 1rem = 16px.
@@ -227,4 +232,20 @@ html:not(.a11y-contrast) #contact legend * { color: #38bdf8; }
   #contact .contact-form .form-success { padding: .625rem .75rem; font-size: .875rem; }
   #contact .contact-form .fe-msg { font-size: .8125rem; }
   #contact .contact-form .fe-summary { padding: .5rem .75rem; font-size: .875rem; }
+}
+
+/* טאבלט (768–1279): הנגן ברוחב מלא, הטופס והמפה ממורכזים מתחתיו ברוחב הקומפקטי */
+@media (min-width: 768px) {
+  #contact .contact-grid:has(> .contact-ads:not([hidden])) { grid-template-columns: minmax(0, 1fr); max-width: none; }
+  #contact .contact-grid:has(> .contact-ads:not([hidden])) > :is(.contact-card, .contact-info) { justify-self: center; width: 100%; max-width: 45rem; min-width: 0; }
+}
+
+/* מחשב (1280 ומעלה): שתי עמודות — הטופס מימין, הנגן משמאל בשטח הפנוי, מיושר לראש הטופס */
+@media (min-width: 1280px) {
+  #contact > .container:has(.contact-ads:not([hidden])) { max-width: none; }
+  #contact .contact-grid:has(> .contact-ads:not([hidden])) { grid-template-columns: clamp(32rem, 44%, 45rem) minmax(0, 1fr); column-gap: 1.5rem; row-gap: 1.25rem; align-items: start; }
+  #contact .contact-grid > .contact-card { grid-column: 1; grid-row: 1; }
+  #contact .contact-grid > .contact-info { grid-column: 1; grid-row: 2; }
+  #contact .contact-grid > .contact-ads { grid-column: 2; grid-row: 1 / span 2; align-self: start; justify-self: center; max-width: calc((100vh - 14rem) * 16 / 9); }
+  #contact .contact-grid:has(> .contact-ads[hidden]) > :is(.contact-card, .contact-info) { grid-column: auto; grid-row: auto; }
 }

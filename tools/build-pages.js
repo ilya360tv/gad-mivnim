@@ -61,9 +61,8 @@ const SUBPAGES = {
   'partners-bath-lighting.html': 'partners', 'project.html': 'projects'
 };
 
-/* ---------- נגן הפרסומות המשותף: משובץ ב-<head> של כל עמוד ציבורי חוץ מ"שירות לקוחות" (מקור יחיד: js/promo-boot.js + js/promo-window.js + css/promo.css) ---------- */
-const ADS_VER = '23';
-const NO_ADS = ['contact'];   // עמודים ציבוריים בלי פרסומות בכלל
+/* ---------- נגן הפרסומות המשותף: משובץ ב-<head> של כל עמוד ציבורי (מקור יחיד: js/promo-boot.js + js/promo-window.js + css/promo.css) ---------- */
+const ADS_VER = '24';
 function adsBlock() {
   const boot = read('js/promo-boot.js').replace(/\/\*[\s\S]*?\*\//, '').trim();   // בלי הערת הכותרת (חוסך משקל בכל עמוד)
   return '  <!-- gm-ads:start — חלון פרסומות משותף (נבנה ע"י tools/build-pages.js; לא עורכים ידנית) -->\n' +
@@ -208,8 +207,8 @@ PAGES.forEach((page) => {
   let post = page.id === 'contact' ? POST_MAIN : sharedFooter(POST_MAIN);   // קישורים ובלוק הסיום — רק בעמוד שירות לקוחות
   if (page.id !== 'contact') { post = post.replace(/\n?  <footer class="site-footer">[\s\S]*?<\/footer>\n?/, '\n'); }   // שורת הזכויות (הפוטר) — רק ב-contact.html; בכל שאר העמודים אין פוטר
   const body = PRE_MAIN.replace(header, markCurrent(rewriteLinks(header), page.id)) + '\n\n' + promoteH1(SECTIONS[page.id], page.id) + MAIN_TAIL + post;
-  if (!NO_ADS.includes(page.id)) { head = withAds(head, true); }
-  if (page.id === 'contact') { head += '\n  <link rel="stylesheet" href="css/contact-services.css?v=15">\n'; }
+  head = withAds(head, true);
+  if (page.id === 'contact') { head += '\n  <link rel="stylesheet" href="css/contact-services.css?v=16">\n'; }
   const html = head + '</head>\n<body class="page-split" data-page="' + page.id + '">' + rewriteLinks(body) + scriptsFor(page) + '\n</body>\n</html>\n';
   write(page.file, html);
   console.log('built', page.file);

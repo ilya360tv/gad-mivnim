@@ -1,6 +1,6 @@
 /* ==========================================================================
    GAD MIVNIM — נגן הפרסומות (js/promo-window.js), משותף לכל העמודים הציבוריים.
-   מצבים (data-state על .gmpr-card): inline (דף הבית) | float (פינה, שאר העמודים) | large (מסך מלא). מזעור = לשונית .gmpr-tab.
+   מצבים (data-state על .gmpr-card): inline (דף הבית, ו-[data-ads-slot] ב-contact.html) | float (פינה, שאר העמודים) | large (מסך מלא). מזעור = לשונית .gmpr-tab.
    inline יושב בתוך משבצת ה-Hero; float ו-large ב-position: fixed — אין השפעה על הפריסה ואין גלילה.
    ========================================================================== */
 .gmpr-root, .gmpr-card { --gm-blue: #38bdf8; --gm-bg: #0e1216; --gm-line: rgba(56, 189, 248, .75); font-family: 'Rubik', 'Segoe UI', Arial, sans-serif; direction: rtl; }
@@ -43,6 +43,8 @@
 /* מצב inline (דף הבית): הנגן יושב במקום תמונת האולם — מעוגן לראש המשבצת (מתחת לשורת "הרצליה ישראל") וגדל כלפי מטה עד 16px מתחתית המסך.
    המשבצת המקורית שומרת על הגודל שלה (התמונה מוסתרת ב-visibility, לא display), אז שום דבר ב-Hero לא זז. */
 .gmpr-card[data-state="inline"] { position: absolute; inset: auto; top: 0; left: 50%; translate: -50% 0; z-index: 3; margin: 0; }
+/* משבצת בעמוד ([data-ads-slot], contact.html): הנגן בזרימה הרגילה, ברוחב המשבצת — לא מכסה שום דבר */
+[data-ads-slot] .gmpr-card.gmpr-yt[data-state="inline"] { position: relative; top: auto; left: auto; translate: none; width: 100%; z-index: auto; }
 .hero .hero-showroom-frame.has-ads { overflow: visible; border-color: transparent; box-shadow: none; }
 .hero .hero-showroom-frame.has-ads > img { visibility: hidden; }
 .hero .hero-showroom-frame.has-ads::after { display: none; }

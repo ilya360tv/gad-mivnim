@@ -5,10 +5,12 @@
    דף הבית (index.html): הנגן במקום תמונת האולם (.hero-showroom-frame, מצב inline), ברוחב של שורת "לרשותכם…" בדיוק.
    בשום עמוד אין טקסט מתחת לנגן: כותרת הפרסומת היא רק השם הנגיש שלה (aria-label), והקישור — לחיצה על הפרסומת.
    בלי פרסומות פעילות — תמונת האולם המקורית נשארת.
+   "שירות לקוחות" (contact.html): אותו נגן inline בתוך [data-ads-slot] — לצד הטופס במחשב רחב, ומעליו בטאבלט ובטלפון.
+   אין שם כרטיס צף ואין לשונית. בלי פרסומות פעילות המשבצת מוסתרת. data-ads-side (שאילתת מדיה) = מתי הנגן לצד התוכן:
+   אז הוא אחריו גם בסדר המקלדת (Tab), ואחרת לפניו.
    בשאר העמודים: כרטיס קבוע בפינה התחתונה השמאלית של אזור התוכן (מצב float, 28% מהאזור, 300–420px, לא נגרר),
    עם כפתור "–" שמכווץ ללשונית "פרסומות ▲". מתחיל ממוזער: בעמודי טפסים/משפטיים (careers / tenders / privacy), במובייל (≤768px,
    ושם נפתח ברוחב מלא בתחתית), כשהמשתמש מזער, וכשהיה מכסה תוכן של העמוד בטעינה. באזור החברים של tenders אחרי כניסה — לא מוצג.
-   ב"שירות לקוחות" (contact.html) הסקריפט לא נטען בכלל.
    'מסך מלא' פותח את הפרסומת על כל המסך; Esc / ✕ / הקטנה חוזרים.
    פרסומות של החברה ושל שותפיה בלבד. בלי רשתות פרסום, בלי מעקב, בלי עוגיות, בלי סטטיסטיקה (גרסה 1).
    אחסון: sessionStorage gm:ads-state (אותה פרסומת ואותה שנייה במעבר בין עמודים, ובחירת מזעור) / gm:ads-large-shown (העמוד
@@ -17,7 +19,9 @@
 (function () {
   'use strict';
   var G = window.GMAds;                                            // נוצר ע"י js/promo-boot.js
-  if (!G || !G.list || !window.fetch) { return; }
+  var OWN_SLOT = document.querySelector('[data-ads-slot]');        // משבצת בעמוד (contact.html)
+  var noAds = function () { if (OWN_SLOT) { OWN_SLOT.hidden = true; } };   // אין מה להציג — לא משאירים מקום ריק
+  if (!G || !G.list || !window.fetch) { noAds(); return; }
   if (window.__gmPromoStarted) { return; }                         // הגנה מהרצה כפולה
   window.__gmPromoStarted = true;
 
@@ -26,9 +30,10 @@
   var BUCKET_URL = G.bucket;
   var STATE_KEY = 'gm:ads-state';
   var FORM_PAGE = /\/(careers|tenders|privacy)(\.html)?$/.test(location.pathname);   // עמודי טפסים / משפטיים — מתחילים ממוזער
-  var SLOT = document.body && document.body.getAttribute('data-page') === 'hero' ? document.querySelector('.hero-showroom-frame') : null;   // דף הבית: משבצת במקום תמונת האולם
+  var HOME = document.body && document.body.getAttribute('data-page') === 'hero' ? document.querySelector('.hero-showroom-frame') : null;   // דף הבית: משבצת במקום תמונת האולם
+  var SLOT = HOME || OWN_SLOT;
   var INLINE = !!SLOT;
-  var LINE = INLINE ? document.querySelector('.hero .hero-showroom') : null;   // השורה שלפיה נקבע רוחב הנגן
+  var LINE = HOME ? document.querySelector('.hero .hero-showroom') : null;     // השורה שלפיה נקבע רוחב הנגן (בדף הבית בלבד)
 
   // מצב הכרטיס לאורך הביקור (בין עמודים): { mode, adId, t, paused }
   function readState() { try { var o = JSON.parse(sessionStorage.getItem(STATE_KEY) || 'null'); return o && typeof o === 'object' ? o : null; } catch (e) { return null; } }
@@ -59,10 +64,10 @@
   G.list
     .then(function (rows) {
       var ads = (Array.isArray(rows) ? rows : []).filter(function (a) { return a && a.media_path && (a.media_type === 'image' || a.media_type === 'video'); });
-      if (!ads.length) { return; }                                  // אין פרסומות פעילות — לא מופיע כלום
+      if (!ads.length) { noAds(); return; }                         // אין פרסומות פעילות — לא מופיע כלום
       start(ads);
     })
-    .catch(function (e) { if (window.console) { console.warn('promo window: לא נטענו פרסומות', e && e.message); } });
+    .catch(function (e) { noAds(); if (window.console) { console.warn('promo window: לא נטענו פרסומות', e && e.message); } });
 
   // נפתח מיד (בלי השהיה). הסקריפט נטען ב-defer, אז ה-DOM כבר קיים; למקרה אחר — מחכים ל-DOMContentLoaded
   function start(ads) {
@@ -457,7 +462,23 @@
       showAd(idx);
       if (focusIt) { (before ? yt.full : yt.player).focus({ preventScroll: true }); }
     }
-    // דף הבית: חזרה למסגרת (במקום תמונת האולם)
+    // משבצת עם data-ads-side: לצד התוכן — אחריו ב-DOM; מעליו — לפניו. כך סדר ה-Tab תמיד כמו מה שרואים
+    function placeSlot() {
+      var query = SLOT.getAttribute('data-ads-side');
+      if (!query || !window.matchMedia) { return; }
+      var side = window.matchMedia(query);
+      var move = function () {
+        var box = SLOT.parentNode;
+        if (side.matches ? box.lastElementChild === SLOT : box.firstElementChild === SLOT) { return; }
+        var held = SLOT.contains(document.activeElement) ? document.activeElement : null;
+        if (side.matches) { box.appendChild(SLOT); } else { box.insertBefore(SLOT, box.firstElementChild); }
+        if (held) { held.focus({ preventScroll: true }); }
+        if (state === 'inline') { schedule(); }                    // סרטון נעצר כשמזיזים אותו ב-DOM — ממשיך
+      };
+      move();
+      if (side.addEventListener) { side.addEventListener('change', move); } else { side.addListener(move); }
+    }
+    // חזרה למשבצת (בדף הבית: במקום תמונת האולם)
     function toInline(animate, focusIt) {
       var before = state === 'large' ? card.getBoundingClientRect() : null;
       state = 'inline';
@@ -616,13 +637,14 @@
       var loaded = function () { applyGeo(); setTimeout(applyGeo, 500); };
       if (document.readyState === 'complete') { loaded(); } else { window.addEventListener('load', loaded); }
       if (LINE && window.ResizeObserver) { new ResizeObserver(function () { applyGeo(); }).observe(LINE); }
-      if (document.fonts && document.fonts.load) {
+      if (LINE && document.fonts && document.fonts.load) {
         document.fonts.load('1em "Guttman Yad-Brush"', LINE ? LINE.textContent : 'לרשותכם')
           .then(function () { return document.fonts.ready; }).then(applyGeo, applyGeo);
       }
       window.addEventListener('gm:herofit', function () { if (state === 'inline') { applyGeo(); } });          // script.js הזיז את קבוצת האולם — מודדים מחדש
       if (document.fonts && document.fonts.ready) { document.fonts.ready.then(function () { applyGeo(); }); }
       setTimeout(applyGeo, 1200);
+      placeSlot();
       toInline(false, false);
       applyGate();
       return;
