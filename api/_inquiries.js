@@ -27,6 +27,8 @@ function fail(code, message, status) {
 function text(body, key, max, { required = true, multiline = false, label = '' } = {}) {
   const raw = body[key] == null ? '' : body[key];
   if (typeof raw !== 'string') { throw fail('bad_field:' + key, 'ערך לא תקין בשדה ' + label); }
+  // התו U+FFFD = בקשה שלא נשלחה ב-UTF-8 (העברית כבר אבדה). לא שומרים טקסט שבור
+  if (raw.indexOf('�') !== -1) { throw fail('bad_field:' + key, 'הטקסט בשדה ' + label + ' הגיע בקידוד לא תקין – כתבו אותו מחדש'); }
   const controls = multiline ? /[\u0000-\u0008\u000b-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/g : /[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/g;
   const v = raw.replace(/\r\n?/g, '\n').replace(controls, ' ').trim();
   if (!v && required) { throw fail('bad_field:' + key, 'יש למלא ' + label); }

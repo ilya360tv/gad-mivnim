@@ -24,9 +24,11 @@
 .adm-inq-tile { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 14px 8px; text-align: center; background: var(--bg-2); border: 1px solid var(--line); border-radius: 12px; cursor: pointer; color: inherit; }
 .adm-inq-tile:hover { border-color: var(--lb); }
 
-/* מגירה: החלון צמוד לקצה (בעברית — משמאל), לכל גובה המסך */
-.adm-modal.is-drawer { display: flex; justify-content: flex-end; align-items: stretch; padding: 0; }
-.adm-modal.is-drawer .adm-modal-box { max-width: 640px; max-height: none; height: 100%; border-radius: 0; border-top-width: 5px; }
+/* מגירה: נכנסת מימין (תחילת השורה בעברית), לכל גובה המסך; הרשימה נשארת משמאל מאחורי הרקע המוכהה */
+.adm-modal.is-drawer { display: flex; justify-content: flex-start; align-items: stretch; padding: 0; }
+.adm-modal.is-drawer .adm-modal-box { max-width: 640px; max-height: none; height: 100%; border-radius: 0; border-top-width: 5px; animation: iq-drawer-in .25s ease-out; }
+@keyframes iq-drawer-in { from { transform: translateX(100%); } to { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .adm-modal.is-drawer .adm-modal-box { animation: none; } }
 .adm-inqd { display: flex; flex-direction: column; gap: 18px; }
 .adm-inqd-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .adm-inqd-actions .adm-btn { flex: 1 1 120px; min-height: 48px; }
