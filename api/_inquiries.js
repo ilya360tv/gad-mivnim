@@ -244,6 +244,10 @@ async function notifyVisit(q, v, kind) {
     try { r = await sendWhatsApp(q.phone, message); } catch (e) { r = { status: 'failed' }; }
     rows.push({ visit_id: v.id, channel: 'whatsapp', kind: kind, status: r.status, message_text: message.slice(0, 4000), error: r.status === 'failed' ? 'שליחת הוואטסאפ נכשלה.' : null });
   }
+  // SMS: שום דבר לא נשלח. נשמר הנוסח, והצוות שולח ידנית מהתיבה "שליחת המועד ללקוח"
+  if (q.notify_sms) {
+    rows.push({ visit_id: v.id, channel: 'sms', kind: kind, status: 'demo', message_text: whatsAppText(kind, q, v).slice(0, 4000), error: null });
+  }
   if (rows.length) {
     await sb('/rest/v1/visit_notifications', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: rows })
       .catch(() => { console.error('visit_notification_log_fail'); });
@@ -279,6 +283,10 @@ async function saveVisit(req, body) {
     let catalog;
     try { catalog = await consultantPrices.list(); } catch (e) { throw fail('catalog', 'לא ניתן לטעון כרגע את רשימת היועצים. נסו שוב.', 502); }
     if (!((catalog && catalog.consultants) || []).some((c) => c.label === consultant)) { throw fail('bad_field:consultant', 'היועץ שנבחר לא ברשימה'); }
+  }
+  // גרירה ביומן שולחת איזה ביקור (ובאיזו גרסה) הוזז: אם השתנה בינתיים — לא דורסים ולא יוצרים ביקור חדש
+  if (body.visitId !== undefined && (!active || active.id !== body.visitId || (body.sequence !== undefined && active.sequence !== body.sequence))) {
+    throw fail('conflict', 'הביקור השתנה בינתיים — רעננו ונסו שוב', 409);
   }
   // ביקור שמועדו עבר נשאר בהיסטוריה כ"בוצע", והקביעה החדשה היא ביקור נוסף
   if (active && new Date(active.starts_at).getTime() <= Date.now()) {

@@ -33,7 +33,14 @@
     modal.classList.add('is-drawer');
     modal.hidden = false;
     document.documentElement.classList.add('iq-locked');
-    if (!wasOpen) { box.scrollTop = 0; modal.querySelector('.adm-modal-x').focus({ preventScroll: true }); }
+    if (!wasOpen) { box.scrollTop = 0; }
+    if (!wasOpen || !modal.contains(document.activeElement)) { modal.querySelector('.adm-modal-x').focus({ preventScroll: true }); }
+  }
+  // חלון קטן במרכז (קביעת ביקור מהיומן, שעות עבודה)
+  function openDialog(title, html) {
+    openDrawer(title, html);
+    modal.classList.remove('is-drawer');
+    box.scrollTop = 0;
   }
   function closeDrawer() {
     modal.hidden = true;
@@ -55,7 +62,7 @@
 
   var inq = window.GMAdminInquiries({
     store: store, content: content, toast: toast, esc: esc, body: modalBody, box: box,
-    openDrawer: openDrawer, closeDrawer: closeDrawer, active: function () { return !app.hidden; },
+    openDrawer: openDrawer, openDialog: openDialog, closeDrawer: closeDrawer, active: function () { return !app.hidden; },
     showCalendar: function () { $('iqTabs').querySelector('[data-view="calendar"]').click(); },
     canManage: function () { return access.level === 'manage'; }, isOwner: function () { return access.owner; }
   });

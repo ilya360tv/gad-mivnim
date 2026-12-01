@@ -801,7 +801,7 @@
   }
   function visitOut(r) {
     return { id: r.id, inquiryId: r.inquiry_id, startsAt: r.starts_at, duration: r.duration_min, consultant: r.consultant, address: r.address,
-      status: r.status, response: r.customer_response || 'none', customerNote: r.customer_note || '', respondedAt: r.responded_at || '', updatedAt: r.updated_at };
+      status: r.status, response: r.customer_response || 'none', customerNote: r.customer_note || '', respondedAt: r.responded_at || '', updatedAt: r.updated_at, sequence: r.sequence || 0 };
   }
   // עדכון / מחיקה שה-RLS חוסם לא מחזירים שגיאה אלא אפס שורות
   function touched(rows) { if (!rows || !rows.length) { throw new Error('not_allowed'); } }
@@ -857,7 +857,7 @@
       return client().then(function (sb) {
         var all = [];
         var next = function (from) {
-          return sb.from('visits').select('id, inquiry_id, starts_at, duration_min, consultant, address, status, customer_response, customer_note, responded_at, updated_at')
+          return sb.from('visits').select('id, inquiry_id, starts_at, duration_min, consultant, address, status, customer_response, customer_note, responded_at, updated_at, sequence')
             .order('starts_at', { ascending: true }).range(from, from + 999).then(unwrap).then(function (rows) {
               all = all.concat(rows || []);
               return rows && rows.length === 1000 ? next(from + 1000) : all.map(visitOut);
@@ -876,6 +876,23 @@
     },
     visitSave: function (visit) { return callApi('/api/upload-url', Object.assign({ action: 'visit-save' }, visit)); },
     visitCancel: function (id) { return callApi('/api/upload-url', { action: 'visit-cancel', visitId: id }); },
+    // שעות העבודה ביומן (0 = ראשון … 5 = שישי; שעות ריקות = יום חופש). שינוי — רק 'manage' (RLS)
+    calendarHours: function () {
+      return client().then(function (sb) {
+        return sb.from('calendar_hours').select('weekday, opens, closes').order('weekday', { ascending: true }).then(unwrap).then(function (rows) {
+          return (rows || []).map(function (r) { return { weekday: r.weekday, opens: String(r.opens || '').slice(0, 5), closes: String(r.closes || '').slice(0, 5) }; });
+        });
+      });
+    },
+    saveCalendarHours: function (days) {
+      var rows = days.map(function (d) { return { weekday: d.weekday, opens: d.opens || null, closes: d.closes || null }; });
+      return client().then(function (sb) {
+        return sb.from('calendar_hours').upsert(rows, { onConflict: 'weekday' }).select('weekday').then(function (r) {
+          if (r.error && r.error.code === '42501') { throw new Error('not_allowed'); }
+          return touched(unwrap(r));
+        });
+      });
+    },
     // רשימת היועצים מהמחירון (אותה רשימה ציבורית של עמוד "שירות לקוחות"), לפי הסדר שנקבע שם
     consultants: function () {
       return fetch('/api/upload-url?view=consultant-prices', { credentials: 'omit' }).then(function (res) {
