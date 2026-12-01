@@ -66,29 +66,28 @@ async function serviceName(id) {
   return String(found.label).slice(0, 80);
 }
 
-// מתי נוח לביקור (לא חובה): עד 3 תאריכים — ממחר ועד 60 יום (לפי ישראל), בלי שבת, בלי כפילויות
+// מתי נוח לביקור (לא חובה): תאריך אחד — ממחר ועד 60 יום (לפי ישראל), בלי שבת — וחלק אחד של היום
 function preferredDates(value) {
   const bad = (message) => fail('bad_field:preferredDates', message);
   if (value === undefined || value === null) { return []; }
-  if (!Array.isArray(value) || value.length > 3) { throw bad('אפשר לבחור עד 3 תאריכים'); }
+  if (!Array.isArray(value) || value.length > 1) { throw bad('אפשר לבחור תאריך אחד'); }
   const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jerusalem', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
   const last = new Date(Date.parse(today + 'T12:00:00Z') + PREFERRED_DAYS * 86400000).toISOString().slice(0, 10);
-  value.forEach((d, i) => {
+  value.forEach((d) => {
     const t = typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) ? new Date(d + 'T12:00:00Z') : null;
     if (!t || Number.isNaN(t.getTime()) || t.toISOString().slice(0, 10) !== d) { throw bad('תאריך לא תקין'); }
     if (d <= today) { throw bad('בחרו תאריך ממחר ואילך'); }
     if (d > last) { throw bad('אפשר לבחור תאריך עד 60 יום קדימה'); }
     if (t.getUTCDay() === 6) { throw bad('לא קובעים ביקורים בשבת'); }
-    if (value.indexOf(d) !== i) { throw bad('התאריך הזה כבר נבחר'); }
   });
   return value;
 }
 function preferredTimes(value) {
   if (value === undefined || value === null) { return []; }
-  if (!Array.isArray(value) || value.length > DAY_PARTS.length || value.some((v, i) => DAY_PARTS.indexOf(v) === -1 || value.indexOf(v) !== i)) {
-    throw fail('bad_field:preferredTimes', 'בחירת חלק היום לא תקינה');
+  if (!Array.isArray(value) || value.length > 1 || value.some((v) => DAY_PARTS.indexOf(v) === -1)) {
+    throw fail('bad_field:preferredTimes', 'אפשר לבחור חלק אחד של היום');
   }
-  return DAY_PARTS.filter((v) => value.indexOf(v) !== -1);
+  return value;
 }
 
 async function submit(req, body) {
