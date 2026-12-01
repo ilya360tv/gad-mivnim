@@ -135,11 +135,23 @@ html[dir="rtl"] #contactEmail { text-align: right; }
 .contact-notify-note { margin: 0; color: var(--ink-soft, #b7c3cf); font-size: .85rem; }
 .contact-notify.fe-invalid .cwz-check input { outline: 2px solid #f87171; outline-offset: 2px; }
 
-/* מתי נוח לביקור (לא חובה) */
-.contact-when { display: grid; gap: 10px; min-width: 0; margin: 0; padding: 0; border: 0; }
-.contact-when legend { padding: 0; margin-block-end: 8px; font-weight: 600; color: #f4f6f8; }
+/* מתי נוח שהיועץ יגיע (לא חובה): שלושה כפתורי בחירה גדולים עם השעות, בעיצוב שדות הטופס */
+.contact-when { display: grid; min-width: 0; margin: 0; padding: 0; border: 0; }
+.contact-when legend { padding: 0; margin-block-end: 10px; font-weight: 600; color: #f4f6f8; }
 .contact-when legend small { font-weight: 400; color: var(--ink-soft, #b7c3cf); }
-.contact-when-dates { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
-.contact-when-dates .form-field { min-width: 0; }
-.contact-when-dates input[type="date"] { box-sizing: border-box; width: 100%; min-width: 0; min-height: 50px; color-scheme: dark; -webkit-appearance: none; appearance: none; }
-.contact-when-label { margin: 4px 0 0; font-weight: 600; color: #f4f6f8; }
+.contact-when-options { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.contact-choice { display: flex; align-items: center; justify-content: center; gap: 10px; box-sizing: border-box; min-height: 60px; padding: 10px; text-align: center; font-weight: 600; color: #f4f6f8; background: #0e1216; border: 2px solid #323b45; border-radius: 10px; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: border-color .18s ease, background .18s ease; }
+.contact-choice input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--lb, #38bdf8); cursor: pointer; }
+.contact-choice:hover { border-color: rgba(56, 189, 248, .6); }
+.contact-choice:has(input:checked) { border-color: var(--lb, #38bdf8); background: rgba(56, 189, 248, .14); }
+.contact-choice:has(input:focus-visible) { outline: 2px solid var(--lb, #38bdf8); outline-offset: 3px; }
+.contact-when.fe-invalid .contact-choice { border-color: #f87171; }
+.contact-choice-text { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; line-height: 1.35; }
+.contact-choice-hours { font-weight: 400; font-size: .85rem; color: var(--ink-soft, #b7c3cf); font-variant-numeric: tabular-nums; }
+/* טלפון: אחד מתחת לשני (כפתור, ואז הטקסט); מסך רחב: שלושה בשורה, הכפתור מעל הטקסט */
+.contact-choice-text { flex: 1; }
+@media (min-width: 640px) {
+  .contact-when-options { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .contact-choice { flex-direction: column; gap: 6px; padding: 12px 6px; }
+  .contact-choice-text { flex: none; }
+}

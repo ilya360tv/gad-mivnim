@@ -15,8 +15,19 @@
   var SENT = { sent: 'נשלח', demo: 'הדגמה', failed: 'נכשל' };
   var WEEKDAYS = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
   var DURATIONS = [30, 45, 60, 90, 120, 180, 240];
-  var DAY_PART = { morning: 'בוקר \u20668–12\u2069', noon: 'צהריים \u206612–15\u2069', afternoon: 'אחר הצהריים \u206615–19\u2069' };
-  // ביקורים מוצגים תמיד לפי שעון ישראל
+  // מתי נוח ללקוח שהיועץ יגיע — אותם חלקי יום ביומן
+  var PARTS = [
+    { key: 'morning', label: 'שעות הבוקר', from: '09:00', to: '12:00' },
+    { key: 'noon', label: 'צהריים', from: '12:00', to: '15:00' },
+    { key: 'afternoon', label: 'אחר הצהריים', from: '15:00', to: '18:00' }
+  ];
+  var partByKey = function (key) { return PARTS.filter(function (p) { return p.key === key; })[0] || null; };
+  var partRange = function (p) { return '\u2066' + p.from + '–' + p.to + '\u2069'; };
+  var preferredText = function (key) { var p = partByKey(key); return p ? p.label + ' ' + partRange(p) : ''; };
+  // ביקור לפני 09:00 מוצג בבוקר, ואחרי 18:00 אחר הצהריים (השעה עצמה כתובה עליו)
+  var partOf = function (time) { return time < '12:00' ? 'morning' : time < '15:00' ? 'noon' : 'afternoon'; };
+  var minutes = function (t) { return Number(t.slice(0, 2)) * 60 + Number(t.slice(3)); };
+  var clock = function (m) { return (m < 600 ? '0' : '') + Math.floor(m / 60) + ':' + (m % 60 < 10 ? '0' : '') + (m % 60); };
   var ilParts = function (iso) {
     var p = {};
     new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Jerusalem', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
@@ -56,6 +67,7 @@
     var emptyFilter = function () { return { q: '', status: '', client: '', service: '', from: '', to: '', assigned: '', mine: false }; };
     var filter = emptyFilter();
     var visits = [], visitsFailed = false, view = 'list', weekStart = '', editVisit = '';
+    var planFor = '', slot = null;       // קביעה מתוך היומן: לאיזו פנייה, ומה נבחר
     var catalog = [], catalogAt = 0;                    // היועצים מהמחירון (לסינון); מתרענן אחת ל-5 דקות
 
     var byId = function (id) { return (list || []).filter(function (q) { return q.id === id; })[0] || null; };
@@ -107,6 +119,29 @@
     var activeVisit = function (inquiryId) { return visits.filter(function (v) { return v.inquiryId === inquiryId && isLive(v); })[0] || null; };
     var visitsOf = function (inquiryId) { return visits.filter(function (v) { return v.inquiryId === inquiryId; }); };
     var responseChip = function (v) { return v && RESPONSE[v.response] ? ' <span class="adm-chip adm-chip-visit-' + v.response + '">' + RESPONSE[v.response] + '</span>' : ''; };
+    var preferredChip = function (q) { return partByKey(q.preferredTime) ? ' <span class="adm-chip adm-chip-pref" title="הלקוח מעדיף">' + preferredText(q.preferredTime) + '</span>' : ''; };
+
+    /* ---------- מועד פנוי: בתוך טווח השעות, בלי חפיפה לביקור אחר ביומן (בקפיצות של 30 דקות) ---------- */
+    function freeSlot(day, part, duration, skip) {
+      var now = ilParts(new Date().toISOString());
+      if (day < now.day || weekdayOf(day) === 6) { return ''; }
+      var busy = visits.filter(function (v) { return isLive(v) && v.id !== skip && ilParts(v.startsAt).day === day; })
+        .map(function (v) { var start = minutes(ilParts(v.startsAt).time); return [start, start + v.duration]; });
+      for (var m = minutes(part.from); m + duration <= minutes(part.to); m += 30) {
+        if (day === now.day && m <= minutes(now.time)) { continue; }
+        if (!busy.some(function (b) { return m < b[1] && m + duration > b[0]; })) { return clock(m); }
+      }
+      return '';
+    }
+    // המועד הפנוי הראשון מהמחר, בטווח שהלקוח ביקש (עד 60 יום)
+    function firstFree(part, duration, skip) {
+      var today = ilParts(new Date().toISOString()).day;
+      for (var n = 1; n <= 60; n++) {
+        var day = addDays(today, n), time = freeSlot(day, part, duration, skip);
+        if (time) { return { day: day, time: time }; }
+      }
+      return null;
+    }
     var channelsText = function (q) { return [q.notifyEmail ? 'מייל' : '', q.notifyWhatsapp ? 'וואטסאפ' : ''].filter(Boolean).join(' + ') || '—'; };
 
     /* ---------- סינון ---------- */
@@ -216,7 +251,7 @@
           return '<tr data-inq="' + esc(q.id) + '"' + (q.status === 'new' ? ' class="is-new"' : '') + '>' +
             '<td data-label="מספר"><button type="button" class="adm-inq-open" data-key="o' + q.number + '" aria-label="פתיחת פנייה ' + q.number + '"><bdi dir="ltr">#' + q.number + '</bdi></button></td>' +
             '<td data-label="תאריך ושעה"><span>' + dateOf(q.createdAt) + ' <small class="adm-muted">' + timeOf(q.createdAt) + '</small></span></td>' +
-            '<td data-label="שם"><strong>' + esc(fullName(q)) + '</strong></td>' +
+            '<td data-label="שם"><span class="adm-inq-name"><strong>' + esc(fullName(q)) + '</strong>' + preferredChip(q) + '</span></td>' +
             '<td data-label="טלפון"><a class="adm-link adm-inq-tel" data-iqlink="call" data-key="t' + q.number + '" href="tel:' + esc(q.phone) + '"><bdi dir="ltr">' + esc(phoneText(q.phone)) + '</bdi></a></td>' +
             '<td data-label="עיר"><span>' + esc(q.city) + '</span></td>' +
             '<td data-label="סוג לקוח"><span>' + esc(CLIENT[q.clientType] || q.clientType) + '</span></td>' +
@@ -235,23 +270,46 @@
 
     /* ---------- יומן ביקורים: שבוע, ראשון–שישי ---------- */
     function renderCalendar() {
-      var today = ilParts(new Date().toISOString()).day;
-      if (!weekStart) { weekStart = addDays(today, -weekdayOf(today)); }
+      var now = ilParts(new Date().toISOString()), today = now.day;
+      var plan = planFor && byId(planFor);
+      var current = plan && activeVisit(plan.id), skip = current ? current.id : '', length = current ? current.duration : 60;
+      var wished = plan && partByKey(plan.preferredTime), suggested = wished ? firstFree(wished, length, skip) : null;
+      if (!weekStart) {                                  // בקביעה: השבוע של המועד הפנוי הראשון
+        var from = suggested ? suggested.day : plan ? addDays(today, 1) : today;
+        weekStart = weekdayOf(from) === 6 ? addDays(from, 1) : addDays(from, -weekdayOf(from));
+      }
       var held = document.activeElement && content.contains(document.activeElement) ? document.activeElement.getAttribute('data-key') : null;
       var days = [0, 1, 2, 3, 4, 5].map(function (n) { return addDays(weekStart, n); });
+      var entry = function (v) {
+        var q = byId(v.inquiryId);
+        return '<li><button type="button" class="adm-cal-visit' + (v.status === 'cancelled' ? ' is-cancelled' : '') + '" data-iq="cal-open" data-id="' + esc(v.inquiryId) + '" data-key="v' + esc(v.id) + '">' +
+          '<strong><bdi dir="ltr">' + ilParts(v.startsAt).time + '</bdi> · ' + esc(q ? fullName(q) : 'פנייה') + '</strong>' +
+          '<span>' + esc(v.consultant) + (q ? ' · ' + esc(q.city) : '') + '</span>' +
+          (v.status === 'cancelled' ? '<span class="adm-chip adm-chip-inq-spam">בוטל</span>' : responseChip(v)) + '</button></li>';
+      };
       var columns = days.map(function (day) {
         var mine = visits.filter(function (v) { return ilParts(v.startsAt).day === day; });
         return '<section class="adm-cal-day' + (day === today ? ' is-today' : '') + '" data-day="' + day + '">' +
           '<h3>' + WEEKDAYS[weekdayOf(day)] + ' <bdi dir="ltr">' + shortDay(day) + '</bdi></h3>' +
-          (mine.length ? '<ul>' + mine.map(function (v) {
-            var q = byId(v.inquiryId);
-            return '<li><button type="button" class="adm-cal-visit' + (v.status === 'cancelled' ? ' is-cancelled' : '') + '" data-iq="cal-open" data-id="' + esc(v.inquiryId) + '" data-key="v' + esc(v.id) + '">' +
-              '<strong><bdi dir="ltr">' + ilParts(v.startsAt).time + '</bdi> · ' + esc(q ? fullName(q) : 'פנייה') + '</strong>' +
-              '<span>' + esc(v.consultant) + (q ? ' · ' + esc(q.city) : '') + '</span>' +
-              (v.status === 'cancelled' ? '<span class="adm-chip adm-chip-inq-spam">בוטל</span>' : responseChip(v)) + '</button></li>';
-          }).join('') + '</ul>' : '<p class="adm-muted">—</p>') + '</section>';
+          PARTS.map(function (p) {
+            var here = mine.filter(function (v) { return partOf(ilParts(v.startsAt).time) === p.key; });
+            var coming = plan && (day > today || (day === today && p.to > now.time));
+            var free = coming ? freeSlot(day, p, length, skip) : '';
+            var isWished = coming && plan.preferredTime === p.key;
+            var first = isWished && suggested && suggested.day === day;
+            return '<div class="adm-cal-part' + (isWished ? ' is-wished' : '') + '" data-part="' + p.key + '"><h4>' + p.label + ' <bdi dir="ltr">' + p.from + '–' + p.to + '</bdi></h4>' +
+              (here.length ? '<ul>' + here.map(entry).join('') + '</ul>' : '<p class="adm-muted">—</p>') +
+              (!coming ? '' : free
+                ? '<button type="button" class="adm-cal-pick' + (first ? ' is-first' : '') + '" data-iq="cal-pick" data-day="' + day + '" data-part="' + p.key + '" data-key="p' + day + p.key + '" aria-label="קביעה ביום ' + WEEKDAYS[weekdayOf(day)] + ' ' + shortDay(day) + ' בשעה ' + free + (isWished ? ' (בטווח שהלקוח ביקש)' : '') + '">' +
+                  (first ? 'הראשון הפנוי · ' : 'קביעה ב-') + '<bdi dir="ltr">' + free + '</bdi></button>'
+                : '<p class="adm-cal-full">אין מועד פנוי</p>') +
+              '</div>';
+          }).join('') + '</section>';
       }).join('');
       content.innerHTML = '<div class="adm-cal">' +
+        (plan ? '<div class="adm-cal-plan" role="status"><p><strong>קביעת ביקור: ' + esc(fullName(plan)) + ' <bdi dir="ltr">#' + plan.number + '</bdi></strong> · ' +
+          (wished ? 'הלקוח מעדיף: ' + preferredText(plan.preferredTime) + (suggested ? '' : ' · אין מועד פנוי בטווח הזה ב-60 הימים הקרובים') : 'הלקוח לא ציין העדפה') + '</p>' +
+          '<button type="button" class="adm-btn adm-btn-sm adm-btn-ghost" data-iq="cal-plan-stop" data-key="stop">ביטול</button></div>' : '') +
         '<div class="adm-toolbar adm-cal-bar">' +
           '<button type="button" class="adm-btn adm-btn-sm" data-iq="cal-prev" data-key="prev">שבוע קודם</button>' +
           '<button type="button" class="adm-btn adm-btn-sm adm-btn-ghost" data-iq="cal-today" data-key="today">השבוע</button>' +
@@ -288,6 +346,16 @@
         if (act === 'cal-prev' || act === 'cal-next') { weekStart = addDays(weekStart, act === 'cal-next' ? 7 : -7); renderCalendar(); }
         if (act === 'cal-today') { weekStart = ''; renderCalendar(); }
         if (act === 'cal-open') { open(b.getAttribute('data-id')); }
+        if (act === 'cal-plan-stop') { planFor = ''; slot = null; renderCalendar(); }
+        if (act === 'cal-pick' && planFor) {
+          var part = partByKey(b.getAttribute('data-part')), existing = activeVisit(planFor), day = b.getAttribute('data-day');
+          var time = freeSlot(day, part, existing ? existing.duration : 60, existing ? existing.id : '');
+          if (!time) { renderCalendar(); return; }
+          slot = { id: planFor, day: day, time: time };
+          openId = editVisit = planFor;                // כדי שהמגירה תיפתח ישר על הטופס
+          open(planFor);
+          var date = $('vDate'); if (date) { date.focus(); }
+        }
         if (act === 'goto') { filter = emptyFilter(); filter.status = b.getAttribute('data-status') || ''; if (b.getAttribute('data-today')) { filter.from = filter.to = dayOf(new Date().toISOString()); } page = 1; content.innerHTML = ''; render(); }
         return;
       }
@@ -326,16 +394,11 @@
     var row = function (label, html) { return '<div><dt>' + label + '</dt><dd>' + html + '</dd></div>'; };
     var text = function (v) { return '<bdi>' + esc(v || '—') + '</bdi>'; };
     /* ---------- ביקור (במגירה) ---------- */
-    // מה שהלקוח ביקש בטופס: תאריכים וחלקי היום
-    function wishLine(q) {
-      var dates = q.preferredDates.map(function (d) { return 'יום ' + WEEKDAYS[weekdayOf(d)] + ' ' + '\u2066' + shortDay(d) + '\u2069'; }).join(', ');
-      var parts = q.preferredTimes.map(function (p) { return DAY_PART[p] || p; }).join(', ');
-      return [dates, parts].filter(Boolean).join(' · ');
-    }
     function visitForm(q, v, canGoBack) {
       var today = ilParts(new Date().toISOString()).day;
-      var wished = q.preferredDates.filter(function (d) { return d >= today; })[0];   // התאריך המועדף הראשון שעוד לא עבר
-      var at = v ? ilParts(v.startsAt) : { day: wished || addDays(today, 1), time: '10:00' };
+      var wished = partByKey(q.preferredTime);
+      var at = slot && slot.id === q.id ? slot : v ? ilParts(v.startsAt)
+        : (wished && firstFree(wished, 60, '')) || { day: addDays(today, 1), time: wished ? wished.from : '10:00' };
       var names = catalog.map(function (c) { return c.label; });
       var chosen = v ? v.consultant : serviceName(q.serviceType);
       if (v && names.indexOf(v.consultant) === -1) { names.push(v.consultant); }
@@ -352,6 +415,7 @@
         }).join('') + '</select></div>' +
         '<p class="adm-error" id="vErr" role="alert" hidden></p>' +
         '<div class="adm-form-actions"><button type="submit" class="adm-btn adm-btn-primary">' + (v ? 'שמירת המועד החדש' : 'שמירה וקביעת ביקור') + '</button>' +
+        '<button type="button" class="adm-btn adm-btn-ghost" data-iqd="visit-plan">בחירה ביומן</button>' +
         (canGoBack ? '<button type="button" class="adm-btn adm-btn-ghost" data-iqd="visit-back">חזרה</button>' : '') + '</div>' +
         '<p class="adm-note">עם השמירה הלקוח מעודכן לפי בחירתו: ' + esc(channelsText(q)) + '.</p></form>';
     }
@@ -359,6 +423,7 @@
       var v = activeVisit(q.id), manage = ctx.canManage();
       var over = !!v && new Date(v.startsAt).getTime() <= Date.now();       // המועד עבר: אפשר רק לקבוע ביקור נוסף
       var past = visitsOf(q.id).filter(function (x) { return !isLive(x); });
+      var wished = partByKey(q.preferredTime);
       var body = '';
       if (visitsFailed) { body = '<p class="adm-error">טעינת הביקורים נכשלה. רעננו את הדף.</p>'; }
       else if (v && editVisit !== q.id) {
@@ -373,7 +438,7 @@
       else { body = '<p class="adm-muted">לא נקבע ביקור</p>'; }
       return '<section class="adm-rsec adm-visit" id="iqdVisitSec"><h3 class="adm-h3">ביקור</h3>' +
         '<p class="adm-muted">עדכונים ללקוח: ' + esc(channelsText(q)) + '</p>' +
-        (wishLine(q) ? '<p class="adm-visit-wish"><strong>הלקוח ביקש:</strong> ' + esc(wishLine(q)) + '</p>' : '') + body +
+        (wished ? '<p class="adm-visit-wish"><strong>הלקוח מעדיף:</strong> ' + preferredText(q.preferredTime) + '</p>' : '') + body +
         (past.length ? '<ul class="adm-visit-past">' + past.map(function (x) { return '<li>' + (x.status === 'cancelled' ? 'בוטל' : 'בוצע') + ': ' + esc(visitWhen(x)) + '</li>'; }).join('') + '</ul>' : '') +
         '<div id="iqdVisitNotice"></div></section>';
     }
@@ -406,6 +471,8 @@
     }
     function afterVisit(id, res) {
       editVisit = '';
+      if (planFor === id) { planFor = ''; }
+      slot = null;
       toast(outcome(res));
       return load().then(function () { rerender(); if (drawerFor(id)) { reopen(id); } });
     }
@@ -415,6 +482,7 @@
       var q = byId(id);
       if (!q) { return; }
       if (openId !== id) { editVisit = ''; }
+      if (slot && slot.id !== id) { slot = null; }
       openId = id;
       var staffOpts = staffList().map(function (s) {
         return '<option value="' + esc(s.id) + '"' + (q.assignedTo === s.id ? ' selected' : '') + '>' + esc(staffName(s.id)) + '</option>';
@@ -530,6 +598,13 @@
       var b = e.target.closest('[data-iqd]');
       if (!b) { return; }
       var what = b.getAttribute('data-iqd');
+      if (what === 'visit-plan') {                      // עוברים ליומן; החלק המועדף מודגש
+        planFor = id; slot = null; weekStart = ''; editVisit = '';
+        ctx.closeDrawer();
+        ctx.showCalendar();
+        return;
+      }
+      if (what === 'visit-back') { slot = null; }
       if (what === 'visit-edit' || what === 'visit-back') { editVisit = what === 'visit-edit' ? id : ''; reopen(id, what === 'visit-edit' ? 'vDate' : ''); return; }
       if (what === 'visit-cancel') {
         var v = activeVisit(id);
@@ -669,9 +744,15 @@
     return {
       load: load,
       render: render,
-      setView: function (name) { if (name === view) { return; } view = name; content.innerHTML = ''; if (list !== null) { render(); } },
+      setView: function (name) {
+        if (name === view) { if (name === 'calendar' && list !== null) { render(); } return; }
+        view = name;
+        if (name !== 'calendar') { planFor = ''; slot = null; }
+        content.innerHTML = '';
+        if (list !== null) { render(); }
+      },
       start: function (profile) { me = profile; if (!timer && api) { timer = setInterval(poll, POLL_MS); } },
-      stop: function () { clearInterval(timer); timer = 0; list = null; lastNumber = null; filter = emptyFilter(); visits = []; weekStart = ''; editVisit = ''; openId = ''; note.classList.remove('is-on'); note.innerHTML = ''; }
+      stop: function () { clearInterval(timer); timer = 0; list = null; lastNumber = null; filter = emptyFilter(); visits = []; weekStart = ''; editVisit = ''; openId = ''; planFor = ''; slot = null; note.classList.remove('is-on'); note.innerHTML = ''; }
     };
   };
 })();

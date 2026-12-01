@@ -144,3 +144,21 @@
 }
 
 .adm-visit-wish { margin: 0 0 10px; padding: 10px 12px; color: #fff; background: rgba(56, 189, 248, .1); border: 1px solid rgba(56, 189, 248, .5); border-radius: 10px; overflow-wrap: anywhere; }
+
+/* ----- העדפת הלקוח (בוקר / אחר הצהריים) ----- */
+.adm-inq-name { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.adm-chip-pref { color: #fde68a; background: rgba(251, 191, 36, .1); border: 1px solid rgba(251, 191, 36, .55); white-space: nowrap; }
+.adm-cal-part { margin-top: 8px; padding: 8px 6px; border: 1px solid transparent; border-top-color: var(--line); border-radius: 8px; }
+.adm-cal-part h4 { margin: 0 0 6px; font-size: .8rem; color: var(--muted); }
+.adm-cal-part > p { margin: 0; }
+.adm-cal-part ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.adm-cal-part.is-wished { background: rgba(251, 191, 36, .12); border-color: #fbbf24; }
+.adm-cal-part.is-wished h4 { color: #fde68a; }
+.adm-cal-pick { display: block; width: 100%; min-height: 36px; margin-top: 8px; font: inherit; font-size: .85rem; font-weight: 700; color: var(--lb); background: transparent; border: 1.5px dashed rgba(56, 189, 248, .6); border-radius: 8px; cursor: pointer; }
+.adm-cal-part.is-wished .adm-cal-pick { color: #1a1400; background: #fbbf24; border-style: solid; border-color: #fbbf24; }
+.adm-cal-pick:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.adm-cal-part.is-wished .adm-cal-pick.is-first { box-shadow: 0 0 0 3px #fff, 0 0 18px rgba(251, 191, 36, .8); }
+.adm-cal-full { margin: 8px 0 0; font-size: .8rem; color: var(--muted); text-align: center; }
+.adm-cal-part h4 bdi { font-weight: 400; }
+.adm-cal-plan { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; background: rgba(251, 191, 36, .1); border: 1px solid rgba(251, 191, 36, .6); border-radius: 12px; }
+.adm-cal-plan p { margin: 0; color: #fff; }

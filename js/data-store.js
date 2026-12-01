@@ -797,7 +797,7 @@
       consentPrivacy: !!r.consent_privacy, sourcePage: r.source_page || '', ip: r.ip || '', userAgent: r.user_agent || '',
       status: r.status, assignedTo: r.assigned_to || '', priority: r.priority,
       notifyEmail: r.notify_email !== false, notifyWhatsapp: !!r.notify_whatsapp,
-      preferredDates: (r.preferred_dates || []).map(function (d) { return String(d).slice(0, 10); }), preferredTimes: r.preferred_times || [] };
+      preferredTime: r.preferred_time || '' };
   }
   function visitOut(r) {
     return { id: r.id, inquiryId: r.inquiry_id, startsAt: r.starts_at, duration: r.duration_min, consultant: r.consultant, address: r.address,

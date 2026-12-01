@@ -56,6 +56,7 @@
   var inq = window.GMAdminInquiries({
     store: store, content: content, toast: toast, esc: esc, body: modalBody, box: box,
     openDrawer: openDrawer, closeDrawer: closeDrawer, active: function () { return !app.hidden; },
+    showCalendar: function () { $('iqTabs').querySelector('[data-view="calendar"]').click(); },
     canManage: function () { return access.level === 'manage'; }, isOwner: function () { return access.owner; }
   });
 

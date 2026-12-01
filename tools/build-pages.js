@@ -209,7 +209,7 @@ PAGES.forEach((page) => {
   if (page.id !== 'contact') { post = post.replace(/\n?  <footer class="site-footer">[\s\S]*?<\/footer>\n?/, '\n'); }   // שורת הזכויות (הפוטר) — רק ב-contact.html; בכל שאר העמודים אין פוטר
   const body = PRE_MAIN.replace(header, markCurrent(rewriteLinks(header), page.id)) + '\n\n' + promoteH1(SECTIONS[page.id], page.id) + MAIN_TAIL + post;
   if (!NO_ADS.includes(page.id)) { head = withAds(head, true); }
-  if (page.id === 'contact') { head += '\n  <link rel="stylesheet" href="css/contact-services.css?v=11">\n'; }
+  if (page.id === 'contact') { head += '\n  <link rel="stylesheet" href="css/contact-services.css?v=12">\n'; }
   const html = head + '</head>\n<body class="page-split" data-page="' + page.id + '">' + rewriteLinks(body) + scriptsFor(page) + '\n</body>\n</html>\n';
   write(page.file, html);
   console.log('built', page.file);

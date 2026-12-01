@@ -591,29 +591,6 @@ document.addEventListener('DOMContentLoaded', function () {
       var field = cf(id);
       return { el: field, check: function () { return FE.V.required(field.value, window.gmT(key, label)); } };
     }
-    // "מתי נוח לכם לביקור?" (לא חובה): תאריך אחד, ממחר ועד 60 יום לפי שעון ישראל, בלי שבת
-    var israelDay = function (ahead) {
-      var today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jerusalem', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
-      return new Date(Date.parse(today + 'T12:00:00Z') + ahead * 86400000).toISOString().slice(0, 10);
-    };
-    var prefLimits = function () {
-      var el = cf('prefDate');
-      if (el) { el.min = israelDay(1); el.max = israelDay(60); }
-    };
-    prefLimits();
-    function prefRule() {
-      var el = cf('prefDate');
-      return { el: el, check: function () {
-        if (el.validity && el.validity.badInput) { return window.gmT('f_when_bad', 'תאריך לא תקין'); }
-        var v = el.value;
-        if (!v) { return ''; }
-        prefLimits();                                          // דף שנשאר פתוח מעבר לחצות
-        if (v < el.min) { return window.gmT('f_when_past', 'בחרו תאריך ממחר ואילך'); }
-        if (v > el.max) { return window.gmT('f_when_far', 'אפשר לבחור תאריך עד 60 יום קדימה'); }
-        if (new Date(v + 'T12:00:00Z').getUTCDay() === 6) { return window.gmT('f_when_sat', 'לא קובעים ביקורים בשבת'); }
-        return '';
-      } };
-    }
     var contactFE = FE ? FE.attach(contactForm, [
       requiredContactField('firstName', 'f_first', 'שם'),
       requiredContactField('lastName', 'f_lastname', 'שם משפחה'),
@@ -638,7 +615,6 @@ document.addEventListener('DOMContentLoaded', function () {
       { el: cf('contactNotify'), check: function () {   // לפחות ערוץ עדכון אחד
         return cf('notifyEmail').checked || cf('notifyWhatsapp').checked ? '' : window.gmT('f_notify_req', 'בחרו לפחות דרך אחת לקבלת עדכונים');
       } },
-      prefRule(),
       { el: cf('contactConsent'), check: function () {
         return cf('contactConsent').checked ? '' : window.gmT('ct_consent_req', 'יש לאשר את מדיניות הפרטיות');
       } }
@@ -664,7 +640,7 @@ document.addEventListener('DOMContentLoaded', function () {
       firstName: 'firstName', lastName: 'lastName', phone: 'contactPhone', email: 'contactEmail', city: 'contactCity',
       street: 'contactAddress', building: 'contactBuilding', floor: 'contactFloor', apartment: 'contactApartment',
       clientType: 'clientType', contactPerson: 'contactPerson', contactRole: 'contactRole', message: 'inquiry',
-      consentPrivacy: 'contactConsent', serviceType: 'contactServiceType', paymentMethod: 'contactPaymentMethod', notify: 'contactNotify', preferredDates: 'prefDate', preferredTimes: 'contactTimes'
+      consentPrivacy: 'contactConsent', serviceType: 'contactServiceType', paymentMethod: 'contactPaymentMethod', notify: 'contactNotify', preferredTime: 'contactWhen'
     };
     var showContactState = function () {
       formSuccess.hidden = !contactState;
@@ -704,8 +680,7 @@ document.addEventListener('DOMContentLoaded', function () {
         contactRole: val('contactRole'), message: val('inquiry'),
         serviceType: service && !service.disabled ? service.value : '', paymentMethod: val('contactPaymentMethod'),
         notifyEmail: cf('notifyEmail').checked, notifyWhatsapp: cf('notifyWhatsapp').checked,
-        preferredDates: [val('prefDate')].filter(Boolean),
-        preferredTimes: Array.prototype.map.call(contactForm.querySelectorAll('.pref-time:checked'), function (x) { return x.value; }).filter(Boolean),
+        preferredTime: (contactForm.querySelector('input[name="preferredTime"]:checked') || {}).value || '',
         consentPrivacy: cf('contactConsent').checked, botField: contactForm.querySelector('input[name="bot-field"]').value,
         sourcePage: location.pathname
       };
