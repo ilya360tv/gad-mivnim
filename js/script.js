@@ -698,8 +698,7 @@ document.addEventListener('DOMContentLoaded', function () {
           '<p class="role-modal__intro"></p>' +
         '</div>' +
         '<div class="role-modal__body"></div>' +
-        '<form class="contact-form role-form" name="careers-application" method="POST" action="/" enctype="multipart/form-data" data-netlify="true" netlify-honeypot="bot-field" novalidate>' +
-          '<input type="hidden" name="form-name" value="careers-application">' +
+        '<form class="contact-form role-form" name="careers-application" method="POST" action="/" enctype="multipart/form-data" novalidate>' +
           '<p class="role-form__hp" hidden><label>Leave empty <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>' +
           '<h3 class="role-modal__h role-form__title"></h3>' +
           '<div class="role-form__row">' +

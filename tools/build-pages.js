@@ -207,7 +207,6 @@ PAGES.forEach((page) => {
   }
   let post = page.id === 'contact' ? POST_MAIN : sharedFooter(POST_MAIN);   // קישורים ובלוק הסיום — רק בעמוד שירות לקוחות
   if (page.id !== 'contact') { post = post.replace(/\n?  <footer class="site-footer">[\s\S]*?<\/footer>\n?/, '\n'); }   // שורת הזכויות (הפוטר) — רק ב-contact.html; בכל שאר העמודים אין פוטר
-  if (page.id !== 'careers') { post = post.replace(/\n  <!--[^\n]*-->\n  <form name="careers-application"[\s\S]*?<\/form>\n/, '\n').replace(/  <form name="careers-application"[\s\S]*?<\/form>\n/, ''); }
   const body = PRE_MAIN.replace(header, markCurrent(rewriteLinks(header), page.id)) + '\n\n' + promoteH1(SECTIONS[page.id], page.id) + MAIN_TAIL + post;
   if (!NO_ADS.includes(page.id)) { head = withAds(head, true); }
   if (page.id === 'contact') { head += '\n  <link rel="stylesheet" href="css/contact-services.css?v=8">\n'; }
