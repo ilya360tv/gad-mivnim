@@ -9131,6 +9131,7 @@ body .a11y-fab { transition: transform .18s ease, box-shadow .18s ease, backgrou
 body .site-header .logo { position: relative; border-radius: 50%; }
 body .site-header .logo::before,
 body .site-header .lang-btn::before,
+body .site-header .nav-toggle::before,
 body #main .gm-circle::before,
 body .a11y-fab::before { content: ""; position: absolute; inset: 0; border-radius: 50%; pointer-events: none; background: radial-gradient(75% 42% at 50% 6%, rgba(255, 255, 255, .28), rgba(255, 255, 255, 0) 70%); box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .42), inset 0 0 0 2px rgba(160, 224, 255, .38), inset 0 -6px 10px rgba(0, 0, 0, .26); }
 body .site-header .logo::before { inset: -5.2%;                 /* הלוגו מוגדל ב-1.104 */ }
@@ -9276,16 +9277,9 @@ html[dir] body #main#main#main#main#main#main#main .gm-item .gm-sub:empty { disp
   align-content: center;
   gap: 0;
   flex-shrink: 0;
-  overflow: hidden;
   line-height: normal;
-  background: linear-gradient(rgba(56, 189, 248, .08), rgba(56, 189, 248, .08)), rgba(10, 12, 14, .85) !important;
   color: #e8f6ff;
-  -webkit-backdrop-filter: blur(6px);
-          backdrop-filter: blur(6px);
   transition: transform .18s ease, box-shadow .18s ease, background-color .18s ease;
-}
-html:not(.a11y-contrast) body .site-header .nav-toggle {
-  box-shadow: 0 0 0 1.5px rgba(56, 189, 248, .75), 0 0 12px rgba(56, 189, 248, .3), 0 9px 16px rgba(0, 0, 0, .55) !important;
 }
 /* קווי ההמבורגר נשארים ב-HTML (ה-JS לא משתנה) אבל לא נראים ולא זזים, גם כשהתפריט פתוח */
 .site-header .nav-toggle > span:not(.nav-toggle-label),
@@ -9343,27 +9337,7 @@ html:not(.a11y-contrast) body .site-header .nav-toggle {
     gap: 0;
   }
   .site-header .nav-toggle-label,
-  .site-header .nav-toggle.is-open .nav-toggle-label { font-size: 12px; line-height: normal; }
-}
-.site-header .nav-toggle::before,
-.site-header .nav-toggle::after,
-.site-header .nav-toggle.is-open::before,
-.site-header .nav-toggle.is-open::after {
-  content: none !important;
-  display: none !important;
-  border: 0 !important;
-  box-shadow: none !important;
-  background: none !important;
-}
-.site-header .nav-toggle:hover,
-.site-header .nav-toggle:focus-visible,
-.site-header .nav-toggle.is-open {
-  background: linear-gradient(rgba(56, 189, 248, .18), rgba(56, 189, 248, .18)), rgba(10, 12, 14, .85) !important;
-}
-html:not(.a11y-contrast) body .site-header .nav-toggle:hover,
-html:not(.a11y-contrast) body .site-header .nav-toggle:focus-visible,
-html:not(.a11y-contrast) body .site-header .nav-toggle.is-open {
-  box-shadow: 0 0 0 1.5px #62cffd, 0 0 20px rgba(56, 189, 248, .6), 0 13px 22px rgba(0, 0, 0, .55) !important;
+  .site-header .nav-toggle.is-open .nav-toggle-label { font-size: 16px; line-height: normal; }
 }
 .site-header .nav-toggle:focus-visible {
   outline: 3px solid #ffffff;
@@ -9371,4 +9345,34 @@ html:not(.a11y-contrast) body .site-header .nav-toggle.is-open {
 }
 @media (prefers-reduced-motion: no-preference) {
   html:not(.a11y-no-motion) body .site-header .nav-toggle:active { transform: translateY(2px); }
+}
+
+/* ----- שלושת עיגולי ההדר (לוגו, שפה, תפריט) עד 1023px: כלל אחד ומשתנים אחדים — קוטר, מסגרת, רקע וצל זהים.
+   שפת הזכוכית והברק העליון מגיעים מ-::before המשותף בבלוק "NAV 3D". ----- */
+@media (max-width: 1023.98px) {
+  :root {
+    --hc-bg: rgba(56, 189, 248, .08);
+    --hc-bg-on: rgba(56, 189, 248, .18);
+    --hc-shadow: 0 0 0 1.5px rgba(56, 189, 248, .75), 0 0 12px rgba(56, 189, 248, .3), 0 9px 16px rgba(0, 0, 0, .55);
+  }
+  html body .site-header .logo,
+  html body .site-header .lang-btn,
+  html body .site-header .nav-toggle {
+    box-sizing: border-box;
+    width: var(--lang-circle) !important;
+    height: var(--lang-circle) !important;
+    min-width: var(--lang-circle);
+    border: 0 !important;
+    border-radius: 50% !important;
+    background: var(--hc-bg) !important;
+  }
+  html body .site-header .logo { display: flex; align-items: center; justify-content: center; }
+  html body .site-header .logo::before { inset: 0; }
+  html body .site-header .lang-btn[aria-expanded="true"],
+  html body .site-header .nav-toggle.is-open { background: var(--hc-bg-on) !important; }
+  html:not(.a11y-contrast) body .site-header .logo,
+  html:not(.a11y-contrast) body .site-header .lang-btn,
+  html:not(.a11y-contrast) body .site-header .nav-toggle { box-shadow: var(--hc-shadow) !important; }
+  html:not(.a11y-contrast) body .site-header .logo .logo-img { box-shadow: none !important; }
+  html:not(.a11y-contrast) body .site-header .nav-toggle .nav-toggle-label { color: #38bdf8; }
 }
