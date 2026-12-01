@@ -18,6 +18,8 @@ const consultantPrices = require('./_consultant-prices');
 const RETENTION_MONTHS = Math.min(120, Math.max(1, Number(process.env.INQUIRY_RETENTION_MONTHS) || 24));
 const CLIENT_TYPES = ['private', 'business', 'house-committee'];
 const PAYMENT_METHODS = ['card', 'bank-transfer'];
+const DAY_PARTS = ['morning', 'noon', 'afternoon'];      // בוקר 8–12 / צהריים 12–15 / אחר הצהריים 15–19
+const PREFERRED_DAYS = 60;
 const LEVELS = ['none', 'view', 'manage'];
 const OWNER_EMAIL = 'gadmivnim.website@gmail.com';            // בעל המערכת (כמו במסד: private.inquiries_owner)
 const isOwner = (user) => String(user && user.email || '').toLowerCase() === OWNER_EMAIL;
@@ -64,6 +66,31 @@ async function serviceName(id) {
   return String(found.label).slice(0, 80);
 }
 
+// מתי נוח לביקור (לא חובה): עד 3 תאריכים — ממחר ועד 60 יום (לפי ישראל), בלי שבת, בלי כפילויות
+function preferredDates(value) {
+  const bad = (message) => fail('bad_field:preferredDates', message);
+  if (value === undefined || value === null) { return []; }
+  if (!Array.isArray(value) || value.length > 3) { throw bad('אפשר לבחור עד 3 תאריכים'); }
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jerusalem', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+  const last = new Date(Date.parse(today + 'T12:00:00Z') + PREFERRED_DAYS * 86400000).toISOString().slice(0, 10);
+  value.forEach((d, i) => {
+    const t = typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) ? new Date(d + 'T12:00:00Z') : null;
+    if (!t || Number.isNaN(t.getTime()) || t.toISOString().slice(0, 10) !== d) { throw bad('תאריך לא תקין'); }
+    if (d <= today) { throw bad('בחרו תאריך ממחר ואילך'); }
+    if (d > last) { throw bad('אפשר לבחור תאריך עד 60 יום קדימה'); }
+    if (t.getUTCDay() === 6) { throw bad('לא קובעים ביקורים בשבת'); }
+    if (value.indexOf(d) !== i) { throw bad('התאריך הזה כבר נבחר'); }
+  });
+  return value;
+}
+function preferredTimes(value) {
+  if (value === undefined || value === null) { return []; }
+  if (!Array.isArray(value) || value.length > DAY_PARTS.length || value.some((v, i) => DAY_PARTS.indexOf(v) === -1 || value.indexOf(v) !== i)) {
+    throw fail('bad_field:preferredTimes', 'בחירת חלק היום לא תקינה');
+  }
+  return DAY_PARTS.filter((v) => value.indexOf(v) !== -1);
+}
+
 async function submit(req, body) {
   // מלכודת בוטים: שדה נסתר שאדם לא רואה. בוט מקבל "הצלחה" בלי שנשמר כלום
   if (body.botField) { return { ok: true, number: null }; }
@@ -91,6 +118,8 @@ async function submit(req, body) {
   if (body.consentPrivacy !== true) { throw fail('bad_field:consentPrivacy', 'יש לאשר את מדיניות הפרטיות'); }
 
   row.consent_privacy = true;
+  row.preferred_dates = preferredDates(body.preferredDates);
+  row.preferred_times = preferredTimes(body.preferredTimes);
   // ערוצי העדכון: לפחות אחד. דף ישן שנשאר פתוח לא שולח את השדות — ברירת המחדל היא מייל
   const old = body.notifyEmail === undefined && body.notifyWhatsapp === undefined;
   row.notify_email = old || body.notifyEmail === true;

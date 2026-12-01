@@ -24,7 +24,7 @@
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
   <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
-  <link rel="stylesheet" href="css/contact-services.css?v=10">
+  <link rel="stylesheet" href="css/contact-services.css?v=11">
 </head>
 <body class="page-split" data-page="contact">
 
@@ -179,6 +179,22 @@
                 <label class="cwz-check"><input type="checkbox" id="notifyWhatsapp" name="notifyWhatsapp"><span data-i18n="f_notify_wa">וואטסאפ</span></label>
               </div>
               <p class="contact-notify-note" data-i18n="f_notify_note">נשלח אליכם רק עדכונים על הפנייה והביקור – לא פרסומות.</p>
+            </fieldset>
+
+            <fieldset class="contact-when" id="contactWhen">
+              <legend><span data-i18n="f_when">מתי נוח לכם לביקור?</span> <small data-i18n="f_when_optional">(לא חובה)</small></legend>
+              <div class="contact-when-dates">
+                <div class="form-field"><label for="prefDate1" data-i18n="f_when_date1">תאריך 1</label><input type="date" id="prefDate1" class="pref-date" name="preferredDate1"></div>
+                <div class="form-field"><label for="prefDate2" data-i18n="f_when_date2">תאריך 2</label><input type="date" id="prefDate2" class="pref-date" name="preferredDate2"></div>
+                <div class="form-field"><label for="prefDate3" data-i18n="f_when_date3">תאריך 3</label><input type="date" id="prefDate3" class="pref-date" name="preferredDate3"></div>
+              </div>
+              <p class="contact-notify-note" data-i18n="f_when_hint">אפשר לבחור עד 3 תאריכים, ממחר ועד 60 יום קדימה. אין ביקורים בשבת.</p>
+              <p class="contact-when-label" id="contactWhenPart" data-i18n="f_when_part">באיזה חלק של היום?</p>
+              <div class="contact-notify-options" id="contactTimes" role="group" aria-labelledby="contactWhenPart">
+                <label class="cwz-check"><input type="checkbox" class="pref-time" name="preferredTimes" value="morning"><span data-i18n="f_part_morning">בוקר ⁦8–12⁩</span></label>
+                <label class="cwz-check"><input type="checkbox" class="pref-time" name="preferredTimes" value="noon"><span data-i18n="f_part_noon">צהריים ⁦12–15⁩</span></label>
+                <label class="cwz-check"><input type="checkbox" class="pref-time" name="preferredTimes" value="afternoon"><span data-i18n="f_part_afternoon">אחר הצהריים ⁦15–19⁩</span></label>
+              </div>
             </fieldset>
 
             <div class="contact-privacy">
@@ -390,12 +406,12 @@
   <!-- הסקריפטים שלנו -->
 
   <script src="js/page-scroll.js?v=20261127gmc"></script>
-  <script src="js/i18n.js?v=20261201vis"></script>
+  <script src="js/i18n.js?v=20261201pref"></script>
   <script src="js/premium.js?v=20261119ps1"></script>
   <script src="js/cms-data.js?v=4"></script>
   <script src="js/form-errors.js?v=20261129lang"></script>
   <script src="js/contact-consultant-prices.js?v=7"></script>
-  <script src="js/script.js?v=20261201vis"></script>
+  <script src="js/script.js?v=20261201pref"></script>
   <script src="js/a11y.js?v=20261118fab1"></script>
   <script src="js/nav-3d.js?v=3"></script>
 </body>

@@ -134,3 +134,12 @@ html[dir="rtl"] #contactEmail { text-align: right; }
 .contact-notify .cwz-check input { margin: 0; }
 .contact-notify-note { margin: 0; color: var(--ink-soft, #b7c3cf); font-size: .85rem; }
 .contact-notify.fe-invalid .cwz-check input { outline: 2px solid #f87171; outline-offset: 2px; }
+
+/* מתי נוח לביקור (לא חובה) */
+.contact-when { display: grid; gap: 10px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.contact-when legend { padding: 0; margin-block-end: 8px; font-weight: 600; color: #f4f6f8; }
+.contact-when legend small { font-weight: 400; color: var(--ink-soft, #b7c3cf); }
+.contact-when-dates { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.contact-when-dates .form-field { min-width: 0; }
+.contact-when-dates input[type="date"] { box-sizing: border-box; width: 100%; min-width: 0; min-height: 50px; color-scheme: dark; -webkit-appearance: none; appearance: none; }
+.contact-when-label { margin: 4px 0 0; font-weight: 600; color: #f4f6f8; }

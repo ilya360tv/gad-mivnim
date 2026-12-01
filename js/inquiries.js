@@ -15,6 +15,7 @@
   var SENT = { sent: 'נשלח', demo: 'הדגמה', failed: 'נכשל' };
   var WEEKDAYS = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
   var DURATIONS = [30, 45, 60, 90, 120, 180, 240];
+  var DAY_PART = { morning: 'בוקר \u20668–12\u2069', noon: 'צהריים \u206612–15\u2069', afternoon: 'אחר הצהריים \u206615–19\u2069' };
   // ביקורים מוצגים תמיד לפי שעון ישראל
   var ilParts = function (iso) {
     var p = {};
@@ -325,9 +326,16 @@
     var row = function (label, html) { return '<div><dt>' + label + '</dt><dd>' + html + '</dd></div>'; };
     var text = function (v) { return '<bdi>' + esc(v || '—') + '</bdi>'; };
     /* ---------- ביקור (במגירה) ---------- */
+    // מה שהלקוח ביקש בטופס: תאריכים וחלקי היום
+    function wishLine(q) {
+      var dates = q.preferredDates.map(function (d) { return 'יום ' + WEEKDAYS[weekdayOf(d)] + ' ' + '\u2066' + shortDay(d) + '\u2069'; }).join(', ');
+      var parts = q.preferredTimes.map(function (p) { return DAY_PART[p] || p; }).join(', ');
+      return [dates, parts].filter(Boolean).join(' · ');
+    }
     function visitForm(q, v, canGoBack) {
-      var tomorrow = addDays(ilParts(new Date().toISOString()).day, 1);
-      var at = v ? ilParts(v.startsAt) : { day: tomorrow, time: '10:00' };
+      var today = ilParts(new Date().toISOString()).day;
+      var wished = q.preferredDates.filter(function (d) { return d >= today; })[0];   // התאריך המועדף הראשון שעוד לא עבר
+      var at = v ? ilParts(v.startsAt) : { day: wished || addDays(today, 1), time: '10:00' };
       var names = catalog.map(function (c) { return c.label; });
       var chosen = v ? v.consultant : serviceName(q.serviceType);
       if (v && names.indexOf(v.consultant) === -1) { names.push(v.consultant); }
@@ -364,7 +372,8 @@
       } else if (manage && q.status !== 'spam') { body = visitForm(q, over ? null : v, !!v); }
       else { body = '<p class="adm-muted">לא נקבע ביקור</p>'; }
       return '<section class="adm-rsec adm-visit" id="iqdVisitSec"><h3 class="adm-h3">ביקור</h3>' +
-        '<p class="adm-muted">עדכונים ללקוח: ' + esc(channelsText(q)) + '</p>' + body +
+        '<p class="adm-muted">עדכונים ללקוח: ' + esc(channelsText(q)) + '</p>' +
+        (wishLine(q) ? '<p class="adm-visit-wish"><strong>הלקוח ביקש:</strong> ' + esc(wishLine(q)) + '</p>' : '') + body +
         (past.length ? '<ul class="adm-visit-past">' + past.map(function (x) { return '<li>' + (x.status === 'cancelled' ? 'בוטל' : 'בוצע') + ': ' + esc(visitWhen(x)) + '</li>'; }).join('') + '</ul>' : '') +
         '<div id="iqdVisitNotice"></div></section>';
     }

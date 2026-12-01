@@ -142,3 +142,5 @@
   .adm-cal-day { min-height: 0; }
   .adm-cal-range { flex-basis: 100%; }
 }
+
+.adm-visit-wish { margin: 0 0 10px; padding: 10px 12px; color: #fff; background: rgba(56, 189, 248, .1); border: 1px solid rgba(56, 189, 248, .5); border-radius: 10px; overflow-wrap: anywhere; }
