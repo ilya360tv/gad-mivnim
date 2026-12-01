@@ -168,3 +168,63 @@ html:not(.a11y-contrast) #contact legend * { color: #38bdf8; }
 
 /* מוסיפים לתיבת אמצעי התשלום את צבע הטקסט שהיה לה בתוך בלוק היועץ */
 .contact-form .contact-payment-method { color: #f4f6f8; }
+
+/* ==========================================================================
+   טופס קומפקטי (כ-85%) — מחשב וטאבלט בלבד. בטלפון (גם לרוחב) הכול נשאר כמו שהיה, ושדות ההקלדה 16px (בלי זום באייפון).
+   המידות ביחידות rem, כדי ש"הגדלת טקסט" בתפריט הנגישות תמשיך לעבוד. 1rem = 16px.
+   ========================================================================== */
+@media (min-width: 768px) and (min-height: 500px) {
+  /* תיבה אחת ממורכזת, עד 720px; הטלפון והמפה מתחתיה (כמו בטאבלט) */
+  #contact .contact-grid { grid-template-columns: minmax(0, 1fr); width: 100%; max-width: 45rem; margin-inline: auto; gap: 1.25rem; }
+  #contact .contact-card { box-sizing: border-box; padding: 1.25rem; }
+  #contact .contact-map { flex: none; height: 17.5rem; min-height: 0; }
+  #contact .contact-map iframe { min-height: 100%; }
+
+  #contact .contact-form,
+  #contact .contact-form .form-row,
+  #contact .contact-address-fields { gap: .75rem; }
+  #contact .contact-form .form-field { gap: .3125rem; }
+  #contact .contact-card .form-field > label { font-size: .875rem; line-height: 1.35; }
+  #contact .contact-card .form-field input,
+  #contact .contact-card .form-field select { box-sizing: border-box; height: 2.75rem; min-height: 2.75rem; padding-block: 0; padding-inline: .75rem; font-size: .9375rem; }
+  #contact .contact-card .form-field select { padding-inline: .75rem; }
+  #contact .contact-card .form-field textarea { box-sizing: border-box; height: 6rem; min-height: 6rem; padding: .5rem .75rem; font-size: .9375rem; }
+
+  /* כותרות קבוצה */
+  #contact .contact-card legend,
+  #contact .contact-service-types h2 { margin: 0; margin-block-end: .5rem; font-size: .9375rem; line-height: 1.35; }
+  #contact .contact-card legend small { font-size: .75rem; }
+
+  /* הכלל הכללי לכותרות בעמודים (style.css) מוגדר עם !important — לכן גם כאן */
+  html[dir] body #main#main#main #contactServiceTypesTitle { font-size: .9375rem !important; margin-block: 0 .5rem !important; }
+
+  /* סוג יועץ ואמצעי תשלום */
+  #contact .contact-service-types { padding-block-start: .75rem; }
+  #contact .contact-service-price { padding: .1875rem .625rem; }
+  #contact .contact-service-price-label { font-size: .6875rem; }
+  #contact .contact-service-price strong { font-size: .8125rem; }
+  #contact .contact-service-price-note,
+  #contact .contact-service-price-error { margin-block: .5rem 0; font-size: .75rem; line-height: 1.45; }
+  #contact .contact-payment-method { padding: .75rem; }
+  #contact .contact-payment-method p { margin-block-start: .3125rem; font-size: .75rem; }
+
+  /* שעת ההגעה */
+  #contact .contact-when-options { gap: .625rem; }
+  #contact .contact-choice { gap: .25rem; min-height: 2.75rem; padding: .5rem .375rem; font-size: .875rem; }
+  #contact .contact-choice-text { gap: 0; }
+  #contact .contact-choice-hours { font-size: .75rem; }
+  #contact .contact-choice input,
+  #contact .contact-card .cwz-check input { width: 1.25rem; height: 1.25rem; }
+
+  /* ערוצי עדכון, פרטיות ושליחה */
+  #contact .contact-notify { gap: .25rem; }
+  #contact .contact-notify-options { gap: .25rem 1.5rem; }
+  #contact .contact-card .cwz-check { gap: .5rem; min-height: 2rem; font-size: .875rem; line-height: 1.45; }
+  #contact .contact-notify-note,
+  #contact .contact-privacy-note { font-size: .75rem; line-height: 1.5; }
+  #contact .contact-privacy { gap: .5rem; }
+  #contact .contact-form .form-submit { box-sizing: border-box; height: 2.875rem; min-height: 2.875rem; margin: 0; padding-block: 0; padding-inline: 1.75rem; font-size: .9375rem; }
+  #contact .contact-form .form-success { padding: .625rem .75rem; font-size: .875rem; }
+  #contact .contact-form .fe-msg { font-size: .8125rem; }
+  #contact .contact-form .fe-summary { padding: .5rem .75rem; font-size: .875rem; }
+}
