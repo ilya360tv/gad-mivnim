@@ -14,6 +14,8 @@
   var PRIORITY = { normal: 'רגילה', high: 'גבוהה' };
   var KIND = { note: 'הערה', call: 'שיחה', email: 'מייל', status: 'עדכון' };
   var PAGE = 25, POLL_MS = 60 * 1000, SOUND_KEY = 'gm:inq-sound';
+  // בעל המערכת — ברירת המחדל לשיוך (טריגר במסד) — מוצג בשם החברה
+  var OWNER_NAME = 'GAD MIVNIM', OWNER_MAIL = 'gadmivnim.website@gmail.com', UNASSIGNED = 'לא משויך';
 
   var pad = function (n) { return (n < 10 ? '0' : '') + n; };
   var dayOf = function (iso) { var d = new Date(iso); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
@@ -28,16 +30,19 @@
     var store = ctx.store, api = store.inquiries, esc = ctx.esc, toast = ctx.toast, content = ctx.content;
     var $ = function (id) { return document.getElementById(id); };
     var list = null, staff = [], me = null, lastNumber = null, timer = 0, openId = '', page = 1;
-    var emptyFilter = function () { return { q: '', status: '', client: '', service: '', from: '', to: '', mine: false }; };
+    var emptyFilter = function () { return { q: '', status: '', client: '', service: '', from: '', to: '', assigned: '', mine: false }; };
     var filter = emptyFilter();
     var catalog = [], catalogAt = 0;                    // היועצים מהמחירון (לסינון); מתרענן אחת ל-5 דקות
 
     var byId = function (id) { return (list || []).filter(function (q) { return q.id === id; })[0] || null; };
+    var isOwnerRow = function (s) { return String(s.name).toLowerCase() === OWNER_MAIL || s.name === OWNER_NAME || !!(ctx.isOwner() && me && s.id === me.id); };
     var staffName = function (id) {
       if (!id) { return ''; }
       var s = staff.filter(function (x) { return x.id === id; })[0];
-      return s ? s.name : 'משתמש';
+      return s ? (isOwnerRow(s) ? OWNER_NAME : s.name) : 'משתמש';
     };
+    // לרשימות הבחירה: בעל המערכת ראשון
+    var staffList = function () { return staff.slice().sort(function (a, b) { return (isOwnerRow(b) ? 1 : 0) - (isOwnerRow(a) ? 1 : 0); }); };
     var statusChip = function (s) { return '<span class="adm-chip adm-chip-inq-' + esc(s) + '">' + esc(STATUS[s] || s) + '</span>'; };
     var prioChip = function (p) { return p === 'high' ? '<span class="adm-chip adm-chip-inq-high">גבוהה</span>' : '<span class="adm-muted">רגילה</span>'; };
 
@@ -86,6 +91,7 @@
         var day = dayOf(q.createdAt);
         if (filter.from && day < filter.from) { return false; }
         if (filter.to && day > filter.to) { return false; }
+        if (filter.assigned && (filter.assigned === 'none' ? q.assignedTo : q.assignedTo !== filter.assigned)) { return false; }
         if (filter.mine && (!me || q.assignedTo !== me.id)) { return false; }
         if (!words.length) { return true; }
         var hay = (fullName(q) + ' ' + q.city + ' ' + q.number + ' ' + q.phone + ' ' + phoneText(q.phone)).toLowerCase();
@@ -112,11 +118,20 @@
       seen['-'] = 'לא נבחר';
       return options(seen, filter.service, 'כל סוגי היועץ');
     }
-    // ממלא רק כשמשהו השתנה, כדי לא לסגור רשימה פתוחה
-    function fillServices() {
-      var el = $('iqService'), html = serviceOptions();
-      if (el.gmHtml !== html) { el.innerHTML = html; el.gmHtml = html; el.value = filter.service; }
+    // "לא משויך" מופיע בסינון רק אם יש פנייה שמישהו ביטל לה את השיוך
+    function assignedOptions() {
+      var seen = {};
+      staffList().forEach(function (s) { seen[s.id] = staffName(s.id); });
+      (list || []).forEach(function (q) { if (q.assignedTo && !seen[q.assignedTo]) { seen[q.assignedTo] = staffName(q.assignedTo); } });
+      if (filter.assigned === 'none' || (list || []).some(function (q) { return !q.assignedTo; })) { seen.none = UNASSIGNED; }
+      return options(seen, filter.assigned, 'משויך אל: הכל');
     }
+    // ממלא רק כשמשהו השתנה, כדי לא לסגור רשימה פתוחה
+    function fill(id, html, value) {
+      var el = $(id);
+      if (el.gmHtml !== html) { el.innerHTML = html; el.gmHtml = html; el.value = value; }
+    }
+    function fillServices() { fill('iqService', serviceOptions(), filter.service); }
 
     function render() {
       if (list === null) {
@@ -134,6 +149,7 @@
               '<select class="adm-input" data-f="status" aria-label="סינון לפי סטטוס">' + options(statuses, filter.status, 'כל הסטטוסים') + '</select>' +
               '<select class="adm-input" data-f="client" aria-label="סינון לפי סוג לקוח">' + options(CLIENT, filter.client, 'כל סוגי הלקוח') + '</select>' +
               '<select class="adm-input" data-f="service" id="iqService" aria-label="סינון לפי סוג יועץ"></select>' +
+              '<select class="adm-input" data-f="assigned" id="iqAssigned" aria-label="סינון לפי משויך אל"></select>' +
               '<label class="adm-inq-date">מתאריך<input type="date" class="adm-input" data-f="from" value="' + esc(filter.from) + '"></label>' +
               '<label class="adm-inq-date">עד תאריך<input type="date" class="adm-input" data-f="to" value="' + esc(filter.to) + '"></label>' +
               '<label class="adm-check"><input type="checkbox" data-f="mine"' + (filter.mine ? ' checked' : '') + '> משויכות אליי</label>' +
@@ -157,6 +173,7 @@
       var dash = $('iqDash'), had = document.activeElement && dash.contains(document.activeElement) ? document.activeElement.getAttribute('data-status') : null;
       dash.innerHTML = dashboardCard();
       if (had !== null) { var tile = dash.querySelector('[data-status="' + had + '"]'); if (tile) { tile.focus(); } }
+      fill('iqAssigned', assignedOptions(), filter.assigned);
       var rows = filtered(), pages = Math.max(1, Math.ceil(rows.length / PAGE));
       page = Math.min(Math.max(1, page), pages);
       var shown = rows.slice((page - 1) * PAGE, page * PAGE);
@@ -174,7 +191,7 @@
             '<td data-label="סוג לקוח"><span>' + esc(CLIENT[q.clientType] || q.clientType) + '</span></td>' +
             '<td data-label="סוג יועץ"><span>' + esc(serviceName(q.serviceType) || '—') + '</span></td>' +
             '<td data-label="סטטוס">' + statusChip(q.status) + '</td>' +
-            '<td data-label="משויך אל"><span>' + esc(staffName(q.assignedTo) || '—') + '</span></td>' +
+            '<td data-label="משויך אל"><span>' + esc(staffName(q.assignedTo) || UNASSIGNED) + '</span></td>' +
             '<td data-label="עדיפות">' + prioChip(q.priority) + '</td></tr>';
         }).join('') + '</tbody></table></div>'
         : '<p class="adm-empty adm-card">' + (list.length ? 'לא נמצאו פניות בסינון הזה' : 'עדיין אין פניות') + '</p>') +
@@ -226,7 +243,7 @@
       return '﻿' + [head].concat(rows.map(function (q) {
         return [q.number, dateOf(q.createdAt), timeOf(q.createdAt), q.firstName, q.lastName, phoneText(q.phone), q.email, q.city, q.street, q.building, q.floor, q.apartment,
           CLIENT[q.clientType] || q.clientType, serviceName(q.serviceType), PAYMENT[q.paymentMethod] || '', q.contactPerson, q.contactRole, q.message,
-          STATUS[q.status] || q.status, staffName(q.assignedTo), PRIORITY[q.priority] || q.priority, q.closedAt ? stamp(q.closedAt) : ''];
+          STATUS[q.status] || q.status, staffName(q.assignedTo) || UNASSIGNED, PRIORITY[q.priority] || q.priority, q.closedAt ? stamp(q.closedAt) : ''];
       })).map(function (r) { return r.map(cell).join(','); }).join('\r\n') + '\r\n';
     }
     function exportCsv() {
@@ -247,9 +264,10 @@
       var q = byId(id);
       if (!q) { return; }
       openId = id;
-      var staffOpts = '<option value="">לא משויך</option>' + staff.map(function (s) {
-        return '<option value="' + esc(s.id) + '"' + (q.assignedTo === s.id ? ' selected' : '') + '>' + esc(s.name) + '</option>';
-      }).join('') + (q.assignedTo && !staff.some(function (s) { return s.id === q.assignedTo; }) ? '<option value="' + esc(q.assignedTo) + '" selected>משתמש</option>' : '');
+      var staffOpts = staffList().map(function (s) {
+        return '<option value="' + esc(s.id) + '"' + (q.assignedTo === s.id ? ' selected' : '') + '>' + esc(staffName(s.id)) + '</option>';
+      }).join('') + (q.assignedTo && !staff.some(function (s) { return s.id === q.assignedTo; }) ? '<option value="' + esc(q.assignedTo) + '" selected>משתמש</option>' : '') +
+        '<option value=""' + (q.assignedTo ? '' : ' selected') + '>' + UNASSIGNED + '</option>';       // רק לביטול ידני של השיוך
       var choice = function (map, sel) { return Object.keys(map).map(function (k) { return '<option value="' + k + '"' + (sel === k ? ' selected' : '') + '>' + map[k] + '</option>'; }).join(''); };
       ctx.openDrawer('פנייה ' + '⁦#' + q.number + '⁩ – ' + fullName(q),
         '<div class="adm-inqd" data-inqid="' + esc(q.id) + '">' +
