@@ -4,13 +4,15 @@
    אזור התוכן — כל מה שמתחת לגלולת הכותרת (H1) ולכותרת הגדולה (h2) — נכנס לקופסת גלילה משלו (.page-scroll):
    גובה = מה שנשאר עד תחתית המסך; מגלגלים בתוכו (עכבר / מקלדת / מגע). אם התוכן נכנס — אין גלילה בכלל.
    גלולת הכותרת, הכותרת הגדולה, עמודות הניווט, הלוגו ועיגול השפות — קבועים, מחוץ לקופסה.
+   "שירות לקוחות" (contact.html) — יוצא מן הכלל: גלילת עמוד רגילה (הנגן והטופס בעמודה אחת).
    רץ ראשון (לפני שאר הסקריפטים), כדי שכולם יראו את ה-DOM הסופי. לא מוחק ולא מסתיר תוכן — רק עוטף.
    ========================================================================== */
 (function () {
   'use strict';
   var root = document.documentElement;
   var body = document.body;
-  if (!body || body.getAttribute('data-page') === 'hero') { return; }        // דף הבית — כללי CSS משלו
+  var page = body && body.getAttribute('data-page');
+  if (!body || page === 'hero' || page === 'contact') { return; }              // דף הבית — כללי CSS משלו; שירות לקוחות — גלילה רגילה
   var main = document.getElementById('main');
   var section = main && main.querySelector(':scope > section');
   var container = section && section.querySelector(':scope > .container');

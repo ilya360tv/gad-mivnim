@@ -5,9 +5,8 @@
    דף הבית (index.html): הנגן במקום תמונת האולם (.hero-showroom-frame, מצב inline), ברוחב של שורת "לרשותכם…" בדיוק.
    בשום עמוד אין טקסט מתחת לנגן: כותרת הפרסומת היא רק השם הנגיש שלה (aria-label), והקישור — לחיצה על הפרסומת.
    בלי פרסומות פעילות — תמונת האולם המקורית נשארת.
-   "שירות לקוחות" (contact.html): אותו נגן inline בתוך [data-ads-slot] — לצד הטופס במחשב רחב, ומעליו בטאבלט ובטלפון.
-   אין שם כרטיס צף ואין לשונית. בלי פרסומות פעילות המשבצת מוסתרת. data-ads-side (שאילתת מדיה) = מתי הנגן לצד התוכן:
-   אז הוא אחריו גם בסדר המקלדת (Tab), ואחרת לפניו.
+   "שירות לקוחות" (contact.html): אותו נגן inline בתוך [data-ads-slot], בין הכותרת לטופס וברוחב תיבת הטופס.
+   אין שם כרטיס צף ואין לשונית. בלי פרסומות פעילות המשבצת מוסתרת.
    בשאר העמודים: כרטיס קבוע בפינה התחתונה השמאלית של אזור התוכן (מצב float, 28% מהאזור, 300–420px, לא נגרר),
    עם כפתור "–" שמכווץ ללשונית "פרסומות ▲". מתחיל ממוזער: בעמודי טפסים/משפטיים (careers / tenders / privacy), במובייל (≤768px,
    ושם נפתח ברוחב מלא בתחתית), כשהמשתמש מזער, וכשהיה מכסה תוכן של העמוד בטעינה. באזור החברים של tenders אחרי כניסה — לא מוצג.
@@ -462,22 +461,6 @@
       showAd(idx);
       if (focusIt) { (before ? yt.full : yt.player).focus({ preventScroll: true }); }
     }
-    // משבצת עם data-ads-side: לצד התוכן — אחריו ב-DOM; מעליו — לפניו. כך סדר ה-Tab תמיד כמו מה שרואים
-    function placeSlot() {
-      var query = SLOT.getAttribute('data-ads-side');
-      if (!query || !window.matchMedia) { return; }
-      var side = window.matchMedia(query);
-      var move = function () {
-        var box = SLOT.parentNode;
-        if (side.matches ? box.lastElementChild === SLOT : box.firstElementChild === SLOT) { return; }
-        var held = SLOT.contains(document.activeElement) ? document.activeElement : null;
-        if (side.matches) { box.appendChild(SLOT); } else { box.insertBefore(SLOT, box.firstElementChild); }
-        if (held) { held.focus({ preventScroll: true }); }
-        if (state === 'inline') { schedule(); }                    // סרטון נעצר כשמזיזים אותו ב-DOM — ממשיך
-      };
-      move();
-      if (side.addEventListener) { side.addEventListener('change', move); } else { side.addListener(move); }
-    }
     // חזרה למשבצת (בדף הבית: במקום תמונת האולם)
     function toInline(animate, focusIt) {
       var before = state === 'large' ? card.getBoundingClientRect() : null;
@@ -644,7 +627,6 @@
       window.addEventListener('gm:herofit', function () { if (state === 'inline') { applyGeo(); } });          // script.js הזיז את קבוצת האולם — מודדים מחדש
       if (document.fonts && document.fonts.ready) { document.fonts.ready.then(function () { applyGeo(); }); }
       setTimeout(applyGeo, 1200);
-      placeSlot();
       toInline(false, false);
       applyGate();
       return;
