@@ -155,3 +155,9 @@ html[dir="rtl"] #contactEmail { text-align: right; }
   .contact-choice { flex-direction: column; gap: 6px; padding: 12px 6px; }
   .contact-choice-text { flex: none; }
 }
+
+/* כותרות השדות בטופס (מעל התיבות, כולל כותרות הקבוצות): תכלת המותג. רק צבע — הגופן, הגודל והמשקל כמו שהיו.
+   במצב ניגודיות גבוהה של תפריט הנגישות הצבעים נשארים שלו */
+html:not(.a11y-contrast) #contact .form-field > label,
+html:not(.a11y-contrast) #contact legend,
+html:not(.a11y-contrast) #contact legend * { color: #38bdf8; }
