@@ -473,7 +473,7 @@
     f_notify_wa: { he: "וואטסאפ", en: "WhatsApp", ru: "WhatsApp", fr: "WhatsApp" },
     f_notify_note: { he: "נשלח אליכם רק עדכונים על הפנייה והביקור – לא פרסומות.", en: "We only send updates about your inquiry and visit – no advertising.", ru: "Мы отправляем только сообщения о вашем обращении и визите – без рекламы.", fr: "Nous envoyons uniquement des informations sur votre demande et la visite – aucune publicité." },
     f_notify_req: { he: "בחרו לפחות דרך אחת לקבלת עדכונים", en: "Choose at least one way to receive updates", ru: "Выберите хотя бы один способ получения уведомлений", fr: "Choisissez au moins un moyen de recevoir les mises à jour" },
-    f_when: { he: "מתי נוח לכם שהיועץ יגיע?", en: "When would you like the consultant to arrive?", ru: "Когда вам удобно, чтобы приехал консультант?", fr: "Quand souhaitez-vous que le consultant vienne ?" },
+    f_when: { he: "באיזה חלק של היום תרצו?", en: "What time of day would you like?", ru: "Какое время дня вам удобно?", fr: "Quel moment de la journée souhaitez-vous ?" },
     f_when_optional: { he: "(לא חובה)", en: "(optional)", ru: "(необязательно)", fr: "(facultatif)" },
     f_when_morning: { he: "שעות הבוקר", en: "Morning", ru: "Утром", fr: "Le matin" },
     f_when_noon: { he: "צהריים", en: "Midday", ru: "Днём", fr: "En milieu de journée" },

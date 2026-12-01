@@ -161,3 +161,10 @@ html[dir="rtl"] #contactEmail { text-align: right; }
 html:not(.a11y-contrast) #contact .form-field > label,
 html:not(.a11y-contrast) #contact legend,
 html:not(.a11y-contrast) #contact legend * { color: #38bdf8; }
+
+/* סוג יועץ ואמצעי תשלום בתוך הטופס: הרווח ביניהם לשאר השדות הוא הרווח הרגיל של הטופס */
+.contact-form .contact-service-types,
+.contact-form .contact-payment-method { margin-block-start: 0; }
+
+/* מוסיפים לתיבת אמצעי התשלום את צבע הטקסט שהיה לה בתוך בלוק היועץ */
+.contact-form .contact-payment-method { color: #f4f6f8; }
