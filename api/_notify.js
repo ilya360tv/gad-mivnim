@@ -20,9 +20,13 @@ function channelsOf(a) {
 async function sendSms(phone, text) { // eslint-disable-line no-unused-vars
   return { sent: false, reason: 'provider_not_configured' };
 }
-// TODO(whatsapp): לחבר WhatsApp Business API (דרך ספק/BSP). החזרה: { sent: false } עד אז.
-async function sendWhatsapp(phone, text) { // eslint-disable-line no-unused-vars
-  return { sent: false, reason: 'provider_not_configured' };
+/* כל שליחת וואטסאפ בשרת עוברת כאן. כרגע הדגמה: שום דבר לא נשלח.
+   TODO(Meta Cloud API): כשיהיו משתני הסביבה WHATSAPP_TOKEN ו-WHATSAPP_PHONE_NUMBER_ID (עדיין לא בשימוש):
+     POST https://graph.facebook.com/<version>/<WHATSAPP_PHONE_NUMBER_ID>/messages  עם Authorization: Bearer <WHATSAPP_TOKEN>,
+     הודעת תבנית (template) מאושרת — מחוץ לחלון 24 השעות אי אפשר לשלוח טקסט חופשי — ולהחזיר { sent: true, status: 'sent' }
+     או { sent: false, status: 'failed', reason }. */
+async function sendWhatsApp(phone, text) { // eslint-disable-line no-unused-vars
+  return { sent: false, status: 'demo', reason: 'provider_not_configured' };
 }
 
 // msg: { subject, html, text }  (text משמש גם ל-SMS / וואטסאפ)
@@ -43,7 +47,7 @@ async function notifyApplicant(a, msg, extra) {
         const r = await sendSms(a.phone, msg.text);
         out.sms = r.sent ? 'sent' : 'todo';
       } else if (ch === 'whatsapp') {
-        const r = await sendWhatsapp(a.phone, msg.text);
+        const r = await sendWhatsApp(a.phone, msg.text);
         out.whatsapp = r.sent ? 'sent' : 'todo';
       }
     } catch (e) { out[ch] = 'failed'; }
@@ -51,4 +55,4 @@ async function notifyApplicant(a, msg, extra) {
   return out;
 }
 
-module.exports = { notifyApplicant, channelsOf, CHANNELS };
+module.exports = { notifyApplicant, channelsOf, sendWhatsApp, CHANNELS };

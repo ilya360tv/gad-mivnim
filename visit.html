@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>הביקור שלכם | GAD MIVNIM</title>
+  <meta name="robots" content="noindex,nofollow">
+  <!-- הכתובת מכילה קישור אישי — לא מעבירים אותה לאתרים אחרים -->
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#0b0d10">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;900&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/admin.css?v=22">
+  <link rel="stylesheet" href="css/visit.css?v=1">
+</head>
+<body>
+  <main class="adm-login">
+    <div class="adm-card adm-login-card vs-card">
+      <img src="images/gad_mivnim_logo.svg" alt="GAD MIVNIM" class="adm-login-logo" width="80" height="80">
+      <h1 class="adm-login-title" id="vsTitle" tabindex="-1">הביקור שלכם</h1>
+
+      <p class="adm-empty" id="vsLoading" role="status">טוען…</p>
+      <div id="vsProblem" hidden>
+        <p class="adm-error" id="vsProblemText" role="alert"></p>
+        <button type="button" class="adm-btn adm-btn-ghost adm-btn-block" id="vsRetry" hidden>ניסיון חוזר</button>
+      </div>
+
+      <div id="vsVisit" hidden>
+        <p class="vs-banner" id="vsBanner" role="status" hidden></p>
+        <dl class="vs-details">
+          <div><dt>תאריך</dt><dd id="vsDate"></dd></div>
+          <div><dt>שעה</dt><dd><bdi dir="ltr" id="vsTime"></bdi> <span id="vsDuration" class="adm-muted"></span></dd></div>
+          <div><dt>כתובת</dt><dd id="vsAddress"></dd></div>
+          <div><dt>יועץ</dt><dd id="vsConsultant"></dd></div>
+        </dl>
+        <div class="vs-actions" id="vsActions" hidden>
+          <button type="button" class="adm-btn adm-btn-primary adm-btn-block" id="vsConfirm">מאשר/ת את הביקור</button>
+          <button type="button" class="adm-btn adm-btn-block" id="vsChange" aria-expanded="false" aria-controls="vsChangeForm">מבקש/ת לשנות מועד</button>
+          <form id="vsChangeForm" class="vs-change" hidden>
+            <div class="adm-field">
+              <label for="vsNote">הערה (לא חובה) — למשל מתי נוח לכם</label>
+              <textarea id="vsNote" maxlength="500" rows="3"></textarea>
+            </div>
+            <button type="submit" class="adm-btn adm-btn-primary adm-btn-block" id="vsSend">שליחת הבקשה</button>
+          </form>
+        </div>
+      </div>
+      <noscript><p>יש להפעיל JavaScript כדי לראות את פרטי הביקור.</p></noscript>
+    </div>
+  </main>
+  <script src="js/visit.js?v=1"></script>
+</body>
+</html>

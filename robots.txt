@@ -1,5 +1,6 @@
 User-agent: *
 Disallow: /admin.html
 Disallow: /inquiries.html
+Disallow: /visit.html
 
 Sitemap: https://gad-mivnim.vercel.app/sitemap.xml

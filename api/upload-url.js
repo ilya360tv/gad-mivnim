@@ -27,6 +27,7 @@ function env() {
 }
 
 const listConsultants = handler(() => consultantPrices.list(), 'GET');
+const visitReminders = handler((req) => inquiries.reminders(req), 'GET');
 
 const handlePost = handler(async (req) => {
   const body = readBody(req);
@@ -34,6 +35,11 @@ const handlePost = handler(async (req) => {
   if (body.action === 'submit-inquiry') { return inquiries.submit(req, body); }
   // מערכת ניהול הפניות (ההרשאה inquiries_access נבדקת בתוך api/_inquiries.js)
   if (body.action === 'inquiries-maintenance') { return inquiries.maintenance(req); }
+  // ביקורים: הצוות (הרשאה בתוך api/_inquiries.js) ודף הלקוח (לפי קישור, עם הגבלת קצב)
+  if (body.action === 'visit-save') { return inquiries.saveVisit(req, body); }
+  if (body.action === 'visit-cancel') { return inquiries.cancelVisit(req, body); }
+  if (body.action === 'visit-view') { return inquiries.viewVisit(req, body); }
+  if (body.action === 'visit-respond') { return inquiries.respondVisit(req, body); }
   if (body.action === 'consultant-prices-list') { return consultantPrices.list(); }
   if (body.action === 'consultant-price-save') { return consultantPrices.save(req, body); }
   if (body.action === 'consultant-add') { return consultantPrices.add(req, body); }
@@ -96,6 +102,7 @@ module.exports = (req, res) => {
   if (req.method === 'GET' && req.query?.view === 'consultant-prices') {
     return listConsultants(req, res);
   }
+  if (req.method === 'GET' && req.query?.view === 'visit-reminders') { return visitReminders(req, res); }
   return handlePost(req, res);
 };
 

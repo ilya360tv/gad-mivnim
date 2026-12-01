@@ -1,0 +1,12 @@
+/* visit.html — דף הלקוח: פרטי הביקור ותשובה (מעל css/admin.css) */
+.vs-card { width: 100%; max-width: 480px; }
+.vs-card > div { width: 100%; }
+.vs-banner { margin: 0 0 14px; padding: 12px 14px; font-weight: 700; text-align: center; color: #d1fae5; background: rgba(34, 197, 94, .14); border: 1px solid rgba(34, 197, 94, .6); border-radius: 12px; }
+.vs-banner.is-off { color: #fecaca; background: rgba(248, 113, 113, .14); border-color: rgba(248, 113, 113, .6); }
+.vs-details { display: grid; gap: 10px; margin: 0 0 18px; text-align: start; }
+.vs-details div { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.vs-details dt { color: var(--muted); }
+.vs-details dd { margin: 0; color: #fff; font-weight: 700; overflow-wrap: anywhere; }
+.is-cancelled .vs-details dd { text-decoration: line-through; opacity: .7; }
+.vs-actions { display: grid; gap: 10px; }
+.vs-change { display: grid; gap: 10px; text-align: start; }

@@ -612,10 +612,19 @@ document.addEventListener('DOMContentLoaded', function () {
         return /^(private|business|house-committee)$/.test(cf('clientType').value) ? '' : window.gmT('f_client_choose', 'בחרו סוג לקוח');
       } },
       requiredContactField('inquiry', 'f_inquiry', 'מהות הפנייה'),
+      { el: cf('contactNotify'), check: function () {   // לפחות ערוץ עדכון אחד
+        return cf('notifyEmail').checked || cf('notifyWhatsapp').checked ? '' : window.gmT('f_notify_req', 'בחרו לפחות דרך אחת לקבלת עדכונים');
+      } },
       { el: cf('contactConsent'), check: function () {
         return cf('contactConsent').checked ? '' : window.gmT('ct_consent_req', 'יש לאשר את מדיניות הפרטיות');
       } }
     ]) : null;
+
+    if (FE) {
+      ['notifyEmail', 'notifyWhatsapp'].forEach(function (id) {
+        cf(id).addEventListener('change', function () { if (cf('notifyEmail').checked || cf('notifyWhatsapp').checked) { FE.clear(cf('contactNotify')); } });
+      });
+    }
 
     var contactSubmit = cf('contactSubmit');
     var contactSending = false;
@@ -631,7 +640,7 @@ document.addEventListener('DOMContentLoaded', function () {
       firstName: 'firstName', lastName: 'lastName', phone: 'contactPhone', email: 'contactEmail', city: 'contactCity',
       street: 'contactAddress', building: 'contactBuilding', floor: 'contactFloor', apartment: 'contactApartment',
       clientType: 'clientType', contactPerson: 'contactPerson', contactRole: 'contactRole', message: 'inquiry',
-      consentPrivacy: 'contactConsent', serviceType: 'contactServiceType', paymentMethod: 'contactPaymentMethod'
+      consentPrivacy: 'contactConsent', serviceType: 'contactServiceType', paymentMethod: 'contactPaymentMethod', notify: 'contactNotify'
     };
     var showContactState = function () {
       formSuccess.hidden = !contactState;
@@ -670,6 +679,7 @@ document.addEventListener('DOMContentLoaded', function () {
         apartment: val('contactApartment'), clientType: val('clientType'), contactPerson: val('contactPerson'),
         contactRole: val('contactRole'), message: val('inquiry'),
         serviceType: service && !service.disabled ? service.value : '', paymentMethod: val('contactPaymentMethod'),
+        notifyEmail: cf('notifyEmail').checked, notifyWhatsapp: cf('notifyWhatsapp').checked,
         consentPrivacy: cf('contactConsent').checked, botField: contactForm.querySelector('input[name="bot-field"]').value,
         sourcePage: location.pathname
       };

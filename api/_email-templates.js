@@ -188,4 +188,32 @@ function staffPasswordReset(link) {
   };
 }
 
-module.exports = { staffPasswordReset, registrationReceived, docsRequested, approvedAccess, passwordReset, newTender, adminRegistration, participationNotice, tenderSentSummary, adPending, adReviewed, LOGIN, ADMIN };
+// הודעות הביקור ללקוח (נקבע / שינוי מועד / ביטול / תזכורת). v: { name, dateText, timeText, duration, address, consultant, googleUrl, linkUrl }
+const VISIT_MAIL = {
+  scheduled: { subject: 'הביקור שלכם נקבע', heading: 'הביקור שלכם נקבע', intro: 'קבענו אתכם לביקור. אלה הפרטים:' },
+  rescheduled: { subject: 'מועד הביקור שלכם עודכן', heading: 'מועד הביקור שלכם עודכן', intro: 'המועד עודכן. אלה הפרטים החדשים:' },
+  cancelled: { subject: 'הביקור שלכם בוטל', heading: 'הביקור שלכם בוטל', intro: 'הביקור הבא בוטל:' },
+  reminder: { subject: 'תזכורת: מחר ביקור אצלכם', heading: 'תזכורת לביקור מחר', intro: 'רצינו להזכיר שמחר נגיע אליכם:' }
+};
+const SERVICE_LINE = 'נשלחים אליכם רק עדכונים על הפנייה והביקור – לא פרסומות.';
+function visitMail(kind, v) {
+  const m = VISIT_MAIL[kind];
+  const live = kind !== 'cancelled';
+  const rows = [['תאריך', v.dateText], ['שעה', v.timeText + ' (כ-' + v.duration + ' דקות)'], ['כתובת', v.address], ['יועץ', v.consultant]];
+  const hello = 'שלום ' + v.name + ',';
+  const text = hello + '\n' + m.intro + '\n' + rows.map((r) => r[0] + ': ' + r[1]).join('\n') +
+    (live ? '\nהוספה ליומן Google: ' + v.googleUrl + '\nאישור / בקשה לשינוי מועד: ' + v.linkUrl : '\nלקביעת מועד חדש אפשר לפנות אלינו.') +
+    '\n' + SERVICE_LINE + '\nגד מבנים';
+  const table = '<table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;margin:12px 0 0;border-collapse:collapse;">' +
+    rows.map((r) => '<tr><td style="padding:6px 0 6px 12px;color:#5b6560;white-space:nowrap;vertical-align:top;">' + r[0] + '</td><td style="padding:6px 0;font-weight:700;">' + esc(r[1]) + '</td></tr>').join('') + '</table>';
+  const html = layout(m.heading,
+    '<p style="margin:0 0 8px;">' + esc(hello) + '</p><p style="margin:0;">' + m.intro + '</p>' + table +
+    (live
+      ? button(v.linkUrl, 'אישור / בקשה לשינוי מועד') +
+        '<p style="margin:14px 0 0;"><a href="' + esc(v.googleUrl) + '" style="color:#0f7a37;font-weight:700;">הוספה ליומן Google</a> · מצורף גם קובץ יומן.</p>'
+      : '<p style="margin:14px 0 0;">לקביעת מועד חדש אפשר לפנות אלינו.</p>') +
+    '<p style="margin:18px 0 0;font-size:13px;color:#5b6560;">' + SERVICE_LINE + '</p>');
+  return { subject: 'גד מבנים — ' + m.subject, text: text, html: html };
+}
+
+module.exports = { visitMail, staffPasswordReset, registrationReceived, docsRequested, approvedAccess, passwordReset, newTender, adminRegistration, participationNotice, tenderSentSummary, adPending, adReviewed, LOGIN, ADMIN };

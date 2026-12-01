@@ -7,8 +7,30 @@
 (function () {
   'use strict';
 
-  var STATUS = { new: 'חדשה', in_progress: 'בטיפול', waiting_customer: 'ממתין ללקוח', closed: 'נסגרה', spam: 'ספאם' };
-  var OPEN = ['new', 'in_progress', 'waiting_customer'];
+  var STATUS = { new: 'חדשה', in_progress: 'בטיפול', waiting_customer: 'ממתין ללקוח', visit_scheduled: 'ביקור נקבע', closed: 'נסגרה', spam: 'ספאם' };
+  var OPEN = ['new', 'in_progress', 'waiting_customer', 'visit_scheduled'];
+  var RESPONSE = { confirmed: 'הלקוח אישר', change_requested: 'בקשה לשינוי' };
+  var CHANNEL = { email: 'מייל', whatsapp: 'וואטסאפ' };
+  var NOTICE = { scheduled: 'ביקור נקבע', rescheduled: 'שינוי מועד', cancelled: 'ביטול', reminder: 'תזכורת' };
+  var SENT = { sent: 'נשלח', demo: 'הדגמה', failed: 'נכשל' };
+  var WEEKDAYS = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
+  var DURATIONS = [30, 45, 60, 90, 120, 180, 240];
+  // ביקורים מוצגים תמיד לפי שעון ישראל
+  var ilParts = function (iso) {
+    var p = {};
+    new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Jerusalem', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+      .formatToParts(new Date(iso)).forEach(function (x) { p[x.type] = x.value; });
+    return { day: p.year + '-' + p.month + '-' + p.day, time: p.hour + ':' + p.minute };
+  };
+  var addDays = function (day, n) { var d = new Date(day + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+  var weekdayOf = function (day) { return new Date(day + 'T12:00:00Z').getUTCDay(); };
+  var shortDay = function (day) { return day.slice(8) + '/' + day.slice(5, 7); };
+  var visitWhen = function (v) {
+    var a = ilParts(v.startsAt), end = ilParts(new Date(new Date(v.startsAt).getTime() + v.duration * 60000).toISOString());
+    return 'יום ' + WEEKDAYS[weekdayOf(a.day)] + ', ' + shortDay(a.day) + '/' + a.day.slice(0, 4) + ' · ' + '\u2066' + a.time + '–' + end.time + '\u2069';
+  };
+  var isLive = function (v) { return v.status === 'scheduled' || v.status === 'rescheduled'; };
+  var signature = function (all) { return (all || []).map(function (v) { return v.id + v.updatedAt + v.status + v.response; }).join('|'); };
   var CLIENT = { private: 'לקוח פרטי', business: 'לקוח עסקי', 'house-committee': 'וועד בית' };
   var PAYMENT = { card: 'כרטיס אשראי', 'bank-transfer': 'העברה בנקאית' };
   var PRIORITY = { normal: 'רגילה', high: 'גבוהה' };
@@ -32,6 +54,7 @@
     var list = null, staff = [], me = null, lastNumber = null, timer = 0, openId = '', page = 1;
     var emptyFilter = function () { return { q: '', status: '', client: '', service: '', from: '', to: '', assigned: '', mine: false }; };
     var filter = emptyFilter();
+    var visits = [], visitsFailed = false, view = 'list', weekStart = '', editVisit = '';
     var catalog = [], catalogAt = 0;                    // היועצים מהמחירון (לסינון); מתרענן אחת ל-5 דקות
 
     var byId = function (id) { return (list || []).filter(function (q) { return q.id === id; })[0] || null; };
@@ -64,8 +87,9 @@
     function load() {
       if (!api) { return Promise.resolve(); }
       loadCatalog();
-      return Promise.all([api.list(), api.staff().catch(function () { return staff; })]).then(function (r) {
+      return Promise.all([api.list(), api.staff().catch(function () { return staff; }), api.visits().catch(function () { return null; })]).then(function (r) {
         list = r[0]; staff = r[1] || [];
+        visitsFailed = r[2] === null; visits = r[2] || visits;
         var top = list.length ? list[0].number : 0;
         if (lastNumber === null || top > lastNumber) { lastNumber = top; }
         badge();
@@ -78,6 +102,11 @@
       b.hidden = !n;
       b.textContent = n;
     }
+
+    var activeVisit = function (inquiryId) { return visits.filter(function (v) { return v.inquiryId === inquiryId && isLive(v); })[0] || null; };
+    var visitsOf = function (inquiryId) { return visits.filter(function (v) { return v.inquiryId === inquiryId; }); };
+    var responseChip = function (v) { return v && RESPONSE[v.response] ? ' <span class="adm-chip adm-chip-visit-' + v.response + '">' + RESPONSE[v.response] + '</span>' : ''; };
+    var channelsText = function (q) { return [q.notifyEmail ? 'מייל' : '', q.notifyWhatsapp ? 'וואטסאפ' : ''].filter(Boolean).join(' + ') || '—'; };
 
     /* ---------- סינון ---------- */
     function filtered() {
@@ -138,6 +167,7 @@
         content.innerHTML = '<div class="adm-card adm-empty">טעינת הפניות נכשלה. <button type="button" class="adm-btn adm-btn-sm" data-iq="retry">ניסיון נוסף</button></div>';
         return;
       }
+      if (view === 'calendar') { renderCalendar(); return; }
       if (!content.querySelector('.adm-inq')) {
         var statuses = { open: 'פתוחות (לא נסגרו)', nospam: 'הכול חוץ מספאם' };
         Object.keys(STATUS).forEach(function (k) { statuses[k] = STATUS[k]; });
@@ -190,7 +220,7 @@
             '<td data-label="עיר"><span>' + esc(q.city) + '</span></td>' +
             '<td data-label="סוג לקוח"><span>' + esc(CLIENT[q.clientType] || q.clientType) + '</span></td>' +
             '<td data-label="סוג יועץ"><span>' + esc(serviceName(q.serviceType) || '—') + '</span></td>' +
-            '<td data-label="סטטוס">' + statusChip(q.status) + '</td>' +
+            '<td data-label="סטטוס">' + statusChip(q.status) + responseChip(activeVisit(q.id)) + '</td>' +
             '<td data-label="משויך אל"><span>' + esc(staffName(q.assignedTo) || UNASSIGNED) + '</span></td>' +
             '<td data-label="עדיפות">' + prioChip(q.priority) + '</td></tr>';
         }).join('') + '</tbody></table></div>'
@@ -200,6 +230,36 @@
           '<span>עמוד ' + page + ' מתוך ' + pages + '</span>' +
           '<button type="button" class="adm-btn adm-btn-sm" data-iq="next" data-key="next"' + (page === pages ? ' disabled' : '') + '>הבא</button></nav>' : '');
       if (held) { var again = box.querySelector('[data-key="' + held + '"]'); if (again) { again.focus(); } }
+    }
+
+    /* ---------- יומן ביקורים: שבוע, ראשון–שישי ---------- */
+    function renderCalendar() {
+      var today = ilParts(new Date().toISOString()).day;
+      if (!weekStart) { weekStart = addDays(today, -weekdayOf(today)); }
+      var held = document.activeElement && content.contains(document.activeElement) ? document.activeElement.getAttribute('data-key') : null;
+      var days = [0, 1, 2, 3, 4, 5].map(function (n) { return addDays(weekStart, n); });
+      var columns = days.map(function (day) {
+        var mine = visits.filter(function (v) { return ilParts(v.startsAt).day === day; });
+        return '<section class="adm-cal-day' + (day === today ? ' is-today' : '') + '" data-day="' + day + '">' +
+          '<h3>' + WEEKDAYS[weekdayOf(day)] + ' <bdi dir="ltr">' + shortDay(day) + '</bdi></h3>' +
+          (mine.length ? '<ul>' + mine.map(function (v) {
+            var q = byId(v.inquiryId);
+            return '<li><button type="button" class="adm-cal-visit' + (v.status === 'cancelled' ? ' is-cancelled' : '') + '" data-iq="cal-open" data-id="' + esc(v.inquiryId) + '" data-key="v' + esc(v.id) + '">' +
+              '<strong><bdi dir="ltr">' + ilParts(v.startsAt).time + '</bdi> · ' + esc(q ? fullName(q) : 'פנייה') + '</strong>' +
+              '<span>' + esc(v.consultant) + (q ? ' · ' + esc(q.city) : '') + '</span>' +
+              (v.status === 'cancelled' ? '<span class="adm-chip adm-chip-inq-spam">בוטל</span>' : responseChip(v)) + '</button></li>';
+          }).join('') + '</ul>' : '<p class="adm-muted">—</p>') + '</section>';
+      }).join('');
+      content.innerHTML = '<div class="adm-cal">' +
+        '<div class="adm-toolbar adm-cal-bar">' +
+          '<button type="button" class="adm-btn adm-btn-sm" data-iq="cal-prev" data-key="prev">שבוע קודם</button>' +
+          '<button type="button" class="adm-btn adm-btn-sm adm-btn-ghost" data-iq="cal-today" data-key="today">השבוע</button>' +
+          '<button type="button" class="adm-btn adm-btn-sm" data-iq="cal-next" data-key="next">שבוע הבא</button>' +
+          '<h2 class="adm-cal-range" role="status"><bdi dir="ltr">' + shortDay(days[0]) + ' – ' + shortDay(days[5]) + '/' + days[5].slice(0, 4) + '</bdi></h2>' +
+        '</div>' +
+        (visitsFailed ? '<p class="adm-error">טעינת הביקורים נכשלה. רעננו את הדף.</p>' : '') +
+        '<div class="adm-cal-week">' + columns + '</div></div>';
+      if (held) { var again = content.querySelector('[data-key="' + held + '"]'); if (again) { again.focus(); } }
     }
 
     function onFilter(e) {
@@ -224,6 +284,9 @@
         if (act === 'clear') { filter = emptyFilter(); page = 1; content.innerHTML = ''; render(); }
         if (act === 'csv') { exportCsv(); }
         if (act === 'prev' || act === 'next') { page += act === 'next' ? 1 : -1; results(); }
+        if (act === 'cal-prev' || act === 'cal-next') { weekStart = addDays(weekStart, act === 'cal-next' ? 7 : -7); renderCalendar(); }
+        if (act === 'cal-today') { weekStart = ''; renderCalendar(); }
+        if (act === 'cal-open') { open(b.getAttribute('data-id')); }
         if (act === 'goto') { filter = emptyFilter(); filter.status = b.getAttribute('data-status') || ''; if (b.getAttribute('data-today')) { filter.from = filter.to = dayOf(new Date().toISOString()); } page = 1; content.innerHTML = ''; render(); }
         return;
       }
@@ -239,11 +302,12 @@
     }
     function csvText(rows) {
       var head = ['מספר', 'תאריך', 'שעה', 'שם', 'שם משפחה', 'טלפון', 'דוא"ל', 'עיר', 'כתובת', 'בניין', 'קומה', 'דירה', 'סוג לקוח', 'סוג יועץ', 'אמצעי תשלום',
-        'איש קשר', 'תפקיד', 'מהות הפנייה', 'סטטוס', 'משויך אל', 'עדיפות', 'נסגרה'];
+        'איש קשר', 'תפקיד', 'מהות הפנייה', 'סטטוס', 'משויך אל', 'עדיפות', 'נסגרה', 'עדכונים ללקוח', 'מועד ביקור', 'תשובת הלקוח'];
       return '﻿' + [head].concat(rows.map(function (q) {
         return [q.number, dateOf(q.createdAt), timeOf(q.createdAt), q.firstName, q.lastName, phoneText(q.phone), q.email, q.city, q.street, q.building, q.floor, q.apartment,
           CLIENT[q.clientType] || q.clientType, serviceName(q.serviceType), PAYMENT[q.paymentMethod] || '', q.contactPerson, q.contactRole, q.message,
-          STATUS[q.status] || q.status, staffName(q.assignedTo) || UNASSIGNED, PRIORITY[q.priority] || q.priority, q.closedAt ? stamp(q.closedAt) : ''];
+          STATUS[q.status] || q.status, staffName(q.assignedTo) || UNASSIGNED, PRIORITY[q.priority] || q.priority, q.closedAt ? stamp(q.closedAt) : '',
+          channelsText(q), activeVisit(q.id) ? visitWhen(activeVisit(q.id)).replace(/[\u2066\u2069]/g, '') : '', activeVisit(q.id) ? RESPONSE[activeVisit(q.id).response] || '' : ''];
       })).map(function (r) { return r.map(cell).join(','); }).join('\r\n') + '\r\n';
     }
     function exportCsv() {
@@ -260,9 +324,88 @@
     /* ---------- מגירת פנייה ---------- */
     var row = function (label, html) { return '<div><dt>' + label + '</dt><dd>' + html + '</dd></div>'; };
     var text = function (v) { return '<bdi>' + esc(v || '—') + '</bdi>'; };
+    /* ---------- ביקור (במגירה) ---------- */
+    function visitForm(q, v, canGoBack) {
+      var tomorrow = addDays(ilParts(new Date().toISOString()).day, 1);
+      var at = v ? ilParts(v.startsAt) : { day: tomorrow, time: '10:00' };
+      var names = catalog.map(function (c) { return c.label; });
+      var chosen = v ? v.consultant : serviceName(q.serviceType);
+      if (v && names.indexOf(v.consultant) === -1) { names.push(v.consultant); }
+      var durations = DURATIONS.slice();
+      if (v && durations.indexOf(v.duration) === -1) { durations.push(v.duration); }
+      return '<form class="adm-visit-form" id="iqdVisitForm" novalidate>' +
+        '<div class="adm-field"><label for="vDate">תאריך</label><input type="date" id="vDate" min="' + ilParts(new Date().toISOString()).day + '" value="' + at.day + '" required></div>' +
+        '<div class="adm-field"><label for="vTime">שעה</label><input type="time" id="vTime" step="900" value="' + at.time + '" required></div>' +
+        '<div class="adm-field"><label for="vDuration">משך</label><select id="vDuration">' + durations.map(function (m) {
+          return '<option value="' + m + '"' + ((v ? v.duration : 60) === m ? ' selected' : '') + '>' + m + ' דקות</option>';
+        }).join('') + '</select></div>' +
+        '<div class="adm-field"><label for="vConsultant">יועץ</label><select id="vConsultant" required><option value="">בחרו יועץ</option>' + names.map(function (n) {
+          return '<option value="' + esc(n) + '"' + (chosen === n ? ' selected' : '') + '>' + esc(n) + '</option>';
+        }).join('') + '</select></div>' +
+        '<p class="adm-error" id="vErr" role="alert" hidden></p>' +
+        '<div class="adm-form-actions"><button type="submit" class="adm-btn adm-btn-primary">' + (v ? 'שמירת המועד החדש' : 'שמירה וקביעת ביקור') + '</button>' +
+        (canGoBack ? '<button type="button" class="adm-btn adm-btn-ghost" data-iqd="visit-back">חזרה</button>' : '') + '</div>' +
+        '<p class="adm-note">עם השמירה הלקוח מעודכן לפי בחירתו: ' + esc(channelsText(q)) + '.</p></form>';
+    }
+    function visitSection(q) {
+      var v = activeVisit(q.id), manage = ctx.canManage();
+      var over = !!v && new Date(v.startsAt).getTime() <= Date.now();       // המועד עבר: אפשר רק לקבוע ביקור נוסף
+      var past = visitsOf(q.id).filter(function (x) { return !isLive(x); });
+      var body = '';
+      if (visitsFailed) { body = '<p class="adm-error">טעינת הביקורים נכשלה. רעננו את הדף.</p>'; }
+      else if (v && editVisit !== q.id) {
+        body = '<div class="adm-visit-card"><p><strong>' + esc(visitWhen(v)) + '</strong></p>' +
+          '<p>' + esc(v.consultant) + ' · ' + v.duration + ' דקות</p><p>' + esc(v.address) + '</p>' +
+          '<p><span class="adm-chip adm-chip-inq-visit_scheduled">' + (over ? 'המועד עבר' : v.status === 'rescheduled' ? 'מועד עודכן' : 'נקבע') + '</span>' +
+            (responseChip(v) || (over ? '' : ' <span class="adm-muted">הלקוח עוד לא השיב</span>')) + '</p>' +
+          (v.customerNote ? '<p class="adm-visit-said" dir="auto"><strong>הערת הלקוח:</strong> ' + esc(v.customerNote) + '</p>' : '') + '</div>' +
+          (manage ? '<div class="adm-form-actions"><button type="button" class="adm-btn adm-btn-sm" data-iqd="visit-edit">' + (over ? 'קביעת ביקור נוסף' : 'שינוי מועד') + '</button>' +
+            (over ? '' : '<button type="button" class="adm-btn adm-btn-sm adm-btn-danger" data-iqd="visit-cancel">ביטול ביקור</button>') + '</div>' : '');
+      } else if (manage && q.status !== 'spam') { body = visitForm(q, over ? null : v, !!v); }
+      else { body = '<p class="adm-muted">לא נקבע ביקור</p>'; }
+      return '<section class="adm-rsec adm-visit" id="iqdVisitSec"><h3 class="adm-h3">ביקור</h3>' +
+        '<p class="adm-muted">עדכונים ללקוח: ' + esc(channelsText(q)) + '</p>' + body +
+        (past.length ? '<ul class="adm-visit-past">' + past.map(function (x) { return '<li>' + (x.status === 'cancelled' ? 'בוטל' : 'בוצע') + ': ' + esc(visitWhen(x)) + '</li>'; }).join('') + '</ul>' : '') +
+        '<div id="iqdVisitNotice"></div></section>';
+    }
+    function loadNotices(id) {
+      if (!drawerFor(id)) { return; }
+      var q = byId(id), ids = visitsOf(id).map(function (v) { return v.id; });
+      var empty = '<li class="adm-muted">עדיין לא נשלחו עדכונים</li>';
+      if (!ids.length) { $('iqdNotices').innerHTML = empty; return; }
+      api.visitNotifications(ids).then(function (all) {
+        if (!drawerFor(id)) { return; }
+        $('iqdNotices').innerHTML = all.length ? all.map(function (n) {
+          return '<li><span>' + CHANNEL[n.channel] + ' · ' + NOTICE[n.kind] + '</span><span class="adm-chip adm-chip-notice-' + n.status + '">' + SENT[n.status] + '</span>' +
+            '<span class="adm-who">' + stamp(n.createdAt) + '</span>' + (n.error ? '<span class="adm-notice-error">' + esc(n.error) + '</span>' : '') + '</li>';
+        }).join('') : empty;
+        // ההודעה האחרונה בכל ערוץ: כשל במייל — אזהרה; וואטסאפ — הנוסח וכפתור שליחה ידנית
+        var latest = function (channel) { return all.filter(function (n) { return n.channel === channel; })[0]; };
+        var mail = latest('email'), wa = latest('whatsapp'), out = '';
+        if (mail && mail.status === 'failed') { out += '<p class="adm-error" role="alert">המייל ללקוח לא נשלח: ' + esc(mail.error) + ' הביקור שמור.</p>'; }
+        if (wa) {
+          out += '<div class="adm-wa"><h4>הודעת וואטסאפ (הדגמה) · ' + NOTICE[wa.kind] + '</h4><p class="adm-wa-text" dir="auto">' + esc(wa.text) + '</p>' +
+            (ctx.canManage() ? '<a class="adm-btn adm-btn-primary" data-iqlink="visitwa" href="' + esc(waLink(q.phone) + '?text=' + encodeURIComponent(wa.text)) + '" target="_blank" rel="noopener noreferrer">שליחה בוואטסאפ</a>' : '') +
+            '<p class="adm-note">ההודעה לא נשלחה אוטומטית. שלחו אותה מהוואטסאפ שלכם.</p></div>';
+        }
+        $('iqdVisitNotice').innerHTML = out;
+      }, function () { if (drawerFor(id)) { $('iqdNotices').innerHTML = '<li class="adm-muted">טעינת העדכונים נכשלה</li>'; } });
+    }
+    function outcome(res) {
+      var what = { scheduled: 'הביקור נקבע', rescheduled: 'המועד עודכן', cancelled: 'הביקור בוטל' }[res.kind] || 'נשמר';
+      return [what].concat((res.notifications || []).map(function (n) { return CHANNEL[n.channel] + ': ' + SENT[n.status]; })).join(' · ');
+    }
+    function afterVisit(id, res) {
+      editVisit = '';
+      toast(outcome(res));
+      return load().then(function () { rerender(); if (drawerFor(id)) { reopen(id); } });
+    }
+    var visitError = function (err) { return err && err.he ? err.he : 'הפעולה נכשלה, נסו שוב'; };
+
     function open(id) {
       var q = byId(id);
       if (!q) { return; }
+      if (openId !== id) { editVisit = ''; }
       openId = id;
       var staffOpts = staffList().map(function (s) {
         return '<option value="' + esc(s.id) + '"' + (q.assignedTo === s.id ? ' selected' : '') + '>' + esc(staffName(s.id)) + '</option>';
@@ -282,6 +425,8 @@
             '<div class="adm-field"><label for="iqdAssign">משויך אל</label><select id="iqdAssign" data-set="assignedTo">' + staffOpts + '</select></div>' +
             '<div class="adm-field"><label for="iqdPrio">עדיפות</label><select id="iqdPrio" data-set="priority">' + choice(PRIORITY, q.priority) + '</select></div>' +
           '</div>' +
+          visitSection(q) +
+          '<section class="adm-rsec"><h3 class="adm-h3">עדכונים שנשלחו ללקוח</h3><ol class="adm-notices" id="iqdNotices"><li class="adm-muted">טוען…</li></ol></section>' +
           '<section class="adm-rsec"><h3 class="adm-h3">פרטי הפנייה</h3><dl class="adm-dl">' +
             row('מהות הפנייה', '<p class="adm-inqd-msg" dir="auto">' + esc(q.message) + '</p>') +
             row('שם', text(fullName(q))) +
@@ -321,6 +466,7 @@
         $('iqdAdd').hidden = true;
       }
       loadLog(id);
+      loadNotices(id);
     }
 
     var drawerFor = function (id) { var r = ctx.body.querySelector('.adm-inqd'); return r && r.getAttribute('data-inqid') === id ? r : null; };
@@ -341,7 +487,7 @@
       var q = byId(id);
       if (!q || !ctx.canManage() || Date.now() - (logged[id + how] || 0) < 5000) { return; }
       logged[id + how] = Date.now();
-      var body = how === 'email' ? 'נפתח מייל אל ' + q.email : how === 'whatsapp' ? 'נפתחה שיחת וואטסאפ אל ' + phoneText(q.phone) : 'נפתח חיוג אל ' + phoneText(q.phone);
+      var body = how === 'visitwa' ? 'נפתחה הודעת הביקור בוואטסאפ אל ' + phoneText(q.phone) : how === 'email' ? 'נפתח מייל אל ' + q.email : how === 'whatsapp' ? 'נפתחה שיחת וואטסאפ אל ' + phoneText(q.phone) : 'נפתח חיוג אל ' + phoneText(q.phone);
       api.addNote(id, body, how === 'email' ? 'email' : 'call').then(function () { return loadLog(id); },
         function () { toast('הפעולה לא נרשמה ביומן'); });
     }
@@ -374,6 +520,15 @@
       if (link) { logContact(id, link.getAttribute('data-iqlink')); return; }
       var b = e.target.closest('[data-iqd]');
       if (!b) { return; }
+      var what = b.getAttribute('data-iqd');
+      if (what === 'visit-edit' || what === 'visit-back') { editVisit = what === 'visit-edit' ? id : ''; reopen(id, what === 'visit-edit' ? 'vDate' : ''); return; }
+      if (what === 'visit-cancel') {
+        var v = activeVisit(id);
+        if (!v || !window.confirm('לבטל את הביקור ' + visitWhen(v).replace(/[\u2066\u2069]/g, '') + '?\nהלקוח יעודכן.')) { return; }
+        b.disabled = true;
+        api.visitCancel(v.id).then(function (res) { return afterVisit(id, res); }, function (err) { b.disabled = false; toast(visitError(err)); });
+        return;
+      }
       if (b.getAttribute('data-iqd') === 'spam') {
         b.disabled = true;
         change(id, { status: q.status === 'spam' ? 'new' : 'spam' }, q.status === 'spam' ? 'הפנייה הוחזרה ל"חדשה"' : 'הפנייה סומנה כספאם');
@@ -391,6 +546,28 @@
       patch[el.getAttribute('data-set')] = el.value;
       el.disabled = true;
       change(id, patch, { status: 'הסטטוס עודכן', assignedTo: 'השיוך עודכן', priority: 'העדיפות עודכנה' }[el.getAttribute('data-set')], el.id);
+    });
+    ctx.body.addEventListener('submit', function (e) {
+      if (e.target.id !== 'iqdVisitForm') { return; }
+      e.preventDefault();
+      var id = e.target.closest('.adm-inqd').getAttribute('data-inqid');
+      var send = e.target.querySelector('button[type="submit"]'), err = $('vErr');
+      var fail = function (message, field) { err.textContent = message; err.hidden = false; if (field) { $(field).focus(); } };
+      var data = { inquiryId: id, date: $('vDate').value, time: $('vTime').value, duration: Number($('vDuration').value), consultant: $('vConsultant').value };
+      err.hidden = true;
+      if (!data.date) { fail('בחרו תאריך', 'vDate'); return; }
+      if (!data.time) { fail('בחרו שעה', 'vTime'); return; }
+      if (!data.consultant) { fail('בחרו יועץ', 'vConsultant'); return; }
+      var label = send.textContent;
+      send.disabled = true;
+      send.textContent = 'שומר ושולח…';
+      api.visitSave(data).then(function (res) { return afterVisit(id, res); }, function (problem) {
+        if (!drawerFor(id)) { toast(visitError(problem)); return; }
+        send.disabled = false;
+        send.textContent = label;
+        var field = /^bad_field:(date|duration|consultant)$/.exec(problem && problem.message || '');
+        fail(visitError(problem), field ? { date: 'vDate', duration: 'vDuration', consultant: 'vConsultant' }[field[1]] : '');
+      });
     });
     ctx.body.addEventListener('submit', function (e) {
       if (e.target.id !== 'iqdAdd') { return; }
@@ -464,18 +641,28 @@
       if (polling || !ctx.active() || lastNumber === null) { return Promise.resolve(); }
       polling = true;
       var since = lastNumber;
-      return api.newerThan(since).then(function (numbers) {
-        if (!numbers.length) { return; }
-        lastNumber = numbers[numbers.length - 1];
-        return load().then(function () { rerender(); announce(numbers); });
+      // גם תשובות של לקוחות על ביקורים
+      return Promise.all([api.newerThan(since), api.visits().catch(function () { return null; })]).then(function (r) {
+        var numbers = r[0], moved = r[1] !== null && signature(r[1]) !== signature(visits);
+        if (!numbers.length && !moved) { return; }
+        if (numbers.length) { lastNumber = numbers[numbers.length - 1]; }
+        var shown = openId && drawerFor(openId) ? openId : '';
+        var before = shown ? signature(visitsOf(shown)) : '';
+        return load().then(function () {
+          rerender();
+          if (numbers.length) { announce(numbers); }
+          // המגירה מתרעננת רק אם הביקור שלה השתנה ואין טופס פתוח באמצע מילוי
+          if (shown && drawerFor(shown) && signature(visitsOf(shown)) !== before && !$('iqdVisitForm')) { reopen(shown); }
+        });
       }).catch(function () { /* ניסיון נוסף בסבב הבא */ }).then(function () { polling = false; });
     }
 
     return {
       load: load,
       render: render,
+      setView: function (name) { if (name === view) { return; } view = name; content.innerHTML = ''; if (list !== null) { render(); } },
       start: function (profile) { me = profile; if (!timer && api) { timer = setInterval(poll, POLL_MS); } },
-      stop: function () { clearInterval(timer); timer = 0; list = null; lastNumber = null; filter = emptyFilter(); note.classList.remove('is-on'); note.innerHTML = ''; }
+      stop: function () { clearInterval(timer); timer = 0; list = null; lastNumber = null; filter = emptyFilter(); visits = []; weekStart = ''; editVisit = ''; openId = ''; note.classList.remove('is-on'); note.innerHTML = ''; }
     };
   };
 })();

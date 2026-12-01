@@ -795,7 +795,12 @@
       clientType: r.client_type || '', contactPerson: r.contact_person || '', contactRole: r.contact_role || '',
       serviceType: r.service_type || '', paymentMethod: r.payment_method || '', message: r.message || '',
       consentPrivacy: !!r.consent_privacy, sourcePage: r.source_page || '', ip: r.ip || '', userAgent: r.user_agent || '',
-      status: r.status, assignedTo: r.assigned_to || '', priority: r.priority };
+      status: r.status, assignedTo: r.assigned_to || '', priority: r.priority,
+      notifyEmail: r.notify_email !== false, notifyWhatsapp: !!r.notify_whatsapp };
+  }
+  function visitOut(r) {
+    return { id: r.id, inquiryId: r.inquiry_id, startsAt: r.starts_at, duration: r.duration_min, consultant: r.consultant, address: r.address,
+      status: r.status, response: r.customer_response || 'none', customerNote: r.customer_note || '', respondedAt: r.responded_at || '', updatedAt: r.updated_at };
   }
   // עדכון / מחיקה שה-RLS חוסם לא מחזירים שגיאה אלא אפס שורות
   function touched(rows) { if (!rows || !rows.length) { throw new Error('not_allowed'); } }
@@ -846,6 +851,30 @@
       });
     },
     maintenance: function () { return callApi('/api/upload-url', { action: 'inquiries-maintenance' }); },
+    // ביקורים: קריאה מהמסד (RLS); קביעה / ביטול — רק דרך השרת, שגם שולח ללקוח
+    visits: function () {
+      return client().then(function (sb) {
+        var all = [];
+        var next = function (from) {
+          return sb.from('visits').select('id, inquiry_id, starts_at, duration_min, consultant, address, status, customer_response, customer_note, responded_at, updated_at')
+            .order('starts_at', { ascending: true }).range(from, from + 999).then(unwrap).then(function (rows) {
+              all = all.concat(rows || []);
+              return rows && rows.length === 1000 ? next(from + 1000) : all.map(visitOut);
+            });
+        };
+        return next(0);
+      });
+    },
+    visitNotifications: function (visitIds) {
+      return client().then(function (sb) {
+        return sb.from('visit_notifications').select('id, visit_id, channel, kind, status, message_text, created_at, error').in('visit_id', visitIds)
+          .order('created_at', { ascending: false }).then(unwrap).then(function (rows) {
+            return (rows || []).map(function (n) { return { id: n.id, visitId: n.visit_id, channel: n.channel, kind: n.kind, status: n.status, text: n.message_text, createdAt: n.created_at, error: n.error || '' }; });
+          });
+      });
+    },
+    visitSave: function (visit) { return callApi('/api/upload-url', Object.assign({ action: 'visit-save' }, visit)); },
+    visitCancel: function (id) { return callApi('/api/upload-url', { action: 'visit-cancel', visitId: id }); },
     // רשימת היועצים מהמחירון (אותה רשימה ציבורית של עמוד "שירות לקוחות"), לפי הסדר שנקבע שם
     consultants: function () {
       return fetch('/api/upload-url?view=consultant-prices', { credentials: 'omit' }).then(function (res) {

@@ -125,3 +125,12 @@ html[dir="rtl"] #contactEmail { text-align: right; }
 
 /* הודעת שגיאה בשליחה */
 .contact-form .form-success.is-error { background: rgba(248, 113, 113, .1); border-color: rgba(248, 113, 113, .45); color: #fca5a5; }
+
+/* איך לקבל עדכונים (לפחות ערוץ אחד) */
+.contact-notify { display: grid; gap: 8px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.contact-notify legend { padding: 0; margin-block-end: 8px; font-weight: 600; color: #f4f6f8; }
+.contact-notify-options { display: flex; flex-wrap: wrap; gap: 8px 28px; }
+.contact-notify .cwz-check { align-items: center; min-height: 44px; }
+.contact-notify .cwz-check input { margin: 0; }
+.contact-notify-note { margin: 0; color: var(--ink-soft, #b7c3cf); font-size: .85rem; }
+.contact-notify.fe-invalid .cwz-check input { outline: 2px solid #f87171; outline-offset: 2px; }

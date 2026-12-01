@@ -90,3 +90,55 @@
   .iq-app { padding: 0 16px 100px; }
   .iq-app .adm-view-title { font-size: 1.2rem; }
 }
+
+/* ----- לשוניות ----- */
+.iq-tabs { display: flex; gap: 8px; margin-top: 14px; }
+.iq-tabs button { min-height: 42px; padding: 0 20px; font: inherit; font-weight: 700; color: var(--lb); background: transparent; border: 2px solid rgba(56, 189, 248, .5); border-radius: 999px; cursor: pointer; }
+.iq-tabs button.is-active { color: #0a0c0e; background: var(--lb); border-color: var(--lb); }
+.iq-tabs button:focus-visible, .adm-cal-visit:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+
+/* ----- ביקור: צ'יפים, כרטיס, טופס, עדכונים ----- */
+.adm-chip-inq-visit_scheduled { color: #c4b5fd; background: rgba(167, 139, 250, .12); border: 1px solid rgba(167, 139, 250, .65); }
+.adm-chip-visit-confirmed, .adm-chip-notice-sent { color: #4ade80; background: rgba(34, 197, 94, .1); border: 1px solid rgba(34, 197, 94, .6); }
+.adm-chip-visit-change_requested, .adm-chip-notice-demo { color: #fb923c; background: rgba(249, 115, 22, .12); border: 1px solid rgba(249, 115, 22, .65); }
+.adm-chip-notice-failed { color: var(--bad); background: rgba(248, 113, 113, .12); border: 1px solid rgba(248, 113, 113, .65); }
+.adm-inq-table .adm-chip + .adm-chip { margin-inline-start: 4px; }
+.adm-visit > .adm-muted { margin: 0 0 8px; }
+.adm-visit-card { display: grid; gap: 4px; margin-bottom: 10px; padding: 12px; background: var(--bg-2); border: 1px solid rgba(167, 139, 250, .5); border-radius: 12px; }
+.adm-visit-card p { margin: 0; color: #fff; overflow-wrap: anywhere; }
+.adm-visit-said { padding-top: 6px; border-top: 1px solid var(--line); }
+.adm-visit-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.adm-visit-form input[type="date"], .adm-visit-form input[type="time"] { color-scheme: dark; }
+.adm-visit-form .adm-error, .adm-visit-form .adm-form-actions, .adm-visit-form .adm-note { grid-column: 1 / -1; margin: 0; }
+.adm-visit-past { margin: 10px 0 0; padding: 0; list-style: none; font-size: .85rem; color: var(--muted); }
+.adm-visit .adm-error { margin-top: 10px; }
+.adm-wa { display: grid; gap: 8px; margin-top: 12px; padding: 12px; border: 1px dashed rgba(34, 197, 94, .6); border-radius: 12px; }
+.adm-wa h4 { margin: 0; color: #4ade80; font-size: .95rem; }
+.adm-wa-text { margin: 0; padding: 10px 12px; color: #e8ecef; background: rgba(34, 197, 94, .08); border-radius: 10px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: .92rem; }
+.adm-wa .adm-btn { justify-self: start; }
+.adm-notices { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.adm-notices li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 6px 0; border-bottom: 1px solid var(--line); color: #fff; }
+.adm-notices .adm-who { margin-inline-start: auto; }
+.adm-notice-error { flex-basis: 100%; color: var(--bad); font-size: .85rem; }
+
+/* ----- יומן ביקורים ----- */
+.adm-cal { display: flex; flex-direction: column; gap: 14px; }
+.adm-cal-range { margin: 0; margin-inline-start: auto; font-size: 1.1rem; color: #fff; }
+.adm-cal-week { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; align-items: start; }
+.adm-cal-day { min-height: 160px; padding: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.adm-cal-day.is-today { border-color: var(--lb); box-shadow: 0 0 0 1px var(--lb); }
+.adm-cal-day h3 { margin: 0 0 8px; font-size: .95rem; color: var(--lb); }
+.adm-cal-day ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.adm-cal-day > p { margin: 0; }
+.adm-cal-visit { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; width: 100%; padding: 8px 10px; font: inherit; text-align: start; color: #fff; background: rgba(167, 139, 250, .12); border: 1px solid rgba(167, 139, 250, .55); border-radius: 10px; cursor: pointer; overflow-wrap: anywhere; }
+.adm-cal-visit:hover { border-color: #c4b5fd; }
+.adm-cal-visit span:not(.adm-chip) { font-size: .82rem; color: var(--muted); }
+.adm-cal-visit.is-cancelled { opacity: .55; background: transparent; }
+.adm-cal-visit.is-cancelled strong { text-decoration: line-through; }
+@media (max-width: 899.98px) {
+  .iq-tabs button { flex: 1; }
+  .adm-visit-form { grid-template-columns: 1fr; }
+  .adm-cal-week { grid-template-columns: 1fr; }
+  .adm-cal-day { min-height: 0; }
+  .adm-cal-range { flex-basis: 100%; }
+}

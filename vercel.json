@@ -9,6 +9,10 @@
       "includeFiles": "{api/_fonts/**,js/agreement-data.js,js/contractor-docs.js}"
     }
   },
+  "crons": [
+    { "path": "/api/upload-url?view=visit-reminders&slot=summer", "schedule": "0 6 * * *" },
+    { "path": "/api/upload-url?view=visit-reminders&slot=winter", "schedule": "0 7 * * *" }
+  ],
   "headers": [
     {
       "source": "/(.*)\\.(jpg|jpeg|png|webp|svg|mp4|woff2)",

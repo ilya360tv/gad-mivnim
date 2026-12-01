@@ -59,6 +59,18 @@
     canManage: function () { return access.level === 'manage'; }, isOwner: function () { return access.owner; }
   });
 
+  /* ---------- לשוניות: פניות / יומן ביקורים ---------- */
+  $('iqTabs').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-view]');
+    if (!b) { return; }
+    Array.prototype.forEach.call($('iqTabs').querySelectorAll('[data-view]'), function (x) {
+      var on = x === b;
+      x.classList.toggle('is-active', on);
+      if (on) { x.setAttribute('aria-current', 'page'); } else { x.removeAttribute('aria-current'); }
+    });
+    inq.setView(b.getAttribute('data-view'));
+  });
+
   /* ---------- כניסה / יציאה ---------- */
   function state(view) {
     app.hidden = view !== 'app';
