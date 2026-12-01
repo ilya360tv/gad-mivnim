@@ -1,7 +1,8 @@
 /* ==========================================================================
    GAD MIVNIM — manage.js: כניסה אחת לצוות (manage.html).
-   אימייל + סיסמה (Supabase Auth) → בחירת אזור: סטודיו תוכן (content.html) / ניהול קבלנים (admin.html).
-   ההתחברות משותפת לשלושת הדפים (js/data-store.js, מפתח gm-auth-staff). כל דף בודק את התפקיד בעצמו,
+   אימייל + סיסמה (Supabase Auth) → בחירת אזור: סטודיו תוכן (content.html) / ניהול קבלנים (admin.html) /
+   מחירון יועצים / ניהול פניות (inquiries.html — לפי ההרשאה inquiries_access).
+   ההתחברות משותפת לכל הדפים (js/data-store.js, מפתח gm-auth-staff). כל דף בודק את התפקיד בעצמו,
    וההרשאות נאכפות במסד הנתונים (RLS) ובשרת — המסך רק מציג.
    קישורי איפוס / הזמנה נוחתים ב-admin.html / content.html ומועברים לכאן עם ה-hash שלהם.
    ========================================================================== */
@@ -16,7 +17,7 @@
   // קישור ישן (למשל admin.html#applicants ממייל): אחרי הכניסה הכפתור המתאים מוביל בדיוק לשם. רק הדפים המורשים מופיעים כאן.
   var next = /[?&]next=([^&]*)/.exec(location.search);
   try { next = next ? decodeURIComponent(next[1]) : ''; } catch (e) { next = ''; }
-  if (!/^(admin|content|consultant-pricing)\.html(#[a-z-]+)?$/.test(next)) { next = ''; }
+  if (!/^(admin|content|consultant-pricing|inquiries)\.html(#[a-z-]+)?$/.test(next)) { next = ''; }
 
   var views = { login: $('mgLogin'), forgot: $('mgForgotView'), reset: $('mgResetView'), choose: $('mgChoose'), denied: $('mgDenied') };
   function showOnly(name) {
@@ -24,25 +25,47 @@
   }
 
   /* ---------- אחרי כניסה: לאן מותר ---------- */
+  var routing = 0;                                  // "יציאה" בזמן בדיקת ההרשאה מבטלת את הניתוב
   function route(p) {
+    var ticket = ++routing;
     var content = store.activeEditor(p);                                        // מנהל או עורך תוכן פעיל
     var admin = !!p && p.role === 'admin' && p.status === 'approved';
-    if (!content) { showOnly('denied'); $('mgDeniedTitle').focus(); return; }
-    var link = function (id, page, allowed) {
-      $(id).hidden = !allowed;
-      $(id).href = next.indexOf(page) === 0 ? next : page;
-    };
-    link('mgToContent', 'content.html', content);
-    link('mgToAdmin', 'admin.html', admin);
-    link('mgToConsultantPricing', 'consultant-pricing.html', admin);
-    if (!admin) { location.replace($('mgToContent').getAttribute('href')); return; }    // אפשרות אחת — ישר לשם
-    $('mgWho').textContent = p.email || '';
-    showOnly('choose');
-    $('mgChooseTitle').focus();
+    var none = { level: 'none' };
+    var asked = p && p.status === 'approved' && p.role !== 'contractor' ? store.inquiries.access().catch(function () { return none; }) : Promise.resolve(none);
+    asked.then(function (access) {
+      if (ticket !== routing) { return; }
+      var allowed = [];
+      var link = function (id, page, yes) {
+        $(id).hidden = !yes;
+        $(id).href = next.indexOf(page) === 0 ? next : page;
+        if (yes) { allowed.push(id); }
+      };
+      link('mgToContent', 'content.html', content);
+      link('mgToAdmin', 'admin.html', admin);
+      link('mgToConsultantPricing', 'consultant-pricing.html', admin);
+      link('mgToInquiries', 'inquiries.html', access.level !== 'none');
+      if (!allowed.length) { showOnly('denied'); $('mgDeniedTitle').focus(); return; }
+      if (allowed.length === 1) { location.replace($(allowed[0]).getAttribute('href')); return; }    // אפשרות אחת — ישר לשם
+      $('mgWho').textContent = p.email || '';
+      showOnly('choose');
+      $('mgChooseTitle').focus();
+      if (access.level !== 'none') { newBadge(); }
+    });
+  }
+  // כמה פניות חדשות מחכות
+  function newBadge() {
+    var b = $('mgInqBadge');
+    b.hidden = true;
+    store.inquiries.newCount().then(function (n) {
+      b.hidden = !n;
+      b.textContent = n;
+      b.setAttribute('aria-label', n + ' פניות חדשות');
+    }, function () { /* בלי תג */ });
   }
 
   /* ---------- כניסה / יציאה ---------- */
   function showLogin() {
+    routing++;
     showOnly('login');
     $('mgLinkError').hidden = true;
     $('mgResetDone').hidden = true;

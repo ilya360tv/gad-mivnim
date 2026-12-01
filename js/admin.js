@@ -119,8 +119,7 @@
   /* ---------- חלון כללי ---------- */
   var modal = $('admModal'), modalTitle = $('admModalTitle'), modalBody = $('admModalBody'), modalOpener = null;
   function openModal(title, html) {
-    if (modal.hidden) { modalOpener = document.activeElement; }
-    modal.classList.remove('is-drawer');
+    modalOpener = document.activeElement;
     modal.querySelector('.adm-modal-box').classList.remove('adm-modal-wide');
     modalTitle.textContent = title;
     modalBody.innerHTML = html;
@@ -137,24 +136,11 @@
   modal.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') { closeModal(); return; }
     if (e.key !== 'Tab') { return; }
-    var f = modal.querySelectorAll('button:not([hidden]):not([disabled]), input, select, textarea, a[href]');
+    var f = modal.querySelectorAll('button, input, select, textarea');
     var first = f[0], last = f[f.length - 1];
     if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
     else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
   });
-
-  /* ---------- מגירה: אותו חלון, צמוד לצד ולכל גובה המסך (פנייה) ---------- */
-  function openDrawer(title, html) {
-    var wasOpen = !modal.hidden;
-    openModal(title, html);
-    modal.classList.add('is-drawer');
-    if (!wasOpen) { modal.querySelector('.adm-modal-box').scrollTop = 0; modal.querySelector('.adm-modal-x').focus({ preventScroll: true }); }
-  }
-  var inq = window.GMAdminInquiries ? window.GMAdminInquiries({
-    store: store, content: content, toast: toast, esc: esc, body: modalBody, box: modal.querySelector('.adm-modal-box'),
-    openDrawer: openDrawer, closeDrawer: closeModal, go: function (v) { go(v, true); }, view: function () { return current; },
-    active: function () { return !appView.hidden; }
-  }) : null;
 
   /* ---------- נתונים (נטענים מהשרת; הרינדור מהעותק האחרון) ---------- */
   var data = { tenders: [], applicants: [], applications: [], contractors: [], ads: [] };
@@ -162,7 +148,7 @@
   var PASS_MASK = '••••••••';
   var loaded = false;
   function loadAll() {
-    return Promise.all([store.tenders.list(), store.applicants.list(), store.applications.list(), store.contractors.list(), store.ads.list(), inq ? inq.load() : null]).then(function (r) {
+    return Promise.all([store.tenders.list(), store.applicants.list(), store.applications.list(), store.contractors.list(), store.ads.list()]).then(function (r) {
       data = { tenders: r[0], applicants: r[1], applications: r[2], contractors: r[3], ads: r[4] };
       loaded = true;
     });
@@ -184,7 +170,6 @@
   function enter(p) {
     if (!p) { toLogin(); return; }
     if (p.role !== 'admin' || p.status !== 'approved') { appView.hidden = true; deniedView.hidden = false; $('admDeniedTitle').focus(); return; }
-    if (inq) { inq.start(p); }
     showApp();
   }
   function logout() {
@@ -192,7 +177,6 @@
     tempByProfile = {};
     loaded = false;
     appView.hidden = true;
-    if (inq) { inq.stop(); }
     store.signOut().then(function () { location.replace('manage.html'); });
   }
   $('admLogout').addEventListener('click', logout);
@@ -201,7 +185,6 @@
   /* ---------- ניווט ---------- */
   var VIEWS = {
     dashboard: { title: 'לוח בקרה', render: renderDashboard },
-    inquiries: { title: 'פניות', render: function () { if (inq) { inq.render(); } } },
     tenders: { title: 'מכרזים', render: renderTenders },
     applicants: { title: 'בקשות הצטרפות', render: renderApplicants },
     contractors: { title: 'קבלנים מאושרים', render: renderContractors },
@@ -267,7 +250,6 @@
     var regs = A.slice().sort(byNewest).slice(0, 5);
     var apps = P.slice().sort(byNewest).slice(0, 5);
     content.innerHTML =
-      (inq ? inq.dashboardCard() : '') +
       '<div class="adm-stats">' + cards.map(function (c) {
         return '<div class="adm-card adm-stat"><span class="adm-stat-num">' + c[1] + '</span><span class="adm-stat-label">' + c[0] + '</span></div>';
       }).join('') + '</div>' +
@@ -1293,6 +1275,16 @@
     editor: 'כל תוכן האתר בסטודיו התוכן, בלי מערכת הניהול ובלי נתוני קבלנים.',
     admin: 'גישה מלאה: מערכת הניהול, נתוני הקבלנים, ניהול משתמשים וסטודיו התוכן.'
   };
+  var INQ_LEVELS = { none: 'ללא גישה', view: 'צפייה בלבד', manage: 'ניהול מלא' };
+  var INQ_LEVEL_INFO = {
+    none: 'לא רואה פניות.',
+    view: 'רואה פניות ואת יומן הטיפול, בלי לשנות.',
+    manage: 'רואה, משנה סטטוס, שיוך ועדיפות ומוסיף הערות. מחיקה נשארת אצל בעל המערכת.'
+  };
+  var viewerOwner = false;                           // רק בעל המערכת קובע גישה לפניות (נאכף גם בשרת ובמסד)
+  var inqOptions = function (sel) {
+    return Object.keys(INQ_LEVELS).map(function (k) { return '<option value="' + k + '"' + (sel === k ? ' selected' : '') + '>' + INQ_LEVELS[k] + '</option>'; }).join('');
+  };
   var fmtLogin = function (iso) {
     if (!iso) { return 'טרם נכנס'; }
     var d = new Date(iso), p = function (n) { return (n < 10 ? '0' : '') + n; };
@@ -1302,13 +1294,13 @@
   var userError = function (err, fallback) { return err && err.he ? err.he : fallback; };
   function renderEditors() {
     content.innerHTML = '<div class="adm-toolbar"><p class="adm-note adm-ads-hint"><strong>מנהל</strong>: ' + esc(USER_ROLE_INFO.admin) +
-      ' <strong>מנהל תוכן</strong>: ' + esc(USER_ROLE_INFO.editor) + '</p>' +
+      ' <strong>מנהל תוכן</strong>: ' + esc(USER_ROLE_INFO.editor) + ' <strong>מערכת ניהול פניות</strong>: גישה נפרדת, נקבעת על ידי בעל המערכת.</p>' +
       '<button type="button" class="adm-btn adm-btn-primary" id="usAdd">+ הוספת משתמש</button></div><div id="usBody"><p class="adm-empty adm-card">טוען…</p></div>';
     $('usAdd').addEventListener('click', userForm);
     loadUsers();
   }
   function loadUsers() {
-    return store.editors.list().then(function (r) { usersList = r.editors || []; drawEditors(); },
+    return store.editors.list().then(function (r) { usersList = r.editors || []; viewerOwner = !!r.owner; drawEditors(); },
       function () { if (current === 'editors' && $('usBody')) { $('usBody').innerHTML = '<p class="adm-error">טעינת רשימת המשתמשים נכשלה, נסו שוב.</p>'; } });
   }
   function drawEditors() {
@@ -1321,12 +1313,25 @@
         '<span class="adm-ad-main"><strong><bdi>' + esc(u.email || '—') + '</bdi></strong>' +
           '<span class="adm-muted">כניסה אחרונה: ' + esc(fmtLogin(u.last_sign_in_at)) + '</span></span>' +
         '<span class="adm-ad-status">' + chip(u.role === 'admin' ? 'general' : 'field', role) + chip(on ? 'active' : 'draft', on ? 'פעיל' : 'מושבת') + '</span>' +
+        (viewerOwner && !u.is_owner
+          ? '<label class="adm-inqlevel">מערכת ניהול פניות<select class="adm-input" data-usinq aria-label="גישה למערכת ניהול פניות — ' + esc(u.email) + '">' + inqOptions(u.inquiries_access) + '</select></label>'
+          : '<span class="adm-inqlevel">מערכת ניהול פניות<strong>' + esc(INQ_LEVELS[u.inquiries_access] || INQ_LEVELS.none) + '</strong></span>') +
         '<span class="adm-acts">' + (u.self ? '<span class="adm-muted">החשבון שלך</span>' : '') +
           '<button type="button" class="adm-btn adm-btn-sm" data-us="password">החלפת סיסמה</button>' + (u.self ? '' :
           '<button type="button" class="adm-btn adm-btn-sm" data-us="toggle">' + (on ? 'השבתה' : 'הפעלה') + '</button>' +
           '<button type="button" class="adm-btn adm-btn-sm adm-btn-danger" data-us="delete">מחיקה</button>') + '</span></li>';
     }).join('') + '</ul>' : '<p class="adm-empty adm-card">אין משתמשים להצגה.</p>';
   }
+  content.addEventListener('change', function (e) {
+    var sel = e.target.closest('[data-usinq]');
+    if (!sel || current !== 'editors') { return; }
+    var u = userById(sel.closest('.adm-editor').getAttribute('data-id'));
+    if (!u) { return; }
+    var level = sel.value;
+    sel.disabled = true;
+    store.editors.setInquiries(u.id, level).then(function () { u.inquiries_access = level; sel.disabled = false; toast('הגישה לפניות עודכנה: ' + INQ_LEVELS[level]); },
+      function (err) { sel.disabled = false; sel.value = u.inquiries_access; toast(userError(err, 'עדכון הגישה נכשל, נסו שוב')); });
+  });
   content.addEventListener('click', function (e) {
     var b = e.target.closest('[data-us]');
     if (!b || current !== 'editors') { return; }
@@ -1435,12 +1440,15 @@
       '<div class="adm-field"><label for="usRole">תפקיד *</label><select id="usRole" class="adm-input">' +
         Object.keys(USER_ROLES).map(function (k) { return '<option value="' + k + '">' + USER_ROLES[k] + '</option>'; }).join('') +
       '</select><span class="adm-note" id="usRoleInfo">' + esc(USER_ROLE_INFO.editor) + '</span></div>' +
+      (viewerOwner ? '<div class="adm-field"><label for="usInq">מערכת ניהול פניות</label><select id="usInq" class="adm-input">' + inqOptions('none') +
+        '</select><span class="adm-note" id="usInqInfo">' + esc(INQ_LEVEL_INFO.none) + '</span></div>' : '') +
       passFields() +
       '<p class="adm-error" id="usErr" role="alert" hidden></p>' +
       '<div class="adm-form-actions"><button type="submit" class="adm-btn adm-btn-primary" id="usGo">הוספת המשתמש</button>' +
       '<button type="button" class="adm-btn adm-btn-ghost" data-close>ביטול</button></div></form>');
     bindPasswords();
     $('usRole').addEventListener('change', function () { $('usRoleInfo').textContent = USER_ROLE_INFO[this.value]; });
+    if ($('usInq')) { $('usInq').addEventListener('change', function () { $('usInqInfo').textContent = INQ_LEVEL_INFO[this.value]; }); }
     var fe = FE ? FE.attach($('usForm'), [{ el: $('usEmail'), check: function () { return FE.V.email($('usEmail').value); } }].concat(passRules())) : null;
     $('usForm').addEventListener('submit', function (e) {
       e.preventDefault();
@@ -1448,7 +1456,7 @@
       if (fe && !fe.check()) { return; }
       var email = $('usEmail').value.trim().toLowerCase(), password = $('usPass').value;
       $('usGo').disabled = true;
-      store.editors.create(email, $('usRole').value, password).then(function () {
+      store.editors.create(email, $('usRole').value, password, $('usInq') ? $('usInq').value : 'none').then(function () {
         showOnce('המשתמש נוסף ✓', email, password, '');
         loadUsers();
       }, function (err) { userFail(err, 'יצירת המשתמש נכשלה, נסו שוב'); });

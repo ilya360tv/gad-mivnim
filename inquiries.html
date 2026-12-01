@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>מערכת ניהול פניות | GAD MIVNIM</title>
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#0b0d10">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/admin.css?v=22">
+  <link rel="stylesheet" href="css/inquiries.css?v=1">
+</head>
+<body>
+
+  <!-- ===== בדיקת הרשאה / תקלה (הכניסה עצמה בדף manage.html) ===== -->
+  <main class="adm-login" id="iqState">
+    <div class="adm-card adm-login-card">
+      <p class="adm-empty" id="iqLoading" role="status">בודק הרשאות…</p>
+      <div id="iqError" hidden>
+        <p class="adm-error" role="alert">לא הצלחנו לבדוק את ההרשאה. בדקו את החיבור לאינטרנט ונסו שוב.</p>
+        <button type="button" class="adm-btn adm-btn-primary adm-btn-block" id="iqRetry">ניסיון חוזר</button>
+      </div>
+      <div id="iqDenied" hidden>
+        <h1 class="adm-login-title" id="iqDeniedTitle" tabindex="-1">אין לך הרשאה</h1>
+        <p class="adm-note">לחשבון הזה אין גישה למערכת ניהול הפניות. את הגישה קובע בעל המערכת.</p>
+        <a href="manage.html" class="adm-btn adm-btn-primary adm-btn-block">החלפת אזור ⇄</a>
+        <button type="button" class="adm-btn adm-btn-ghost adm-btn-block" id="iqDeniedOut">יציאה</button>
+      </div>
+      <noscript><p>יש להפעיל JavaScript כדי לנהל את הפניות.</p></noscript>
+    </div>
+  </main>
+
+  <!-- ===== מערכת ניהול הפניות ===== -->
+  <div class="iq-app" id="iqApp" hidden>
+    <header class="adm-top">
+      <div class="adm-brand">
+        <img src="images/gad_mivnim_logo.svg" alt="" width="44" height="44">
+        <div>
+          <strong>GAD MIVNIM</strong>
+          <h1 class="adm-view-title" id="iqTitle" tabindex="-1">מערכת ניהול פניות
+            <span class="adm-badge" id="admInqBadge" title="פניות חדשות" hidden></span></h1>
+        </div>
+      </div>
+      <div class="adm-top-actions">
+        <a href="manage.html" class="adm-btn adm-btn-ghost adm-btn-sm">החלפת אזור ⇄</a>
+        <button type="button" class="adm-btn adm-btn-ghost adm-btn-sm" id="iqLogout">יציאה</button>
+      </div>
+    </header>
+    <p class="iq-viewonly" id="iqViewOnly" role="status" hidden>מצב צפייה בלבד</p>
+    <main class="adm-content" id="admContent"></main>
+  </div>
+
+  <!-- מגירת פנייה -->
+  <div class="adm-modal" id="admModal" hidden>
+    <div class="adm-modal-backdrop" data-close></div>
+    <div class="adm-modal-box adm-card" role="dialog" aria-modal="true" aria-labelledby="admModalTitle">
+      <button type="button" class="adm-modal-x" data-close aria-label="סגירה">×</button>
+      <h2 class="adm-modal-title" id="admModalTitle"></h2>
+      <div id="admModalBody"></div>
+    </div>
+  </div>
+
+  <p class="adm-toast" id="admToast" role="status" aria-live="polite"></p>
+
+  <script src="js/supabase-config.js?v=1"></script>
+  <script src="js/data-store.js?v=22"></script>
+  <script src="js/inquiries.js?v=2"></script>
+  <script src="js/inquiries-page.js?v=1"></script>
+</body>
+</html>

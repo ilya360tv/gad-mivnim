@@ -6,13 +6,16 @@
    לא נשלח שום דוא"ל — לא למנהל ולא ללקוח. לא נרשמים ללוג פרטים אישיים.
    ========================================================================== */
 'use strict';
-const { sb, httpError } = require('./_supabase');
+const { sb, requireUser, httpError } = require('./_supabase');
 const consultantPrices = require('./_consultant-prices');
 
 // שמירה: פניות סגורות / ספאם נמחקות אחרי 24 חודשים (מתועד במדיניות הפרטיות)
 const RETENTION_MONTHS = Math.min(120, Math.max(1, Number(process.env.INQUIRY_RETENTION_MONTHS) || 24));
 const CLIENT_TYPES = ['private', 'business', 'house-committee'];
 const PAYMENT_METHODS = ['card', 'bank-transfer'];
+const LEVELS = ['none', 'view', 'manage'];
+const OWNER_EMAIL = 'gadmivnim.website@gmail.com';            // בעל המערכת (כמו במסד: private.inquiries_owner)
+const isOwner = (user) => String(user && user.email || '').toLowerCase() === OWNER_EMAIL;
 
 function fail(code, message, status) {
   const e = httpError(status || 400, code);
@@ -100,9 +103,27 @@ async function submit(req, body) {
   return { ok: true, number: number };
 }
 
-// נקרא מניקוי הקבצים שרץ בטעינת מערכת הניהול
+// הקורא חייב להיות צוות פעיל עם inquiries_access מתאים (או בעל המערכת) — נבדק כאן, לא סומכים על הדפדפן
+async function requireInquiries(req, level) {
+  const user = await requireUser(req);
+  const rows = await sb('/rest/v1/profiles?select=role,status,inquiries_access&id=eq.' + encodeURIComponent(user.id));
+  const p = rows && rows[0];
+  const staff = !!p && p.status === 'approved' && ['admin', 'editor', 'staff'].indexOf(p.role) !== -1;
+  const mine = !staff ? 'none' : (isOwner(user) && p.role === 'admin' ? 'manage' : p.inquiries_access);
+  if (LEVELS.indexOf(mine) < LEVELS.indexOf(level)) { throw fail('no_inquiries_access', 'אין לכם הרשאה למערכת ניהול הפניות', 403); }
+  return user;
+}
+
+// נקרא בטעינת מערכת ניהול הפניות (action: inquiries-maintenance) — שמירה לפי מדיניות הפרטיות
+async function maintenance(req) {
+  await requireInquiries(req, 'manage');
+  await purge();
+  return { ok: true };
+}
+
+// נקרא גם מניקוי הקבצים שרץ בטעינת מערכת ניהול הקבלנים
 async function purge() {
   return sb('/rest/v1/rpc/inquiries_purge', { method: 'POST', body: { p_months: RETENTION_MONTHS } });
 }
 
-module.exports = { submit, purge, RETENTION_MONTHS };
+module.exports = { submit, purge, maintenance, requireInquiries, isOwner, LEVELS, RETENTION_MONTHS };

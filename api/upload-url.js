@@ -32,6 +32,8 @@ const handlePost = handler(async (req) => {
   const body = readBody(req);
   // טופס "שירות לקוחות" (ציבורי) — האימות, מלכודת הבוטים ומגבלת הקצב בתוך api/_inquiries.js
   if (body.action === 'submit-inquiry') { return inquiries.submit(req, body); }
+  // מערכת ניהול הפניות (ההרשאה inquiries_access נבדקת בתוך api/_inquiries.js)
+  if (body.action === 'inquiries-maintenance') { return inquiries.maintenance(req); }
   if (body.action === 'consultant-prices-list') { return consultantPrices.list(); }
   if (body.action === 'consultant-price-save') { return consultantPrices.save(req, body); }
   if (body.action === 'consultant-add') { return consultantPrices.add(req, body); }

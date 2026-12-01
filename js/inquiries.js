@@ -1,6 +1,6 @@
 /* ==========================================================================
-   GAD MIVNIM — admin-inquiries.js: "פניות" במערכת הניהול (admin.html)
-   רשימה + סינון + ייצוא CSV, מגירת פנייה (פעולות, סטטוס, שיוך, עדיפות, יומן), כרטיס בלוח הבקרה,
+   GAD MIVNIM — inquiries.js: "מערכת ניהול פניות" (inquiries.html; הכניסה והמעטפת ב-js/inquiries-page.js)
+   כרטיס סיכום, רשימה + סינון + ייצוא CSV, מגירת פנייה (פעולות, סטטוס, שיוך, עדיפות, יומן),
    ובדיקת פניות חדשות כל 60 שניות (הודעה בדף וצליל שאפשר להדליק; כבוי כברירת מחדל). אין דוא"ל.
    הנתונים דרך dataStore.inquiries; מה מותר לכל משתמש נקבע במסד (RLS) — לא כאן.
    ========================================================================== */
@@ -105,6 +105,7 @@
         Object.keys(STATUS).forEach(function (k) { statuses[k] = STATUS[k]; });
         content.innerHTML =
           '<div class="adm-inq">' +
+            '<div id="iqDash"></div>' +
             '<div class="adm-toolbar adm-inq-bar">' +
               '<input type="search" id="iqQ" class="adm-input" data-f="q" placeholder="חיפוש: שם, טלפון, מספר או עיר" aria-label="חיפוש לפי שם, טלפון, מספר או עיר" value="' + esc(filter.q) + '">' +
               '<select class="adm-input" data-f="status" aria-label="סינון לפי סטטוס">' + options(statuses, filter.status, 'כל הסטטוסים') + '</select>' +
@@ -130,6 +131,9 @@
     function results() {
       var box = $('iqResults');
       if (!box) { return; }
+      var dash = $('iqDash'), had = document.activeElement && dash.contains(document.activeElement) ? document.activeElement.getAttribute('data-status') : null;
+      dash.innerHTML = dashboardCard();
+      if (had !== null) { var tile = dash.querySelector('[data-status="' + had + '"]'); if (tile) { tile.focus(); } }
       var rows = filtered(), pages = Math.max(1, Math.ceil(rows.length / PAGE));
       page = Math.min(Math.max(1, page), pages);
       var shown = rows.slice((page - 1) * PAGE, page * PAGE);
@@ -176,11 +180,11 @@
       var b = e.target.closest('[data-iq]');
       if (b) {
         var act = b.getAttribute('data-iq');
-        if (act === 'retry') { content.innerHTML = '<p class="adm-empty adm-card">טוען…</p>'; load().then(function () { if (ctx.view() === 'inquiries') { render(); } }); }
+        if (act === 'retry') { content.innerHTML = '<p class="adm-empty adm-card">טוען…</p>'; load().then(render); }
         if (act === 'clear') { filter = emptyFilter(); page = 1; content.innerHTML = ''; render(); }
         if (act === 'csv') { exportCsv(); }
         if (act === 'prev' || act === 'next') { page += act === 'next' ? 1 : -1; results(); }
-        if (act === 'goto') { filter = emptyFilter(); filter.status = b.getAttribute('data-status') || ''; if (b.getAttribute('data-today')) { filter.from = filter.to = dayOf(new Date().toISOString()); } page = 1; ctx.go('inquiries'); }
+        if (act === 'goto') { filter = emptyFilter(); filter.status = b.getAttribute('data-status') || ''; if (b.getAttribute('data-today')) { filter.from = filter.to = dayOf(new Date().toISOString()); } page = 1; content.innerHTML = ''; render(); }
         return;
       }
       var tr = e.target.closest('tr[data-inq]');
@@ -269,10 +273,12 @@
             '<button type="button" class="adm-btn adm-btn-danger" data-iqd="delete" hidden>מחיקה</button>' +
           '</div>' +
         '</div>');
-      api.isOwner(me).then(function (yes) {
-        var del = ctx.body.querySelector('[data-iqd="delete"]');
-        if (del && openId === id) { del.hidden = !yes; }
-      });
+      var del = ctx.body.querySelector('[data-iqd="delete"]');
+      del.hidden = !ctx.isOwner();
+      if (!ctx.canManage()) {                       // צפייה בלבד: בלי שינויים (המסד חוסם בכל מקרה)
+        Array.prototype.forEach.call(ctx.body.querySelectorAll('.adm-inqd [data-set], [data-iqd="spam"]'), function (el) { el.disabled = true; });
+        $('iqdAdd').hidden = true;
+      }
       loadLog(id);
     }
 
@@ -292,7 +298,7 @@
     var logged = {};
     function logContact(id, how) {
       var q = byId(id);
-      if (!q || Date.now() - (logged[id + how] || 0) < 5000) { return; }
+      if (!q || !ctx.canManage() || Date.now() - (logged[id + how] || 0) < 5000) { return; }
       logged[id + how] = Date.now();
       var body = how === 'email' ? 'נפתח מייל אל ' + q.email : how === 'whatsapp' ? 'נפתחה שיחת וואטסאפ אל ' + phoneText(q.phone) : 'נפתח חיוג אל ' + phoneText(q.phone);
       api.addNote(id, body, how === 'email' ? 'email' : 'call').then(function () { return loadLog(id); },
@@ -356,7 +362,7 @@
         function (err) { toast(errorText(err)); }).then(function () { send.disabled = false; });
     });
 
-    /* ---------- לוח בקרה ---------- */
+    /* ---------- כרטיס הסיכום ---------- */
     function dashboardCard() {
       if (list === null) { return ''; }
       var today = dayOf(new Date().toISOString());
@@ -365,7 +371,7 @@
         ['פתוחות', list.filter(function (q) { return OPEN.indexOf(q.status) !== -1; }).length, 'open', ''],
         ['ממתינות ללקוח', list.filter(function (q) { return q.status === 'waiting_customer'; }).length, 'waiting_customer', '']
       ];
-      return '<div class="adm-card adm-inq-dash"><h2 class="adm-h2">פניות</h2><div class="adm-inq-tiles">' + tiles.map(function (t) {
+      return '<div class="adm-card adm-inq-dash"><h2 class="adm-h2">לוח בקרה</h2><div class="adm-inq-tiles">' + tiles.map(function (t) {
         return '<button type="button" class="adm-inq-tile" data-iq="goto" data-status="' + t[2] + '" data-today="' + t[3] + '"><span class="adm-stat-num">' + t[1] + '</span><span class="adm-stat-label">' + t[0] + '</span></button>';
       }).join('') + '</div></div>';
     }
@@ -405,17 +411,13 @@
     function announce(numbers) {
       var last = numbers[numbers.length - 1], q = (list || []).filter(function (x) { return x.number === last; })[0];
       note.innerHTML = '<button type="button">' + (numbers.length > 1 ? numbers.length + ' פניות חדשות, האחרונה ' : 'פנייה חדשה ') + '<bdi dir="ltr">#' + last + '</bdi></button>';
-      note.firstChild.addEventListener('click', function () { note.classList.remove('is-on'); ctx.go('inquiries'); if (q) { open(q.id); } });
+      note.firstChild.addEventListener('click', function () { note.classList.remove('is-on'); if (q) { open(q.id); } });
       note.classList.add('is-on');
       clearTimeout(noteTimer);
       noteTimer = setTimeout(function () { note.classList.remove('is-on'); note.innerHTML = ''; }, 10000);
       chime();
     }
-    function rerender() {
-      var v = ctx.view();
-      if (v === 'inquiries') { render(); }
-      else if (v === 'dashboard') { var old = content.querySelector('.adm-inq-dash'); if (old) { old.outerHTML = dashboardCard(); } }
-    }
+    function rerender() { if (ctx.active()) { render(); } }
     var polling = false;
     function poll() {
       if (polling || !ctx.active() || lastNumber === null) { return Promise.resolve(); }
@@ -431,8 +433,6 @@
     return {
       load: load,
       render: render,
-      badge: badge,
-      dashboardCard: dashboardCard,
       start: function (profile) { me = profile; if (!timer && api) { timer = setInterval(poll, POLL_MS); } },
       stop: function () { clearInterval(timer); timer = 0; list = null; lastNumber = null; filter = emptyFilter(); note.classList.remove('is-on'); note.innerHTML = ''; }
     };

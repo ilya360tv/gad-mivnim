@@ -51,8 +51,8 @@
   }
 
   /* ---------- לקוח Supabase (נטען פעם אחת, לפי אזור: "site" = קבלנים, "staff" = צוות) ---------- */
-  // manage.html / admin.html / content.html חולקים התחברות אחת. עמוד המכרזים נפרד (מנהל שפותח אותו לא "נכנס" בו כקבלן)
-  var area = /\/(manage|admin|content|consultant-pricing)(\.html)?$/.test(location.pathname) ? 'staff' : 'site';
+  // manage.html / admin.html / content.html / inquiries.html חולקים התחברות אחת. עמוד המכרזים נפרד (מנהל שפותח אותו לא "נכנס" בו כקבלן)
+  var area = /\/(manage|admin|content|consultant-pricing|inquiries)(\.html)?$/.test(location.pathname) ? 'staff' : 'site';
   var clientPromise = null;
   function client() {
     if (!clientPromise) {
@@ -763,7 +763,8 @@
 
   var editors = {
     list: function () { return callApi('/api/upload-url', { action: 'editors-list' }); },
-    create: function (email, role, password) { return callApi('/api/upload-url', { action: 'editors-create', email: email, role: role, password: password }); },
+    create: function (email, role, password, inquiriesAccess) { return callApi('/api/upload-url', { action: 'editors-create', email: email, role: role, password: password, inquiriesAccess: inquiriesAccess || 'none' }); },
+    setInquiries: function (id, level) { return callApi('/api/upload-url', { action: 'editors-inquiries', id: id, level: level }); },
     setPassword: function (id, password) { return callApi('/api/upload-url', { action: 'editors-password', id: id, password: password }); },
     set: function (id, status) { return callApi('/api/upload-url', { action: 'editors-set', id: id, status: status }); },
     remove: function (id) { return callApi('/api/upload-url', { action: 'editors-remove', id: id }); }
@@ -785,9 +786,8 @@
     }
   };
 
-  /* ---------- פניות מטופס "שירות לקוחות" (admin.html). ההרשאות נאכפות במסד (RLS):
-     צפייה / עדכון סטטוס-שיוך-עדיפות / הוספת הערה — צוות; מחיקה — בעל המערכת בלבד. הוספת פנייה — רק מהשרת. ---------- */
-  var OWNER_PRINT = '4d7bb09a04706a7b2744aad3d48f3901e61a77fdd422f26c6cfd9c6c5e3a8495';   // SHA-256 של דוא"ל בעל המערכת (להצגת כפתור המחיקה בלבד)
+  /* ---------- פניות מטופס "שירות לקוחות" (inquiries.html). ההרשאה profiles.inquiries_access נאכפת במסד (RLS):
+     view — צפייה; manage — גם עדכון סטטוס-שיוך-עדיפות והערות; מחיקה — בעל המערכת בלבד. הוספת פנייה — רק מהשרת. ---------- */
   function inquiryOut(r) {
     return { id: r.id, number: r.number, createdAt: r.created_at, updatedAt: r.updated_at, closedAt: r.closed_at || '',
       firstName: r.first_name || '', lastName: r.last_name || '', phone: r.phone || '', email: r.email || '',
@@ -836,13 +836,16 @@
       return client().then(function (sb) { return sb.from('inquiries').update(o).eq('id', id).select('id').then(unwrap).then(touched); });
     },
     remove: function (id) { return client().then(function (sb) { return sb.from('inquiries').delete().eq('id', id).select('id').then(unwrap).then(touched); }); },
-    isOwner: function (profile) {
-      var mail = String(profile && profile.email || '').trim().toLowerCase();
-      if (!mail || !window.crypto || !crypto.subtle) { return Promise.resolve(false); }
-      return crypto.subtle.digest('SHA-256', new TextEncoder().encode(mail)).then(function (buf) {
-        return Array.prototype.map.call(new Uint8Array(buf), function (b) { return (b < 16 ? '0' : '') + b.toString(16); }).join('') === OWNER_PRINT;
+    // { level: 'none' | 'view' | 'manage', owner } של המשתמש המחובר
+    access: function () {
+      return client().then(function (sb) { return sb.rpc('my_inquiry_access').then(unwrap).then(function (a) { return { level: a && a.level || 'none', owner: !!(a && a.owner) }; }); });
+    },
+    newCount: function () {
+      return client().then(function (sb) {
+        return sb.from('inquiries').select('id', { count: 'exact', head: true }).eq('status', 'new').then(function (r) { if (r.error) { throw r.error; } return r.count || 0; });
       });
-    }
+    },
+    maintenance: function () { return callApi('/api/upload-url', { action: 'inquiries-maintenance' }); }
   };
 
   window.dataStore = {
