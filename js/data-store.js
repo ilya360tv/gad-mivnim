@@ -785,7 +785,68 @@
     }
   };
 
+  /* ---------- פניות מטופס "שירות לקוחות" (admin.html). ההרשאות נאכפות במסד (RLS):
+     צפייה / עדכון סטטוס-שיוך-עדיפות / הוספת הערה — צוות; מחיקה — בעל המערכת בלבד. הוספת פנייה — רק מהשרת. ---------- */
+  var OWNER_PRINT = '4d7bb09a04706a7b2744aad3d48f3901e61a77fdd422f26c6cfd9c6c5e3a8495';   // SHA-256 של דוא"ל בעל המערכת (להצגת כפתור המחיקה בלבד)
+  function inquiryOut(r) {
+    return { id: r.id, number: r.number, createdAt: r.created_at, updatedAt: r.updated_at, closedAt: r.closed_at || '',
+      firstName: r.first_name || '', lastName: r.last_name || '', phone: r.phone || '', email: r.email || '',
+      city: r.city || '', street: r.street || '', building: r.building || '', floor: r.floor || '', apartment: r.apartment || '',
+      clientType: r.client_type || '', contactPerson: r.contact_person || '', contactRole: r.contact_role || '',
+      serviceType: r.service_type || '', paymentMethod: r.payment_method || '', message: r.message || '',
+      consentPrivacy: !!r.consent_privacy, sourcePage: r.source_page || '', ip: r.ip || '', userAgent: r.user_agent || '',
+      status: r.status, assignedTo: r.assigned_to || '', priority: r.priority };
+  }
+  // עדכון / מחיקה שה-RLS חוסם לא מחזירים שגיאה אלא אפס שורות
+  function touched(rows) { if (!rows || !rows.length) { throw new Error('not_allowed'); } }
+  var inquiries = {
+    list: function () {
+      return client().then(function (sb) {
+        var all = [];
+        var next = function (from) {
+          return sb.from('inquiries').select('*').order('number', { ascending: false }).range(from, from + 999).then(unwrap).then(function (rows) {
+            all = all.concat(rows || []);
+            return rows && rows.length === 1000 ? next(from + 1000) : all.map(inquiryOut);
+          });
+        };
+        return next(0);
+      });
+    },
+    newerThan: function (number) {
+      return client().then(function (sb) {
+        return sb.from('inquiries').select('number').gt('number', number).order('number', { ascending: true }).then(unwrap)
+          .then(function (rows) { return (rows || []).map(function (r) { return r.number; }); });
+      });
+    },
+    staff: function () { return client().then(function (sb) { return sb.rpc('inquiry_staff').then(unwrap).then(function (rows) { return rows || []; }); }); },
+    notes: function (id) {
+      return client().then(function (sb) {
+        return sb.from('inquiry_notes').select('id, created_at, author_id, body, kind').eq('inquiry_id', id).order('created_at', { ascending: true }).then(unwrap)
+          .then(function (rows) { return (rows || []).map(function (n) { return { id: n.id, createdAt: n.created_at, authorId: n.author_id || '', body: n.body, kind: n.kind }; }); });
+      });
+    },
+    addNote: function (id, body, kind) {
+      return client().then(function (sb) { return sb.from('inquiry_notes').insert({ inquiry_id: id, body: String(body).slice(0, 4000), kind: kind }).then(unwrap); });
+    },
+    update: function (id, patch) {
+      var o = {};
+      if ('status' in patch) { o.status = patch.status; }
+      if ('assignedTo' in patch) { o.assigned_to = patch.assignedTo || null; }
+      if ('priority' in patch) { o.priority = patch.priority; }
+      return client().then(function (sb) { return sb.from('inquiries').update(o).eq('id', id).select('id').then(unwrap).then(touched); });
+    },
+    remove: function (id) { return client().then(function (sb) { return sb.from('inquiries').delete().eq('id', id).select('id').then(unwrap).then(touched); }); },
+    isOwner: function (profile) {
+      var mail = String(profile && profile.email || '').trim().toLowerCase();
+      if (!mail || !window.crypto || !crypto.subtle) { return Promise.resolve(false); }
+      return crypto.subtle.digest('SHA-256', new TextEncoder().encode(mail)).then(function (buf) {
+        return Array.prototype.map.call(new Uint8Array(buf), function (b) { return (b < 16 ? '0' : '') + b.toString(16); }).join('') === OWNER_PRINT;
+      });
+    }
+  };
+
   window.dataStore = {
+    inquiries: inquiries,
     FIELDS: FIELDS, TENDER_FIELDS: TENDER_FIELDS, GENERAL: GENERAL, MAX_FIELDS: MAX_FIELDS, MAX_FILE: MAX_FILE,
     fieldByName: function (name) { return FIELDS.filter(function (f) { return f.name === name; })[0] || null; },
     fieldsOf: fieldsOf, isGeneral: isGeneral, normalizeFields: normalizeFields,

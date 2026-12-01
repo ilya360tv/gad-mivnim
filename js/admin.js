@@ -119,7 +119,8 @@
   /* ---------- חלון כללי ---------- */
   var modal = $('admModal'), modalTitle = $('admModalTitle'), modalBody = $('admModalBody'), modalOpener = null;
   function openModal(title, html) {
-    modalOpener = document.activeElement;
+    if (modal.hidden) { modalOpener = document.activeElement; }
+    modal.classList.remove('is-drawer');
     modal.querySelector('.adm-modal-box').classList.remove('adm-modal-wide');
     modalTitle.textContent = title;
     modalBody.innerHTML = html;
@@ -136,11 +137,24 @@
   modal.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') { closeModal(); return; }
     if (e.key !== 'Tab') { return; }
-    var f = modal.querySelectorAll('button, input, select, textarea');
+    var f = modal.querySelectorAll('button:not([hidden]):not([disabled]), input, select, textarea, a[href]');
     var first = f[0], last = f[f.length - 1];
     if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
     else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
   });
+
+  /* ---------- מגירה: אותו חלון, צמוד לצד ולכל גובה המסך (פנייה) ---------- */
+  function openDrawer(title, html) {
+    var wasOpen = !modal.hidden;
+    openModal(title, html);
+    modal.classList.add('is-drawer');
+    if (!wasOpen) { modal.querySelector('.adm-modal-box').scrollTop = 0; modal.querySelector('.adm-modal-x').focus({ preventScroll: true }); }
+  }
+  var inq = window.GMAdminInquiries ? window.GMAdminInquiries({
+    store: store, content: content, toast: toast, esc: esc, body: modalBody, box: modal.querySelector('.adm-modal-box'),
+    openDrawer: openDrawer, closeDrawer: closeModal, go: function (v) { go(v, true); }, view: function () { return current; },
+    active: function () { return !appView.hidden; }
+  }) : null;
 
   /* ---------- נתונים (נטענים מהשרת; הרינדור מהעותק האחרון) ---------- */
   var data = { tenders: [], applicants: [], applications: [], contractors: [], ads: [] };
@@ -148,7 +162,7 @@
   var PASS_MASK = '••••••••';
   var loaded = false;
   function loadAll() {
-    return Promise.all([store.tenders.list(), store.applicants.list(), store.applications.list(), store.contractors.list(), store.ads.list()]).then(function (r) {
+    return Promise.all([store.tenders.list(), store.applicants.list(), store.applications.list(), store.contractors.list(), store.ads.list(), inq ? inq.load() : null]).then(function (r) {
       data = { tenders: r[0], applicants: r[1], applications: r[2], contractors: r[3], ads: r[4] };
       loaded = true;
     });
@@ -170,6 +184,7 @@
   function enter(p) {
     if (!p) { toLogin(); return; }
     if (p.role !== 'admin' || p.status !== 'approved') { appView.hidden = true; deniedView.hidden = false; $('admDeniedTitle').focus(); return; }
+    if (inq) { inq.start(p); }
     showApp();
   }
   function logout() {
@@ -177,6 +192,7 @@
     tempByProfile = {};
     loaded = false;
     appView.hidden = true;
+    if (inq) { inq.stop(); }
     store.signOut().then(function () { location.replace('manage.html'); });
   }
   $('admLogout').addEventListener('click', logout);
@@ -185,6 +201,7 @@
   /* ---------- ניווט ---------- */
   var VIEWS = {
     dashboard: { title: 'לוח בקרה', render: renderDashboard },
+    inquiries: { title: 'פניות', render: function () { if (inq) { inq.render(); } } },
     tenders: { title: 'מכרזים', render: renderTenders },
     applicants: { title: 'בקשות הצטרפות', render: renderApplicants },
     contractors: { title: 'קבלנים מאושרים', render: renderContractors },
@@ -250,6 +267,7 @@
     var regs = A.slice().sort(byNewest).slice(0, 5);
     var apps = P.slice().sort(byNewest).slice(0, 5);
     content.innerHTML =
+      (inq ? inq.dashboardCard() : '') +
       '<div class="adm-stats">' + cards.map(function (c) {
         return '<div class="adm-card adm-stat"><span class="adm-stat-num">' + c[1] + '</span><span class="adm-stat-label">' + c[0] + '</span></div>';
       }).join('') + '</div>' +
