@@ -5,6 +5,7 @@
    ========================================================================== */
 'use strict';
 const { sb, requireAdmin, handler, httpError, UUID } = require('./_supabase');
+const inquiries = require('./_inquiries');
 
 const BUCKET = 'applicant-docs';
 const MAX_AGE_MS = 48 * 60 * 60 * 1000;
@@ -24,6 +25,8 @@ async function list(prefix) {
 
 module.exports = handler(async (req) => {
   await requireAdmin(req);
+  // שמירת פניות: סגורות / ספאם ישנות נמחקות (כשל כאן לא עוצר את ניקוי הקבצים)
+  await inquiries.purge().catch(() => { console.error('inquiries_purge_fail'); });
   const folders = (await list('incoming/')).filter((f) => f && f.name && UUID.test(f.name) && !f.id).map((f) => f.name);
   if (!folders.length) { return { ok: true, checked: 0, removed: 0 }; }
   const known = new Set();

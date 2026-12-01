@@ -112,3 +112,16 @@
 
 .contact-payment-method select { width: 100%; min-height: 48px; }
 .contact-payment-method p { margin: 6px 0 0; color: var(--ink-soft, #b7c3cf); font-size: .85rem; }
+
+/* טלפון ודוא"ל: הקלדה משמאל לימין, מיושרים כמו שאר השדות */
+html[dir="rtl"] #contactPhone,
+html[dir="rtl"] #contactEmail { text-align: right; }
+
+/* הודעת פרטיות + הסכמה (חובה) */
+.contact-privacy { display: grid; gap: 12px; }
+.contact-privacy-note { margin: 0; color: var(--ink-soft, #b7c3cf); font-size: .85rem; line-height: 1.55; }
+.contact-consent { min-width: 0; }
+.contact-consent .cwz-check { min-height: 44px; font-size: .95rem; }
+
+/* הודעת שגיאה בשליחה */
+.contact-form .form-success.is-error { background: rgba(248, 113, 113, .1); border-color: rgba(248, 113, 113, .45); color: #fca5a5; }

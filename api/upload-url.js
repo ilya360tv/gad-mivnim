@@ -14,6 +14,7 @@ const ads = require('./_ads');
 const editors = require('./_editors');
 const media = require('./_media');
 const consultantPrices = require('./_consultant-prices');
+const inquiries = require('./_inquiries');
 
 const BUCKET = 'applicant-docs';
 const MAX_FILES_PER_APPLICANT = 30;
@@ -29,6 +30,8 @@ const listConsultants = handler(() => consultantPrices.list(), 'GET');
 
 const handlePost = handler(async (req) => {
   const body = readBody(req);
+  // טופס "שירות לקוחות" (ציבורי) — האימות, מלכודת הבוטים ומגבלת הקצב בתוך api/_inquiries.js
+  if (body.action === 'submit-inquiry') { return inquiries.submit(req, body); }
   if (body.action === 'consultant-prices-list') { return consultantPrices.list(); }
   if (body.action === 'consultant-price-save') { return consultantPrices.save(req, body); }
   if (body.action === 'consultant-add') { return consultantPrices.add(req, body); }

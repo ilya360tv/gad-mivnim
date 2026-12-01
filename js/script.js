@@ -579,7 +579,7 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   /* ---------------------------------------------------------------
-     3) טופס צור קשר — בדיקת השדות והפניה לחיוג
+     3) טופס "שירות לקוחות" — בדיקת השדות ושליחה לשרת (action: submit-inquiry ב-/api/upload-url)
      --------------------------------------------------------------- */
   var contactForm = document.getElementById('contactForm');
   var formSuccess = document.getElementById('formSuccess');
@@ -594,6 +594,15 @@ document.addEventListener('DOMContentLoaded', function () {
     var contactFE = FE ? FE.attach(contactForm, [
       requiredContactField('firstName', 'f_first', 'שם'),
       requiredContactField('lastName', 'f_lastname', 'שם משפחה'),
+      { el: cf('contactPhone'), check: function () {   // נייד ישראלי בלבד: 05X-XXXXXXX
+        var v = cf('contactPhone').value;
+        if (!v.trim()) { return FE.V.required(v, window.gmT('f_phone', 'טלפון')); }
+        return /^05\d{8}$/.test(v.replace(/[\s\-().]/g, '').replace(/^\+972/, '0')) ? '' : window.gmT('fe_phone', 'מספר טלפון לא תקין – יש להזין 10 ספרות (05X-XXXXXXX)');
+      } },
+      { el: cf('contactEmail'), check: function () {
+        var v = cf('contactEmail').value;
+        return v.trim() ? FE.V.email(v) : FE.V.required(v, window.gmT('f_email', 'דוא"ל'));
+      } },
       requiredContactField('contactCity', 'f_contact_city', 'עיר'),
       requiredContactField('contactAddress', 'f_contact_address', 'כתובת'),
       requiredContactField('contactBuilding', 'f_contact_building', 'מספר בניין'),
@@ -602,11 +611,49 @@ document.addEventListener('DOMContentLoaded', function () {
       { el: cf('clientType'), check: function () {
         return /^(private|business|house-committee)$/.test(cf('clientType').value) ? '' : window.gmT('f_client_choose', 'בחרו סוג לקוח');
       } },
-      requiredContactField('inquiry', 'f_inquiry', 'מהות הפנייה')
+      requiredContactField('inquiry', 'f_inquiry', 'מהות הפנייה'),
+      { el: cf('contactConsent'), check: function () {
+        return cf('contactConsent').checked ? '' : window.gmT('ct_consent_req', 'יש לאשר את מדיניות הפרטיות');
+      } }
     ]) : null;
+
+    var contactSubmit = cf('contactSubmit');
+    var contactSending = false;
+    var contactState = null;                      // { key, number } — כדי שההודעה תתורגם גם אחרי החלפת שפה
+    var CONTACT_MSG = {
+      ct_sent: 'תודה! פנייתכם התקבלה (מספר {n}). נחזור אליכם בהקדם.',
+      ct_sent_plain: 'תודה! פנייתכם התקבלה. נחזור אליכם בהקדם.',
+      ct_err_rate: 'נשלחו יותר מדי פניות. נסו שוב בעוד שעה, או התקשרו אלינו.',
+      ct_err_send: 'לא הצלחנו לשלוח את הפנייה. נסו שוב, או התקשרו אלינו.'
+    };
+    // שדה שהשרת דחה → השדה בטופס (הודעה לידו וקפיצה אליו)
+    var CONTACT_FIELDS = {
+      firstName: 'firstName', lastName: 'lastName', phone: 'contactPhone', email: 'contactEmail', city: 'contactCity',
+      street: 'contactAddress', building: 'contactBuilding', floor: 'contactFloor', apartment: 'contactApartment',
+      clientType: 'clientType', contactPerson: 'contactPerson', contactRole: 'contactRole', message: 'inquiry',
+      consentPrivacy: 'contactConsent', serviceType: 'contactServiceType', paymentMethod: 'contactPaymentMethod'
+    };
+    var showContactState = function () {
+      formSuccess.hidden = !contactState;
+      if (!contactState) { return; }
+      formSuccess.classList.toggle('is-error', contactState.key.indexOf('ct_sent') !== 0);
+      formSuccess.textContent = window.gmFill(contactState.key, { n: '\u2066#' + contactState.number + '\u2069' }, CONTACT_MSG[contactState.key]);
+    };
+    if ('MutationObserver' in window) {
+      new MutationObserver(showContactState).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+    }
+    var contactBusy = function (on) {
+      contactSending = on;
+      contactSubmit.disabled = on;
+      contactSubmit.setAttribute('data-i18n', on ? 'car_sending' : 'f_submit');
+      contactSubmit.textContent = on ? window.gmT('car_sending', 'שולח…') : window.gmT('f_submit', 'שלח');
+    };
+
     contactForm.addEventListener('submit', function (e) {
-      e.preventDefault(); // אין שרת — לא שולחים לשום מקום
-      formSuccess.hidden = true;
+      e.preventDefault();
+      if (contactSending) { return; }
+      contactState = null;
+      showContactState();
 
       // בדיקת השדות — הודעה מתחת לכל שדה וקפיצה לראשון
       if (contactFE ? !contactFE.check() : !contactForm.checkValidity()) {
@@ -614,9 +661,54 @@ document.addEventListener('DOMContentLoaded', function () {
         return;
       }
 
-      formSuccess.hidden = false;
+      var val = function (id) { var el = cf(id); return el ? el.value.trim() : ''; };
+      var service = cf('contactServiceType');
+      var payload = {
+        action: 'submit-inquiry',
+        firstName: val('firstName'), lastName: val('lastName'), phone: val('contactPhone'), email: val('contactEmail'),
+        city: val('contactCity'), street: val('contactAddress'), building: val('contactBuilding'), floor: val('contactFloor'),
+        apartment: val('contactApartment'), clientType: val('clientType'), contactPerson: val('contactPerson'),
+        contactRole: val('contactRole'), message: val('inquiry'),
+        serviceType: service && !service.disabled ? service.value : '', paymentMethod: val('contactPaymentMethod'),
+        consentPrivacy: cf('contactConsent').checked, botField: contactForm.querySelector('input[name="bot-field"]').value,
+        sourcePage: location.pathname
+      };
+      var abort = window.AbortController ? new AbortController() : null;
+      var timer = abort ? setTimeout(function () { abort.abort(); }, 20000) : 0;
+      contactBusy(true);
+      fetch('/api/upload-url', {
+        method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload), signal: abort ? abort.signal : undefined
+      }).then(function (res) {
+        return res.json().catch(function () { return {}; }).then(function (data) {
+          if (res.ok && data.ok) { return data; }
+          var err = new Error('send'); err.status = res.status; err.code = String(data.error || ''); err.he = data.message || '';
+          throw err;
+        });
+      }).then(function (data) {
+        contactForm.reset();
+        if (service) { service.value = ''; service.dispatchEvent(new Event('change')); }
+        if (contactFE) { contactFE.reset(); }
+        contactState = data.number ? { key: 'ct_sent', number: data.number } : { key: 'ct_sent_plain' };
+        showContactState();
+        formSuccess.scrollIntoView({ block: 'nearest' });
+      }).catch(function (err) {
+        var bad = /^bad_field:(\w+)$/.exec(err.code || '');
+        var el = bad && cf(CONTACT_FIELDS[bad[1]]);
+        if (el && FE) {
+          // ההודעה מהשרת בעברית; בשפות אחרות — הודעה כללית ליד אותו שדה
+          FE.set(el, (window.gmLang() === 'he' && err.he) || window.gmT('ct_err_field', 'ערך לא תקין — בדקו את השדה'));
+          FE.jump(el);
+          return;
+        }
+        contactState = { key: err.status === 429 ? 'ct_err_rate' : 'ct_err_send' };
+        showContactState();
+        formSuccess.scrollIntoView({ block: 'nearest' });
+      }).then(function () {
+        clearTimeout(timer);
+        contactBusy(false);
+      });
     });
-    var contactSubmit = cf('contactSubmit');
     if (contactSubmit) { contactSubmit.disabled = false; }
   }
 
