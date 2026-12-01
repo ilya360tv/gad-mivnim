@@ -796,7 +796,7 @@
       serviceType: r.service_type || '', paymentMethod: r.payment_method || '', message: r.message || '',
       consentPrivacy: !!r.consent_privacy, sourcePage: r.source_page || '', ip: r.ip || '', userAgent: r.user_agent || '',
       status: r.status, assignedTo: r.assigned_to || '', priority: r.priority,
-      notifyEmail: r.notify_email !== false, notifyWhatsapp: !!r.notify_whatsapp,
+      notifyEmail: r.notify_email !== false, notifyWhatsapp: !!r.notify_whatsapp, notifySms: !!r.notify_sms,
       preferredTime: r.preferred_time || '' };
   }
   function visitOut(r) {

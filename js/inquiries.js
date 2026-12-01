@@ -142,7 +142,7 @@
       }
       return null;
     }
-    var channelsText = function (q) { return [q.notifyEmail ? 'מייל' : '', q.notifyWhatsapp ? 'וואטסאפ' : ''].filter(Boolean).join(' + ') || '—'; };
+    var channelsText = function (q) { return [q.notifyEmail ? 'מייל' : '', q.notifyWhatsapp ? 'וואטסאפ' : '', q.notifySms ? 'SMS' : ''].filter(Boolean).join(' + ') || '—'; };
 
     /* ---------- סינון ---------- */
     function filtered() {

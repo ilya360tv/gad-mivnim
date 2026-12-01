@@ -101,10 +101,11 @@ async function submit(req, body) {
   row.consent_privacy = true;
   row.preferred_time = preferredTime(body.preferredTime);
   // ערוצי העדכון: לפחות אחד. דף ישן שנשאר פתוח לא שולח את השדות — ברירת המחדל היא מייל
-  const old = body.notifyEmail === undefined && body.notifyWhatsapp === undefined;
+  const old = body.notifyEmail === undefined && body.notifyWhatsapp === undefined && body.notifySms === undefined;
   row.notify_email = old || body.notifyEmail === true;
   row.notify_whatsapp = body.notifyWhatsapp === true;
-  if (!row.notify_email && !row.notify_whatsapp) { throw fail('bad_field:notify', 'בחרו לפחות דרך אחת לקבלת עדכונים'); }
+  const sms = body.notifySms === true;
+  if (!row.notify_email && !row.notify_whatsapp && !sms) { throw fail('bad_field:notify', 'בחרו לפחות דרך אחת לקבלת עדכונים'); }
   row.service_type = await serviceName(typeof body.serviceType === 'string' ? body.serviceType : '');
   row.source_page = typeof body.sourcePage === 'string' && /^\/[A-Za-z0-9._\/-]{0,150}$/.test(body.sourcePage) ? body.sourcePage : '';
   row.ip = clientIp(req);
@@ -121,6 +122,11 @@ async function submit(req, body) {
     throw fail('inquiry_not_saved', 'לא הצלחנו לשמור את הפנייה. נסו שוב או התקשרו אלינו.', 502);
   }
   if (!Number.isInteger(number)) { throw fail('inquiry_not_saved', 'לא הצלחנו לשמור את הפנייה. נסו שוב או התקשרו אלינו.', 502); }
+  // בחירת SMS נשמרת מיד אחרי יצירת הפנייה (רק הבחירה — עדיין לא נשלח SMS). הפנייה כבר שמורה גם אם זה נכשל
+  if (sms) {
+    await sb('/rest/v1/inquiries?number=eq.' + number, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: { notify_sms: true } })
+      .catch(() => { console.error('inquiry_sms_choice_not_saved'); });
+  }
   return { ok: true, number: number };
 }
 

@@ -613,7 +613,7 @@ document.addEventListener('DOMContentLoaded', function () {
       } },
       requiredContactField('inquiry', 'f_inquiry', 'מהות הפנייה'),
       { el: cf('contactNotify'), check: function () {   // לפחות ערוץ עדכון אחד
-        return cf('notifyEmail').checked || cf('notifyWhatsapp').checked ? '' : window.gmT('f_notify_req', 'בחרו לפחות דרך אחת לקבלת עדכונים');
+        return cf('notifyEmail').checked || cf('notifyWhatsapp').checked || cf('notifySms').checked ? '' : window.gmT('f_notify_req', 'בחרו לפחות דרך אחת לקבלת עדכונים');
       } },
       { el: cf('contactConsent'), check: function () {
         return cf('contactConsent').checked ? '' : window.gmT('ct_consent_req', 'יש לאשר את מדיניות הפרטיות');
@@ -621,8 +621,8 @@ document.addEventListener('DOMContentLoaded', function () {
     ]) : null;
 
     if (FE) {
-      ['notifyEmail', 'notifyWhatsapp'].forEach(function (id) {
-        cf(id).addEventListener('change', function () { if (cf('notifyEmail').checked || cf('notifyWhatsapp').checked) { FE.clear(cf('contactNotify')); } });
+      ['notifyEmail', 'notifyWhatsapp', 'notifySms'].forEach(function (id) {
+        cf(id).addEventListener('change', function () { if (cf('notifyEmail').checked || cf('notifyWhatsapp').checked || cf('notifySms').checked) { FE.clear(cf('contactNotify')); } });
       });
     }
 
@@ -679,7 +679,7 @@ document.addEventListener('DOMContentLoaded', function () {
         apartment: val('contactApartment'), clientType: val('clientType'), contactPerson: val('contactPerson'),
         contactRole: val('contactRole'), message: val('inquiry'),
         serviceType: service && !service.disabled ? service.value : '', paymentMethod: val('contactPaymentMethod'),
-        notifyEmail: cf('notifyEmail').checked, notifyWhatsapp: cf('notifyWhatsapp').checked,
+        notifyEmail: cf('notifyEmail').checked, notifyWhatsapp: cf('notifyWhatsapp').checked, notifySms: cf('notifySms').checked,
         preferredTime: (contactForm.querySelector('input[name="preferredTime"]:checked') || {}).value || '',
         consentPrivacy: cf('contactConsent').checked, botField: contactForm.querySelector('input[name="bot-field"]').value,
         sourcePage: location.pathname
