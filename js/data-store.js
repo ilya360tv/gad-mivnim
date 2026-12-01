@@ -845,7 +845,14 @@
         return sb.from('inquiries').select('id', { count: 'exact', head: true }).eq('status', 'new').then(function (r) { if (r.error) { throw r.error; } return r.count || 0; });
       });
     },
-    maintenance: function () { return callApi('/api/upload-url', { action: 'inquiries-maintenance' }); }
+    maintenance: function () { return callApi('/api/upload-url', { action: 'inquiries-maintenance' }); },
+    // רשימת היועצים מהמחירון (אותה רשימה ציבורית של עמוד "שירות לקוחות"), לפי הסדר שנקבע שם
+    consultants: function () {
+      return fetch('/api/upload-url?view=consultant-prices', { credentials: 'omit' }).then(function (res) {
+        if (!res.ok) { throw new Error('catalog_unavailable'); }
+        return res.json();
+      }).then(function (data) { return (data && data.consultants || []).map(function (c) { return { id: c.id, label: c.label }; }); });
+    }
   };
 
   window.dataStore = {

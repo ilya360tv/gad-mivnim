@@ -30,6 +30,7 @@
     var list = null, staff = [], me = null, lastNumber = null, timer = 0, openId = '', page = 1;
     var emptyFilter = function () { return { q: '', status: '', client: '', service: '', from: '', to: '', mine: false }; };
     var filter = emptyFilter();
+    var catalog = [], catalogAt = 0;                    // היועצים מהמחירון (לסינון); מתרענן אחת ל-5 דקות
 
     var byId = function (id) { return (list || []).filter(function (q) { return q.id === id; })[0] || null; };
     var staffName = function (id) {
@@ -41,8 +42,23 @@
     var prioChip = function (p) { return p === 'high' ? '<span class="adm-chip adm-chip-inq-high">גבוהה</span>' : '<span class="adm-muted">רגילה</span>'; };
 
     /* ---------- טעינה ---------- */
+    // לא מעכב את הרשימה: כשהמחירון מגיע, הסינון והשמות מתעדכנים
+    function loadCatalog() {
+      if (!api.consultants || Date.now() - catalogAt < 5 * 60 * 1000) { return; }
+      catalogAt = Date.now();
+      api.consultants().then(function (all) {
+        catalog = all;
+        if ($('iqService') && list) { fillServices(); results(); }
+      }, function () { catalogAt = 0; });              // ניסיון נוסף בטעינה הבאה; בינתיים לפי הפניות עצמן
+    }
+    // פנייה שנשמרה עם מזהה (כשהמחירון לא היה זמין בשליחה) מוצגת בשם היועץ
+    function serviceName(value) {
+      var found = catalog.filter(function (c) { return c.id === value; })[0];
+      return found ? found.label : value || '';
+    }
     function load() {
       if (!api) { return Promise.resolve(); }
+      loadCatalog();
       return Promise.all([api.list(), api.staff().catch(function () { return staff; })]).then(function (r) {
         list = r[0]; staff = r[1] || [];
         var top = list.length ? list[0].number : 0;
@@ -66,7 +82,7 @@
         else if (filter.status === 'nospam') { if (q.status === 'spam') { return false; } }
         else if (filter.status && q.status !== filter.status) { return false; }
         if (filter.client && q.clientType !== filter.client) { return false; }
-        if (filter.service && (filter.service === '-' ? q.serviceType : q.serviceType !== filter.service)) { return false; }
+        if (filter.service && (filter.service === '-' ? q.serviceType : serviceName(q.serviceType) !== filter.service)) { return false; }
         var day = dayOf(q.createdAt);
         if (filter.from && day < filter.from) { return false; }
         if (filter.to && day > filter.to) { return false; }
@@ -87,12 +103,19 @@
         return '<option value="' + esc(k) + '"' + (selected === k ? ' selected' : '') + '>' + esc(map[k]) + '</option>';
       }).join('');
     };
+    // כל היועצים מהמחירון; אחריהם שמות שמופיעים בפניות ישנות וכבר לא ברשימה
     function serviceOptions() {
       var seen = {};
-      (list || []).forEach(function (q) { if (q.serviceType) { seen[q.serviceType] = q.serviceType; } });
+      catalog.forEach(function (c) { seen[c.label] = c.label; });
+      (list || []).forEach(function (q) { var n = serviceName(q.serviceType); if (n) { seen[n] = n; } });
       if (filter.service && filter.service !== '-') { seen[filter.service] = filter.service; }
       seen['-'] = 'לא נבחר';
       return options(seen, filter.service, 'כל סוגי היועץ');
+    }
+    // ממלא רק כשמשהו השתנה, כדי לא לסגור רשימה פתוחה
+    function fillServices() {
+      var el = $('iqService'), html = serviceOptions();
+      if (el.gmHtml !== html) { el.innerHTML = html; el.gmHtml = html; el.value = filter.service; }
     }
 
     function render() {
@@ -124,7 +147,7 @@
             '<div id="iqResults"></div>' +
           '</div>';
       }
-      $('iqService').innerHTML = serviceOptions();
+      fillServices();
       results();
     }
 
@@ -149,7 +172,7 @@
             '<td data-label="טלפון"><a class="adm-link adm-inq-tel" data-iqlink="call" data-key="t' + q.number + '" href="tel:' + esc(q.phone) + '"><bdi dir="ltr">' + esc(phoneText(q.phone)) + '</bdi></a></td>' +
             '<td data-label="עיר"><span>' + esc(q.city) + '</span></td>' +
             '<td data-label="סוג לקוח"><span>' + esc(CLIENT[q.clientType] || q.clientType) + '</span></td>' +
-            '<td data-label="סוג יועץ"><span>' + esc(q.serviceType || '—') + '</span></td>' +
+            '<td data-label="סוג יועץ"><span>' + esc(serviceName(q.serviceType) || '—') + '</span></td>' +
             '<td data-label="סטטוס">' + statusChip(q.status) + '</td>' +
             '<td data-label="משויך אל"><span>' + esc(staffName(q.assignedTo) || '—') + '</span></td>' +
             '<td data-label="עדיפות">' + prioChip(q.priority) + '</td></tr>';
@@ -202,7 +225,7 @@
         'איש קשר', 'תפקיד', 'מהות הפנייה', 'סטטוס', 'משויך אל', 'עדיפות', 'נסגרה'];
       return '﻿' + [head].concat(rows.map(function (q) {
         return [q.number, dateOf(q.createdAt), timeOf(q.createdAt), q.firstName, q.lastName, phoneText(q.phone), q.email, q.city, q.street, q.building, q.floor, q.apartment,
-          CLIENT[q.clientType] || q.clientType, q.serviceType, PAYMENT[q.paymentMethod] || '', q.contactPerson, q.contactRole, q.message,
+          CLIENT[q.clientType] || q.clientType, serviceName(q.serviceType), PAYMENT[q.paymentMethod] || '', q.contactPerson, q.contactRole, q.message,
           STATUS[q.status] || q.status, staffName(q.assignedTo), PRIORITY[q.priority] || q.priority, q.closedAt ? stamp(q.closedAt) : ''];
       })).map(function (r) { return r.map(cell).join(','); }).join('\r\n') + '\r\n';
     }
@@ -252,7 +275,7 @@
             row('סוג לקוח', text(CLIENT[q.clientType] || q.clientType)) +
             row('איש קשר', text(q.contactPerson)) +
             row('תפקיד', text(q.contactRole)) +
-            row('סוג יועץ', text(q.serviceType)) +
+            row('סוג יועץ', text(serviceName(q.serviceType))) +
             row('אמצעי תשלום', text(PAYMENT[q.paymentMethod])) +
             row('הסכמה לפרטיות', q.consentPrivacy ? 'אושרה' : 'לא אושרה') +
             row('עמוד מקור', '<bdi dir="ltr">' + esc(q.sourcePage || '—') + '</bdi>') +
