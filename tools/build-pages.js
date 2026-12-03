@@ -62,7 +62,7 @@ const SUBPAGES = {
 };
 
 /* ---------- נגן הפרסומות המשותף: משובץ ב-<head> של כל עמוד ציבורי (מקור יחיד: js/promo-boot.js + js/promo-window.js + css/promo.css) ---------- */
-const ADS_VER = '25';
+const ADS_VER = '26';
 function adsBlock() {
   const boot = read('js/promo-boot.js').replace(/\/\*[\s\S]*?\*\//, '').trim();   // בלי הערת הכותרת (חוסך משקל בכל עמוד)
   return '  <!-- gm-ads:start — חלון פרסומות משותף (נבנה ע"י tools/build-pages.js; לא עורכים ידנית) -->\n' +
@@ -70,6 +70,7 @@ function adsBlock() {
     '  <script>\n' + boot + '\n  </script>\n' +
     '  <link rel="stylesheet" href="css/promo.css?v=' + ADS_VER + '" media="print" onload="this.media=\'all\'">\n' +
     '  <noscript><link rel="stylesheet" href="css/promo.css?v=' + ADS_VER + '"></noscript>\n' +
+    '  <script src="js/ads-media.js" defer></script>\n' +
     '  <script src="js/promo-window.js?v=' + ADS_VER + '" defer></script>\n' +
     '  <!-- gm-ads:end -->\n';
 }

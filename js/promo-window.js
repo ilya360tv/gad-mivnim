@@ -12,6 +12,9 @@
    ושם נפתח ברוחב מלא בתחתית), כשהמשתמש מזער, וכשהיה מכסה תוכן של העמוד בטעינה. באזור החברים של tenders אחרי כניסה — לא מוצג.
    'מסך מלא' פותח את הפרסומת על כל המסך; Esc / ✕ / הקטנה חוזרים.
    פרסומות של החברה ושל שותפיה בלבד. בלי רשתות פרסום, בלי מעקב, בלי עוגיות, בלי סטטיסטיקה (גרסה 1).
+   תעבורה: הקבצים מוגשים מ-Vercel (media/ads/, המפה ב-js/ads-media.js; פרסומת שעוד לא כווצה — דרך /media/sb/).
+   שום קובץ לא נטען מראש: תמונת פתיחה / תמונה — רק של הפרסומת שעל המסך (ושל הבאה בתור, קטנה); סרטון — רק כשתורו הגיע והנגן
+   נראה בפועל (לשונית פעילה, הנגן בתוך המסך). כשהנגן לא נראה — עוצר, ואחרי 3 שניות גם מפסיק להוריד (וממשיך מאותה שנייה).
    אחסון: sessionStorage gm:ads-state (אותה פרסומת ואותה שנייה במעבר בין עמודים, ובחירת מזעור) / gm:ads-large-shown (העמוד
    הראשון בביקור — לטעינה מוקדמת) / gm:ads-list. הכול פונקציונלי — לא נשלח לשום מקום.
    ========================================================================== */
@@ -26,7 +29,9 @@
 
   var SESSION_KEY = 'gm:ads-large-shown';                          // "כבר נפתח עמוד בביקור הזה" (נקרא גם ב-js/promo-boot.js)
   var ROTATE_MS = 7000;
-  var BUCKET_URL = G.bucket;
+  var BUCKET_URL = G.bucket;                                       // '/media/sb/' (vercel.json → site-ads ב-Supabase)
+  // קובץ הפרסומת: העותק המכווץ ב-Vercel (js/ads-media.js, נוצר ע"י tools/optimize-ads.js) — ואם עוד אין — דרך /media/sb/
+  function fileUrl(p) { var m = window.GM_ADS_MEDIA || {}; return p ? (m[p] ? '/' + m[p] : BUCKET_URL + p) : ''; }
   var STATE_KEY = 'gm:ads-state';
   var FORM_PAGE = /\/(careers|tenders|privacy)(\.html)?$/.test(location.pathname);   // עמודי טפסים / משפטיים — מתחילים ממוזער
   var HOME = document.body && document.body.getAttribute('data-page') === 'hero' ? document.querySelector('.hero-showroom-frame') : null;   // דף הבית: משבצת במקום תמונת האולם
@@ -130,7 +135,7 @@
       var href = safeHref(a.link_url);
       var inner;
       if (a.media_type === 'video') {
-        inner = '<video muted playsinline preload="none" aria-label="' + esc(adName(a.alt_text || a.title)) + '"' + (a.poster_path ? ' poster="' + esc(BUCKET_URL + a.poster_path) + '"' : '') + (multi ? '' : ' loop') + '></video>';
+        inner = '<video muted playsinline preload="none" aria-label="' + esc(adName(a.alt_text || a.title)) + '"' + (multi ? '' : ' loop') + '></video>';
       } else {
         inner = '<img alt="' + esc(adName(a.alt_text || a.title)) + '" decoding="async"' + (i === 0 ? ' fetchpriority="high"' : '') + ' draggable="false">';
       }
@@ -233,19 +238,28 @@
     }
     buildPlayer();
     applyAdLabels();
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (en) {
+        var now = en[en.length - 1].isIntersecting;
+        if (now !== onScreen) { onScreen = now; schedule(); }
+      }, { threshold: 0.15 }).observe(card);
+    }
     if ('MutationObserver' in window) {
       new MutationObserver(applyAdLabels).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
     }
 
-    function mediaSrcOf(i) { return BUCKET_URL + ads[i].media_path; }
-    function ensureLoaded(i, heavy) {
+    function mediaSrcOf(i) { return fileUrl(ads[i].media_path); }
+    // התמונות של פרסומת (תמונת הפתיחה של סרטון / התמונה עצמה). הסרטון עצמו — רק ב-wantVideo(), כשתורו הגיע והנגן נראה
+    function ensureLoaded(i) {
       var a = ads[i], el = slides[i];
       var bg = el.querySelector('.gmpr-bg');
       if (a.media_type === 'video') {
         var v = el.querySelector('video');
-        if (bg && !bg.getAttribute('src') && a.poster_path) { bg.src = BUCKET_URL + a.poster_path; }
-        if (v && !v.getAttribute('src')) { v.preload = heavy ? 'auto' : 'metadata'; v.src = mediaSrcOf(i); }
-        else if (v && heavy) { v.preload = 'auto'; }
+        if (a.poster_path) {
+          var poster = fileUrl(a.poster_path);
+          if (v && !v.getAttribute('poster')) { v.setAttribute('poster', poster); }
+          if (bg && !bg.getAttribute('src')) { bg.src = poster; }
+        }
       } else {
         var im = el.querySelector('img:not(.gmpr-bg)');
         if (im && !im.getAttribute('src')) { im.src = mediaSrcOf(i); }
@@ -254,7 +268,8 @@
     }
 
     /* ---------- הצגת פרסומת + סיבוב ---------- */
-    function visibleNow() { return (state === 'large' || state === 'float' || state === 'inline') && !document.hidden && !gated; }
+    var onScreen = true;                                             // הנגן בתוך המסך (IntersectionObserver); מסך מלא — תמיד
+    function visibleNow() { return (state === 'large' || state === 'float' || state === 'inline') && !document.hidden && !gated && (onScreen || state === 'large'); }
     function applyAdLabels() {
       // בדף הבית toInline() מעביר את הכרטיס אל .hero-showroom-frame (מחוץ ל-root).
       // חיפוש רק ב-root היה מפספס את התג והתוויות — הן נשארו בעברית עד רענון.
@@ -315,16 +330,16 @@
         var link = el.querySelector('a');
         if (link) { link.tabIndex = on ? 0 : -1; }
         var v = el.querySelector('video');
-        if (v && !on) { try { v.pause(); v.currentTime = 0; } catch (e) { /* ignore */ } }
+        if (v && !on) { unload(v, false); }                                    // סרטון שירד מהמסך — מפסיק להוריד
       });
       ensureLoaded(idx);
-      if (multi) { ensureLoaded((idx + 1) % ads.length, firstVisit); }        // טעינה כבדה מראש — רק בעמוד הראשון של הביקור
+      if (multi) { ensureLoaded((idx + 1) % ads.length); }                    // רק התמונה של הבאה בתור (קטנה) — לא הסרטון
       if (resumeT > 0 && ads[idx].media_type === 'video') {                   // המשך מאותה שנייה אחרי מעבר עמוד
         var rv = slides[idx].querySelector('video'), rt = resumeT, ri = idx;
         resumeT = 0;
         pendingT = rt;
         var applyT = function () { if (shownIdx !== ri) { return; } pendingT = 0; try { rv.currentTime = Math.max(0, Math.min(rt, (rv.duration || rt + 1) - 0.5)); } catch (e) { /* ignore */ } };
-        if (rv.readyState > 0) { applyT(); } else { rv.addEventListener('loadedmetadata', applyT, { once: true }); }
+        if (rv.getAttribute('src') && rv.readyState > 0) { applyT(); } else { rv.addEventListener('loadedmetadata', applyT, { once: true }); }
       } else if (resumeT > 0) {                                                // תמונה: ממשיכים את אותן 7 שניות
         elapsed = Math.max(0, Math.min(ROTATE_MS - 500, resumeT * 1000));
         resumeT = 0;
@@ -341,13 +356,43 @@
         if (multi) { next(); } else { elapsed = 0; runStart = 0; schedule(); }
       }, wait);
     }
+    // סרטון: מורידים רק עכשיו (תורו הגיע והנגן נראה). אחרי unload — ממשיכים מאותה שנייה
+    function wantVideo(v) {
+      if (v.getAttribute('src')) { return; }
+      var at = +v.getAttribute('data-at') || 0;
+      v.removeAttribute('data-at');
+      v.preload = 'auto';
+      v.src = mediaSrcOf(idx);
+      if (at > 0) {
+        var seek = function () { try { if (v.currentTime < at - 0.5) { v.currentTime = Math.min(at, (v.duration || at + 1) - 0.3); } } catch (e) { /* ignore */ } };
+        v.addEventListener('loadedmetadata', seek, { once: true });
+        v.addEventListener('canplaythrough', seek, { once: true });        // שרת בלי Range: אפשר לקפוץ רק אחרי שהקובץ ירד
+      }
+    }
+    // עצירה + הפסקת ההורדה (keep = לזכור את השנייה, כדי להמשיך ממנה)
+    function unload(v, keep) {
+      try { v.pause(); } catch (e) { /* ignore */ }
+      if (!v.getAttribute('src')) { if (!keep) { v.removeAttribute('data-at'); } return; }
+      if (keep && v.currentTime > 0) { v.setAttribute('data-at', String(v.currentTime)); } else { v.removeAttribute('data-at'); }
+      v.removeAttribute('src');
+      try { v.load(); } catch (e) { /* ignore */ }
+    }
+    var parkTimer = 0;
     function schedule() {
       clearTimeout(timer);
+      clearTimeout(parkTimer);
       if (runStart) { elapsed = Math.min(ROTATE_MS, elapsed + Date.now() - runStart); runStart = 0; }
       var v = slides[idx].querySelector('video');
-      if (!visibleNow()) { if (v) { v.pause(); } return; }
+      if (!visibleNow()) {
+        if (v) {
+          v.pause();
+          parkTimer = setTimeout(function () { if (!visibleNow() && slides[idx].querySelector('video') === v) { unload(v, true); } }, 3000);
+        }
+        return;
+      }
       if (v) {
         if (paused) { v.pause(); return; }
+        wantVideo(v);
         var p = v.play();
         var mine = idx;
         if (p && p.catch) { p.catch(function () { if (multi && !paused && idx === mine) { clearTimeout(timer); stillMode = true; runStill(); } }); }
@@ -600,7 +645,7 @@
       if (gated) {
         if (state === 'large') { setInert(false); }
         clearTimeout(timer);
-        slides.forEach(function (el) { var v = el.querySelector('video'); if (v) { v.pause(); } });
+        slides.forEach(function (el) { var v = el.querySelector('video'); if (v) { unload(v, true); } });
       } else { schedule(); }
     }
     if (members && window.MutationObserver) { new MutationObserver(applyGate).observe(members, { attributes: true, attributeFilter: ['hidden'] }); }
@@ -613,8 +658,7 @@
       for (var k = 0; k < ads.length; k++) { if (ads[k].id === saved0.adId) { idx = k; resumeT = +saved0.t || 0; break; } }
     }
     updatePauseBtn();
-    ensureLoaded(idx, firstVisit);
-    if (firstVisit) { for (var fv = 0; fv < ads.length; fv++) { if (ads[fv].media_type === 'video') { ensureLoaded(fv, true); break; } } }   // הסרטון הראשון מתחיל להיטען בזמן שהתמונה מוצגת
+    ensureLoaded(idx);
     if (INLINE) {
       // המדידה מתעדכנת אחרי טעינת גופן המכחול, אחרי הטעינה (ושוב כעבור חצי שנייה), בכל שינוי של השורה ובשינוי גודל / שפה
       var loaded = function () { applyGeo(); setTimeout(applyGeo, 500); };
