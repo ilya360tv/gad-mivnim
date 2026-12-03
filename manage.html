@@ -12,14 +12,14 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;700;900&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="css/admin.css?v=22">
+  <link rel="stylesheet" href="css/admin.css?v=23">
 </head>
 <body>
 
   <!-- ===== כניסה (Supabase Auth: אימייל + סיסמה) ===== -->
   <main class="adm-login" id="mgLogin" hidden>
     <form class="adm-card adm-login-card" id="mgLoginForm" novalidate autocomplete="off">
-      <img src="images/gad_mivnim_logo.svg" alt="GAD MIVNIM" class="adm-login-logo" width="88" height="88">
+      <img src="images/gad_mivnim_logo.svg" alt="GAD MIVNIM" class="adm-login-logo" width="72" height="72">
       <h1 class="adm-login-title">כניסת צוות</h1>
       <div class="adm-field" data-fe-host>
         <label for="mgUser">אימייל</label>
@@ -71,7 +71,7 @@
   </main>
 
   <!-- ===== בחירת אזור ===== -->
-  <main class="adm-login" id="mgChoose" hidden>
+  <main class="adm-login mg-login" id="mgChoose" hidden>
     <div class="adm-card adm-login-card mg-card">
       <img src="images/gad_mivnim_logo.svg" alt="GAD MIVNIM" class="adm-login-logo" width="88" height="88">
       <h1 class="adm-login-title" id="mgChooseTitle" tabindex="-1">לאן נכנסים?</h1>
@@ -79,9 +79,9 @@
       <nav class="mg-choices" aria-label="בחירת אזור">
         <a class="mg-choice" id="mgToContent" href="content.html" hidden><strong>מערכת ניהול אתר הבית</strong><span>טקסטים, תמונות, פודקאסט, פרויקטים, פרסומות</span></a>
         <a class="mg-choice" id="mgToAdmin" href="admin.html" hidden><strong>מערכת ניהול קבלנים</strong><span>קבלנים, בקשות הצטרפות, מכרזים, משתמשים</span></a>
+        <a class="mg-choice" id="mgToInquiries" href="inquiries.html" hidden><strong>מערכת ניהול פניות <span class="adm-badge" id="mgInqBadge" hidden></span></strong><span>פניות מטופס שירות לקוחות</span></a>
+        <a class="mg-choice" id="mgToQuotes" href="quotes.html" hidden><strong>מערכת הצעות מחיר</strong><span>הצעות מחיר והזמנות עבודה ללקוחות, הדפסה <span style="white-space:nowrap">ו-PDF</span></span></a>
         <a class="mg-choice" id="mgToConsultantPricing" href="consultant-pricing.html" hidden><strong>מחירון יועצים</strong><span>עדכון מחירי הייעוץ באתר</span></a>
-        <a class="mg-choice" id="mgToInquiries" href="inquiries.html" hidden><strong>מערכת ניהול פניות <span class="adm-badge" id="mgInqBadge" hidden></span></strong><span>פניות מטופס שירות לקוחות</span></a>
-        <a class="mg-choice" id="mgToQuotes" href="quotes.html" hidden><strong>מערכת הצעות מחיר</strong><span>הצעות מחיר והזמנות עבודה ללקוחות, הדפסה ו-PDF</span></a>
       </nav>
       <button type="button" class="adm-btn adm-btn-ghost adm-btn-block" data-logout>יציאה</button>
     </div>
@@ -100,6 +100,6 @@
   <script src="js/data-store.js?v=20261203q"></script>
   <script src="js/form-errors.js?v=2"></script>
   <script src="js/password-eye.js?v=1"></script>
-  <script src="js/manage.js?v=5"></script>
+  <script src="js/manage.js?v=6"></script>
 </body>
 </html>

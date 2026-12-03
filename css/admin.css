@@ -613,11 +613,24 @@ input[type="date"].adm-input { color-scheme: dark; }
 
 /* ===== manage.html: בחירת אזור ===== */
 .adm-login-card a.adm-btn { text-align: center; justify-content: center; text-decoration: none; }
-.mg-card { max-width: 560px; width: 100%; }
-.mg-choices { display: grid; gap: 14px; margin: 8px 0; width: 100%; }
-.mg-choice { display: flex; flex-direction: column; gap: 4px; min-height: 108px; justify-content: center; padding: 18px 22px; text-align: center; text-decoration: none; color: #0a0c0e; background: var(--lb); border-radius: 18px; }
-.mg-choice strong { font-size: 1.5rem; font-weight: 900; }
-.mg-choice span { font-size: .92rem; }
+.mg-card { max-width: 900px; width: 100%; }
+/* כל הכפתורים במסך אחד בלי גלילה (גם 1280×720): 2 עמודות, כרטיסים נמוכים, לוגו וכותרת קטנים */
+.mg-login { padding-block: 16px; }
+.mg-card.adm-login-card { gap: 12px; padding: 20px 24px; }
+.mg-card .adm-login-logo { width: 72px; height: 72px; }
+.mg-card .adm-login-title { font-size: 1.2rem; line-height: 1.2; }
+.mg-card .adm-note { font-size: .8rem; margin-top: -6px; }
+.mg-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 0; width: 100%; }
+.mg-choice { display: flex; flex-direction: column; gap: 4px; min-height: 110px; justify-content: center; padding: 12px 20px; text-align: center; text-decoration: none; color: #0a0c0e; background: var(--lb); border-radius: 18px; }
+.mg-choice.mg-wide { grid-column: 1 / -1; }
+.mg-choice strong { font-size: 24px; font-weight: 900; line-height: 1.2; }
+.mg-choice span { font-size: 15px; line-height: 1.3; }
+@media (max-width: 600px) {
+  .mg-choices { grid-template-columns: 1fr; gap: 12px; }
+  .mg-choice { min-height: 84px; padding: 10px 16px; }
+  .mg-choice strong { font-size: 20px; }
+  .mg-choice span { font-size: 14px; }
+}
 .mg-choice:hover { filter: brightness(1.08); }
 .mg-choice:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 

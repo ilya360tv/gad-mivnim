@@ -47,6 +47,8 @@
       link('mgToConsultantPricing', 'consultant-pricing.html', admin);
       link('mgToInquiries', 'inquiries.html', access.level !== 'none');
       link('mgToQuotes', 'quotes.html', quotes.level !== 'none');
+      // מספר אי-זוגי של כפתורים: האחרון תופס את שתי העמודות
+      allowed.forEach(function (id, i) { $(id).classList.toggle('mg-wide', allowed.length % 2 === 1 && i === allowed.length - 1); });
       if (!allowed.length) { showOnly('denied'); $('mgDeniedTitle').focus(); return; }
       if (allowed.length === 1) { location.replace($(allowed[0]).getAttribute('href')); return; }    // אפשרות אחת — ישר לשם
       $('mgWho').textContent = p.email || '';
