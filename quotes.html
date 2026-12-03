@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>מערכת הצעות מחיר | GAD MIVNIM</title>
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#0b0d10">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/admin.css?v=22">
+  <link rel="stylesheet" href="css/quotes.css?v=1">
+</head>
+<body>
+
+  <!-- ===== בדיקת הרשאה / תקלה (הכניסה עצמה בדף manage.html) ===== -->
+  <main class="adm-login" id="qState">
+    <div class="adm-card adm-login-card">
+      <p class="adm-empty" id="qLoading" role="status">בודק הרשאות…</p>
+      <div id="qError" hidden>
+        <p class="adm-error" role="alert">לא הצלחנו לבדוק את ההרשאה. בדקו את החיבור לאינטרנט ונסו שוב.</p>
+        <button type="button" class="adm-btn adm-btn-primary adm-btn-block" id="qRetry">ניסיון חוזר</button>
+      </div>
+      <div id="qDenied" hidden>
+        <h1 class="adm-login-title" id="qDeniedTitle" tabindex="-1">אין לך הרשאה</h1>
+        <p class="adm-note">לחשבון הזה אין גישה למערכת הצעות המחיר. את הגישה קובע בעל המערכת.</p>
+        <a href="manage.html" class="adm-btn adm-btn-primary adm-btn-block">החלפת אזור ⇄</a>
+        <button type="button" class="adm-btn adm-btn-ghost adm-btn-block" id="qDeniedOut">יציאה</button>
+      </div>
+      <noscript><p>יש להפעיל JavaScript כדי לעבוד עם הצעות המחיר.</p></noscript>
+    </div>
+  </main>
+
+  <!-- ===== מערכת הצעות מחיר ===== -->
+  <div class="q-app" id="qApp" hidden>
+    <header class="adm-top">
+      <div class="adm-brand">
+        <img src="images/gad_mivnim_logo.svg" alt="" width="44" height="44">
+        <div>
+          <strong>GAD MIVNIM</strong>
+          <h1 class="adm-view-title" id="qTitle" tabindex="-1">מערכת הצעות מחיר</h1>
+        </div>
+      </div>
+      <div class="adm-top-actions">
+        <span class="q-save" id="qSave" role="status" aria-live="polite"></span>
+        <a href="manage.html" class="adm-btn adm-btn-ghost adm-btn-sm">החלפת אזור ⇄</a>
+        <button type="button" class="adm-btn adm-btn-ghost adm-btn-sm" id="qLogout">יציאה</button>
+      </div>
+    </header>
+    <p class="q-viewonly" id="qViewOnly" role="status" hidden>מצב צפייה בלבד — אפשר לעיין ולהדפיס, בלי לשנות</p>
+
+    <main class="q-main">
+      <!-- רשימת ההצעות -->
+      <section id="qList" aria-labelledby="qTitle"></section>
+      <!-- הצעה פתוחה: עורך + תצוגת המסמך -->
+      <section id="qEdit" hidden></section>
+    </main>
+  </div>
+
+  <input type="file" id="qLogoFile" accept="image/*" hidden>
+  <input type="file" id="qImportFile" accept=".json,application/json" hidden>
+  <p class="adm-toast" id="admToast" role="status" aria-live="polite"></p>
+
+  <script src="js/supabase-config.js?v=1"></script>
+  <script src="js/data-store.js?v=20261203q"></script>
+  <script src="js/quotes.js?v=1"></script>
+</body>
+</html>

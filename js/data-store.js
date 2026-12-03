@@ -765,6 +765,7 @@
     list: function () { return callApi('/api/upload-url', { action: 'editors-list' }); },
     create: function (email, role, password, inquiriesAccess) { return callApi('/api/upload-url', { action: 'editors-create', email: email, role: role, password: password, inquiriesAccess: inquiriesAccess || 'none' }); },
     setInquiries: function (id, level) { return callApi('/api/upload-url', { action: 'editors-inquiries', id: id, level: level }); },
+    setQuotes: function (id, level) { return callApi('/api/upload-url', { action: 'editors-quotes', id: id, level: level }); },
     setPassword: function (id, password) { return callApi('/api/upload-url', { action: 'editors-password', id: id, password: password }); },
     set: function (id, status) { return callApi('/api/upload-url', { action: 'editors-set', id: id, status: status }); },
     remove: function (id) { return callApi('/api/upload-url', { action: 'editors-remove', id: id }); }
@@ -902,8 +903,46 @@
     }
   };
 
+
+  /* ---------- מערכת הצעות מחיר (quotes.html). ההרשאה profiles.quotes_access נאכפת במסד (RLS):
+     view — צפייה והדפסה; manage — יצירה, עריכה, שכפול, העברה לסל ושחזור; מחיקה לצמיתות — בעל המערכת בלבד.
+     doc = שדות המסמך ({ quote, company }), items = הפרקים והסעיפים. עמודות הרשימה והסכומים — המסד ממלא לבד. ---------- */
+  var QUOTE_LIST = 'id, number, created_at, updated_at, created_by, inquiry_id, legacy_id, status, deleted_at, doc_number, quote_date, client_name, client_address, site_address, phone, mobile, email, subtotal, vat, total';
+  var quotes = {
+    access: function () {
+      return client().then(function (sb) { return sb.rpc('my_quote_access').then(unwrap).then(function (a) { return { level: a && a.level || 'none', owner: !!(a && a.owner) }; }); });
+    },
+    list: function () {
+      return client().then(function (sb) {
+        var all = [];
+        var next = function (from) {
+          return sb.from('quotes').select(QUOTE_LIST).order('number', { ascending: false }).range(from, from + 999).then(unwrap).then(function (rows) {
+            all = all.concat(rows || []);
+            return rows && rows.length === 1000 ? next(from + 1000) : all;
+          });
+        };
+        return next(0);
+      });
+    },
+    get: function (id) { return client().then(function (sb) { return sb.from('quotes').select('*').eq('id', id).single().then(unwrap); }); },
+    create: function (row) { return client().then(function (sb) { return sb.from('quotes').insert(row).select(QUOTE_LIST + ', doc, items').single().then(unwrap); }); },
+    // שורות מהמערכת הישנה: legacy_id ייחודי — מה שכבר יובא מדולג
+    importMany: function (rows) {
+      return client().then(function (sb) { return sb.from('quotes').upsert(rows, { onConflict: 'legacy_id', ignoreDuplicates: true }).select('id').then(unwrap).then(function (r) { return (r || []).length; }); });
+    },
+    update: function (id, patch) {
+      return client().then(function (sb) { return sb.from('quotes').update(patch).eq('id', id).select(QUOTE_LIST).then(unwrap).then(function (rows) { touched(rows); return rows[0]; }); });
+    },
+    remove: function (id) { return client().then(function (sb) { return sb.from('quotes').delete().eq('id', id).select('id').then(unwrap).then(touched); }); },
+    settings: function () { return client().then(function (sb) { return sb.from('quote_settings').select('logo').eq('id', 1).maybeSingle().then(unwrap).then(function (r) { return { logo: r && r.logo || '' }; }); }); },
+    saveLogo: function (logo) {
+      return client().then(function (sb) { return sb.from('quote_settings').update({ logo: logo || '' }).eq('id', 1).select('id').then(unwrap).then(touched); });
+    },
+    inquiry: function (id) { return client().then(function (sb) { return sb.from('inquiries').select('id, number, first_name, last_name, phone, email, city, street, building, floor, apartment, contact_person, contact_role, message').eq('id', id).maybeSingle().then(unwrap); }); }
+  };
+
   window.dataStore = {
-    inquiries: inquiries,
+    inquiries: inquiries, quotes: quotes,
     FIELDS: FIELDS, TENDER_FIELDS: TENDER_FIELDS, GENERAL: GENERAL, MAX_FIELDS: MAX_FIELDS, MAX_FILE: MAX_FILE,
     fieldByName: function (name) { return FIELDS.filter(function (f) { return f.name === name; })[0] || null; },
     fieldsOf: fieldsOf, isGeneral: isGeneral, normalizeFields: normalizeFields,

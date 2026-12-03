@@ -444,6 +444,7 @@
             '<a class="adm-btn adm-btn-primary" data-iqlink="call" href="tel:' + esc(q.phone) + '">התקשרות</a>' +
             '<a class="adm-btn" data-iqlink="whatsapp" href="' + esc(waLink(q.phone)) + '" target="_blank" rel="noopener noreferrer">וואטסאפ</a>' +
             '<a class="adm-btn" data-iqlink="email" href="mailto:' + esc(encodeURIComponent(q.email).replace('%40', '@')) + '?subject=' + encodeURIComponent('פנייה #' + q.number + ' – GAD MIVNIM') + '">מייל</a>' +
+            (ctx.canQuote && ctx.canQuote() ? '<a class="adm-btn" href="quotes.html?inquiry=' + encodeURIComponent(q.id) + '">יצירת הצעת מחיר</a>' : '') +
           '</div>' +
           '<div class="adm-inqd-set">' +
             '<div class="adm-field"><label for="iqdStatus">סטטוס</label><select id="iqdStatus" data-set="status">' + choice(STATUS, q.status) + '</select></div>' +

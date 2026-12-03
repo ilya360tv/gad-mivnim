@@ -1,0 +1,214 @@
+/* ==========================================================================
+   GAD MIVNIM — quotes.css: "מערכת הצעות מחיר" (quotes.html)
+   המסך — באותו מראה כהה של אזור המנהלים (css/admin.css). המסמך המודפס (.qsheet) — זהה למערכת הקודמת
+   (gad-quotes, תבנית ה-Word של החברה): אותם גופנים, מידות, קווים ו-@page. רק התחילית .qsheet נוספה, ו-var(--ink) של
+   המסמך נקרא כאן --qink (כי --ink ב-admin.css הוא לבן). :where(.qsheet) שומר על אותה עדיפות CSS כמו במקור
+   (שם ".doc p" גובר על ".d-h" וכו') — כך המרווחים יוצאים בדיוק אותו דבר.
+   ========================================================================== */
+
+/* ---------------- מסך: מעטפת ---------------- */
+.q-app { min-height: 100vh; display: flex; flex-direction: column; }
+.q-save { font-size: .9rem; color: var(--ok); white-space: nowrap; min-width: 7.5em; text-align: center; }
+.q-save.is-busy { color: var(--muted); }
+.q-save.is-bad { color: var(--bad); }
+.q-viewonly { margin: 0 auto; padding: .4rem 1rem; color: var(--warn); font-size: .9rem; text-align: center; }
+.q-main { flex: 1; width: 100%; max-width: 1500px; margin: 0 auto; padding: 1rem; }
+
+/* ---------------- רשימת ההצעות ---------------- */
+.q-toolbar { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; margin-bottom: 1rem; }
+.q-toolbar .adm-input { width: auto; min-width: 0; }
+.q-search { flex: 1 1 240px; }
+.q-toolbar .q-spacer { flex: 1; }
+.q-import { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; justify-content: space-between; margin-bottom: 1rem; padding: .8rem 1rem; }
+.q-import p { margin: 0; }
+.q-table td, .q-table th { vertical-align: middle; }
+.q-table .q-num { font-weight: 700; white-space: nowrap; }
+.q-table .q-money { white-space: nowrap; direction: ltr; text-align: right; unicode-bidi: isolate; }
+.q-table tr[data-open] { cursor: pointer; }
+.q-table tr[data-open]:hover td { background: rgba(56, 189, 248, .06); }
+.q-table .q-acts { display: flex; gap: .35rem; flex-wrap: wrap; justify-content: flex-end; }
+.q-st { display: inline-block; padding: .15rem .6rem; border-radius: 999px; font-size: .82rem; font-weight: 700; white-space: nowrap; border: 1px solid; }
+.q-st-draft { color: #cbd5e1; border-color: #475569; }
+.q-st-sent { color: var(--lb); border-color: rgba(56, 189, 248, .5); }
+.q-st-approved { color: var(--ok); border-color: rgba(94, 234, 212, .5); }
+.q-st-rejected { color: var(--bad); border-color: rgba(252, 165, 165, .5); }
+.q-cards { display: none; }
+@media (max-width: 760px) {
+  .q-tablewrap { display: none; }
+  .q-cards { display: grid; gap: .6rem; list-style: none; padding: 0; margin: 0; }
+  .q-cardrow { padding: .8rem 1rem; display: grid; gap: .35rem; }
+  .q-cardrow .q-line { display: flex; justify-content: space-between; gap: .5rem; align-items: center; }
+  .q-cardrow .q-acts { display: flex; gap: .35rem; flex-wrap: wrap; }
+  .q-cardrow .adm-btn { min-height: 44px; }
+}
+
+/* ---------------- עורך ---------------- */
+.q-editbar { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; margin-bottom: .8rem; }
+.q-editbar h2 { font-size: 1.15rem; color: #fff; margin: 0 .4rem; }
+.q-editbar .q-spacer { flex: 1; }
+.q-editbar .adm-input { width: auto; }
+.q-layout { display: grid; grid-template-columns: minmax(400px, 600px) 1fr; gap: 1rem; align-items: start; }
+.q-editor { min-width: 0; }
+.q-editor fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.q-preview { position: sticky; top: .5rem; max-height: calc(100vh - 1rem); overflow: auto; padding: 1rem; border-radius: 14px; background: #2a2f36; }
+.q-preview-title { text-align: center; color: var(--muted); margin: 0 0 .75rem; font-size: .9rem; }
+@media (max-width: 1100px) {
+  .q-layout { grid-template-columns: 1fr; }
+  .q-preview { position: static; max-height: none; overflow-x: auto; padding: .5rem; }
+}
+
+.q-intro { background: var(--lb-bg); border: 1px solid rgba(56, 189, 248, .3); border-radius: 12px; padding: .8rem 1rem; margin-bottom: 1rem; line-height: 1.6; }
+.q-step { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; margin: 0 0 1rem; padding: 1rem; }
+.q-step h3 { display: flex; align-items: center; gap: .6rem; margin: 0 0 .9rem; font-size: 1.15rem; color: #fff; }
+.q-step h3 .n { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--lb); color: #06121a; font-size: 1rem; flex: none; }
+.q-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem .9rem; }
+.q-grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: .75rem .9rem; }
+.q-span { grid-column: 1 / -1; }
+@media (max-width: 520px) { .q-grid2, .q-grid3 { grid-template-columns: 1fr; } }
+.q-editor label.q-f { display: flex; flex-direction: column; gap: .3rem; font-size: .92rem; font-weight: 700; color: #fff; min-width: 0; }
+.q-editor input, .q-editor textarea, .q-editor select {
+  width: 100%; min-height: 44px; padding: .55rem .7rem; border: 1px solid var(--line); border-radius: 10px;
+  background: var(--field); color: var(--ink-soft); font-size: 16px; font-weight: 400;
+}
+.q-editor textarea { resize: vertical; line-height: 1.5; min-height: 44px; }
+.q-editor input:focus, .q-editor textarea:focus, .q-editor select:focus { outline: none; border-color: var(--lb); box-shadow: 0 0 0 3px var(--lb-glow); }
+.q-editor input:disabled, .q-editor textarea:disabled, .q-editor select:disabled { opacity: .85; cursor: default; }
+.q-hint { font-size: .88rem; color: var(--muted); margin: .4rem 0 0; font-weight: 400; }
+.q-chapter { border: 1px solid rgba(56, 189, 248, .35); border-radius: 12px; margin-bottom: 1rem; background: var(--bg-2); }
+.q-chapter-head { display: flex; gap: .6rem; align-items: center; padding: .75rem; border-bottom: 1px solid var(--line); }
+.q-chapter-head .num { font-weight: 700; white-space: nowrap; color: var(--lb); }
+.q-chapter-head input { flex: 1; font-weight: 700; }
+.q-item { background: var(--surface); margin: .75rem; padding: .75rem; border: 1px solid var(--line); border-radius: 10px; }
+.q-item-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: .5rem; gap: .5rem; }
+.q-item-top .code { font-weight: 700; color: var(--muted); font-size: .9rem; }
+.q-item .row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: .6rem; margin-top: .6rem; }
+@media (max-width: 420px) { .q-item .row { grid-template-columns: 1fr 1fr; } }
+.q-item .tot { margin-top: .6rem; font-size: 1.05rem; font-weight: 700; text-align: left; color: #fff; }
+.q-editor label.q-check { flex-direction: row; align-items: center; gap: .5rem; font-weight: 400; margin-top: .6rem; min-height: 44px; }
+.q-editor label.q-check input { width: 22px; height: 22px; min-height: 0; flex: none; accent-color: var(--lb); }
+.q-chapter-foot { padding: 0 .75rem .75rem; display: flex; gap: .6rem; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.q-chapter-foot .csum { font-weight: 700; color: #fff; }
+.q-add { width: 100%; border: 2px dashed rgba(56, 189, 248, .5) !important; color: var(--lb) !important; background: transparent !important; }
+.q-totals { border-radius: 10px; overflow: hidden; border: 1px solid var(--line); margin-top: 1rem; }
+.q-totals div { display: flex; justify-content: space-between; padding: .6rem .9rem; background: var(--bg-2); }
+.q-totals div.final { background: var(--lb); color: #06121a; font-size: 1.15rem; font-weight: 700; }
+.q-finish { text-align: center; }
+.q-finish p { margin: 0 0 .9rem; line-height: 1.6; }
+details.q-adv { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: .75rem 1rem; margin-bottom: 1rem; }
+details.q-adv summary { cursor: pointer; font-weight: 700; color: var(--ink-soft); min-height: 32px; }
+details.q-adv h4 { font-size: 1rem; margin: 1.1rem 0 .6rem; color: var(--lb); }
+.q-btnrow { display: flex; flex-wrap: wrap; gap: .6rem; }
+.q-logo-box { display: flex; align-items: center; gap: .9rem; flex-wrap: wrap; padding: .75rem; border: 2px dashed rgba(56, 189, 248, .45); border-radius: 10px; }
+.q-logo-box img { max-height: 60px; max-width: 180px; background: #fff; border-radius: 6px; padding: 4px; }
+.q-gap { height: .6rem; }
+
+/* ---------------- המסמך (זהה למערכת הקודמת) ---------------- */
+.qsheet {
+  --qink: #333333;
+  --doc-font: "Guttman Kav-Light", "Guttman Kav", "Courier New", monospace;
+  --doc-title: "Guttman Haim", "Guttman Aharoni", "Aharoni", Arial, sans-serif;
+  box-sizing: border-box;
+  width: 210mm; margin: 0 auto; background: #fff; box-shadow: 0 2px 12px rgba(0, 0, 0, .15);
+  padding: 24mm 9.5mm 15mm; color: #000; font-family: var(--doc-font); font-size: 10pt; line-height: 1.25;
+}
+.qsheet * { box-sizing: border-box; }
+.qsheet p { margin: 0; }
+.qsheet table { border-collapse: collapse; width: 100%; table-layout: fixed; }
+.qsheet td { padding: 0 1.9mm; vertical-align: top; overflow-wrap: anywhere; }
+:where(.qsheet) .d-topline { border-top: 1pt solid #006699; margin-bottom: 2mm; }
+:where(.qsheet) .d-logo { display: flex; margin: -10mm 0 3mm; }
+:where(.qsheet) .d-logo img { display: block; max-width: 80mm; object-fit: contain; }
+:where(.qsheet) .d-title { display: flex; align-items: baseline; gap: 3mm; }
+:where(.qsheet) .d-title .big { font-family: var(--doc-title); font-weight: 700; font-size: 18pt; }
+:where(.qsheet) .d-title .no { font-weight: 700; font-size: 12pt; }
+:where(.qsheet) .d-meta { text-align: left; margin: 3mm 9mm 0 0; padding-left: 9mm; }
+:where(.qsheet) .d-meta div { margin-bottom: 6mm; }
+:where(.qsheet) .d-meta .copy { font-weight: 700; font-size: 11pt; }
+:where(.qsheet) .d-client { border: 1pt solid var(--qink); }
+:where(.qsheet) .d-client td { height: 5.2mm; vertical-align: middle; padding: 0 1.2mm; }
+:where(.qsheet) .d-client .lbl { white-space: nowrap; }
+:where(.qsheet) .d-client .bar { background: var(--qink); padding: 0; }
+:where(.qsheet) .d-client .lbl { font-weight: 700; font-size: 10.5pt; }
+:where(.qsheet) .d-client .lbl.big { font-size: 11.5pt; }
+:where(.qsheet) .d-client .val { border-bottom: .75pt dotted var(--qink); font-size: 10pt; }
+:where(.qsheet) .d-client .val.last { border-bottom: 0; }
+:where(.qsheet) .d-client .sep { border-left: 1pt solid var(--qink); }
+:where(.qsheet) .d-client .desc { border-top: 1pt solid var(--qink); vertical-align: top; padding-top: 1mm; border-left: 1pt solid var(--qink); }
+:where(.qsheet) .d-client .desclbl { border-top: 1pt solid var(--qink); }
+:where(.qsheet) .d-body { margin-top: 5mm; line-height: 150%; }
+:where(.qsheet) .d-h { font-weight: 700; text-decoration: underline; margin-top: 2mm; }
+:where(.qsheet) .d-chk { margin-right: 6.35mm; text-indent: -6.35mm; margin-top: 3mm; margin-bottom: 3mm; }
+:where(.qsheet) .d-chk .box { display: inline-block; width: 6.35mm; text-indent: 0; font-family: "Segoe UI Symbol", Arial; font-size: 10pt; }
+:where(.qsheet) .d-pay p { margin-bottom: 3mm; }
+:where(.qsheet) .d-notes { margin-top: 6mm; }
+:where(.qsheet) .d-notes ol { list-style: none; margin: 2mm 0 0; padding: 0; font-size: 9pt; line-height: 1.35; }
+:where(.qsheet) .d-notes li { display: flex; gap: 1.5mm; text-align: justify; }
+:where(.qsheet) .d-notes li .l { font-weight: 700; min-width: 5mm; }
+:where(.qsheet) .d-notes li.sub .l { font-family: "Segoe UI Symbol", Arial; font-weight: 400; }
+:where(.qsheet) .d-scope { font-weight: 700; margin-top: 5mm; }
+:where(.qsheet) .d-close { display: flex; justify-content: flex-end; padding-left: 16mm; margin-top: 1mm; }
+:where(.qsheet) .d-close .inner { text-align: right; }
+:where(.qsheet) .d-close .regards { font-family: var(--doc-title); font-weight: 700; font-size: 14pt; }
+:where(.qsheet) .d-close .co { font-family: "Times New Roman", serif; font-size: 6pt; letter-spacing: 1.2pt; margin-right: -2mm; }
+:where(.qsheet) .d-rule { border-top: 1pt solid var(--qink); margin: 1mm 0 2mm; }
+:where(.qsheet) .d-annex { font-weight: 700; font-size: 9pt; }
+:where(.qsheet) .d-annex-sub { text-align: center; margin: 2mm 0 5mm; }
+:where(.qsheet) .boq { border: 1pt solid var(--qink); }
+:where(.qsheet) .boq td { border-left: .5pt solid var(--qink); border-right: .5pt solid var(--qink); vertical-align: bottom; height: 5mm; }
+:where(.qsheet) .boq td.code, :where(.qsheet) .boq td.desc { vertical-align: top; }
+:where(.qsheet) .boq td.code { font-size: 9.5pt; white-space: nowrap; padding: 0 1mm; }
+:where(.qsheet) .boq td.num, :where(.qsheet) .summary td.num { white-space: nowrap; padding: 0 1mm; }
+:where(.qsheet) .boq tr.head td { font-weight: 700; font-size: 9pt; border-bottom: 1pt solid var(--qink); vertical-align: middle; }
+:where(.qsheet) .boq tr.chhead td { border-top: 1pt solid var(--qink); border-bottom: 1pt solid var(--qink); font-weight: 700; }
+:where(.qsheet) .boq tr.it td { border-bottom: .5pt dotted var(--qink); padding-top: .6mm; padding-bottom: .6mm; }
+:where(.qsheet) .boq tr.it td.desc { font-size: 9pt; line-height: 1.55; }
+:where(.qsheet) .boq tr.chsum td { border-top: 1pt solid var(--qink); border-bottom: 1pt solid var(--qink); font-weight: 700; vertical-align: top; font-family: Arial, sans-serif; }
+:where(.qsheet) .boq tr.chsum td.desc { font-family: var(--doc-font); }
+:where(.qsheet) .boq tr.gap td { background: #E6E6E6; height: 1.6mm; border-bottom: 1pt solid var(--qink); padding: 0; }
+:where(.qsheet) .boq tr.blank td { height: 4mm; }
+:where(.qsheet) .boq tr.blank.tall td { height: 16mm; border-bottom: 0; }
+:where(.qsheet) .boq .b { font-weight: 700; }
+:where(.qsheet) .boq tr { break-inside: avoid; page-break-inside: avoid; }
+:where(.qsheet) .d-transfer { text-align: center; font-weight: 700; margin: 4mm 0 0; }
+:where(.qsheet) .sum-wrap { margin-top: 12mm; }
+:where(.qsheet) .summary { border: 1.5pt solid var(--qink); }
+:where(.qsheet) .summary td { border-left: .5pt solid var(--qink); border-right: .5pt solid var(--qink); vertical-align: middle; }
+:where(.qsheet) .summary tr.stitle td { text-align: center; font-size: 11pt; height: 10mm; border-bottom: 1pt solid var(--qink); }
+:where(.qsheet) .summary tr.head td { font-weight: 700; font-size: 9pt; height: 5.5mm; border-bottom: .5pt solid var(--qink); }
+:where(.qsheet) .summary tr.sgap td { height: 2.6mm; background: #F3F3F3; padding: 0; border-bottom: .5pt solid var(--qink); }
+:where(.qsheet) .summary tr.srow td { height: 5.5mm; font-weight: 700; border-top: .5pt double var(--qink); border-bottom: 2.25pt double var(--qink); font-family: Arial, sans-serif; }
+:where(.qsheet) .summary tr.srow td.t { font-family: var(--doc-font); }
+:where(.qsheet) .summary tr.tot td { height: 5.2mm; border-left: 0; border-right: 0; }
+:where(.qsheet) .summary tr.tot.first td { border-top: 1pt solid var(--qink); }
+:where(.qsheet) .summary tr.tot td.eq { overflow: hidden; white-space: nowrap; letter-spacing: -.4pt; font-family: "Courier New", monospace; }
+:where(.qsheet) .summary tr.tot td.v { border-right: .5pt solid var(--qink); border-bottom: .5pt dotted var(--qink); font-family: "Courier New", monospace; font-size: 11pt; }
+:where(.qsheet) .summary tr.tot.last td.v { border-bottom: 0; }
+:where(.qsheet) .mini { width: 113.5mm !important; margin-right: 0; border: 1.5pt solid var(--qink); border-top: 0; }
+:where(.qsheet) .mini td { height: 5.6mm; vertical-align: middle; }
+:where(.qsheet) .mini td.ml { font-weight: 700; font-size: 11pt; border-left: 1pt solid var(--qink); width: 26mm; }
+:where(.qsheet) .mini td.mv { border-bottom: .5pt dotted var(--qink); }
+:where(.qsheet) .mini tr:last-child td.mv { border-bottom: 0; }
+:where(.qsheet) .sigs { break-inside: avoid; page-break-inside: avoid; }
+:where(.qsheet) .sig-date { text-align: center; margin-top: 16mm; }
+:where(.qsheet) .sig-date .line { margin-top: 5mm; }
+:where(.qsheet) .sig-row { display: flex; justify-content: space-between; margin-top: 12mm; padding: 0 8mm; }
+:where(.qsheet) .sig-row .s { width: 68mm; text-align: center; }
+:where(.qsheet) .sig-row .s .line { border-top: .75pt solid #000; margin-bottom: 1mm; }
+:where(.qsheet) .sig-row .tiny { font-size: 5pt; white-space: nowrap; }
+:where(.qsheet) .num { direction: ltr; unicode-bidi: embed; }
+:where(.qsheet) b { font-weight: 700; }
+:where(.qsheet) u { text-decoration: underline; }
+
+/* ---------------- הדפסה: רק המסמך (כמו במערכת הקודמת) ---------------- */
+@media print {
+  @page { size: A4; margin: 12mm 0 12mm; }
+  html, body { background: #fff !important; min-height: 0; }
+  body > *:not(.q-app) { display: none !important; }
+  .q-app > *:not(.q-main) { display: none !important; }
+  .q-main > *:not(#qEdit) { display: none !important; }
+  .q-main { padding: 0; max-width: none; }
+  #qEdit > *:not(.q-layout), .q-editor, .q-preview-title { display: none !important; }
+  .q-layout { display: block; }
+  .q-preview { position: static; max-height: none; overflow: visible; padding: 0; background: none; border-radius: 0; }
+  .qsheet { box-shadow: none; margin: 0; padding: 12mm 9.5mm 0; width: 210mm; zoom: 1 !important; }
+}

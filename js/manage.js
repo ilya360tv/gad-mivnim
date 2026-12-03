@@ -1,7 +1,7 @@
 /* ==========================================================================
    GAD MIVNIM — manage.js: כניסה אחת לצוות (manage.html).
    אימייל + סיסמה (Supabase Auth) → בחירת אזור: סטודיו תוכן (content.html) / ניהול קבלנים (admin.html) /
-   מחירון יועצים / ניהול פניות (inquiries.html — לפי ההרשאה inquiries_access).
+   מחירון יועצים / ניהול פניות (inquiries.html — לפי ההרשאה inquiries_access) / הצעות מחיר (quotes.html — לפי quotes_access).
    ההתחברות משותפת לכל הדפים (js/data-store.js, מפתח gm-auth-staff). כל דף בודק את התפקיד בעצמו,
    וההרשאות נאכפות במסד הנתונים (RLS) ובשרת — המסך רק מציג.
    קישורי איפוס / הזמנה נוחתים ב-admin.html / content.html ומועברים לכאן עם ה-hash שלהם.
@@ -17,7 +17,7 @@
   // קישור ישן (למשל admin.html#applicants ממייל): אחרי הכניסה הכפתור המתאים מוביל בדיוק לשם. רק הדפים המורשים מופיעים כאן.
   var next = /[?&]next=([^&]*)/.exec(location.search);
   try { next = next ? decodeURIComponent(next[1]) : ''; } catch (e) { next = ''; }
-  if (!/^(admin|content|consultant-pricing|inquiries)\.html(#[a-z-]+)?$/.test(next)) { next = ''; }
+  if (!/^(admin|content|consultant-pricing|inquiries|quotes)\.html(#[a-z-]+)?$/.test(next)) { next = ''; }
 
   var views = { login: $('mgLogin'), forgot: $('mgForgotView'), reset: $('mgResetView'), choose: $('mgChoose'), denied: $('mgDenied') };
   function showOnly(name) {
@@ -32,7 +32,9 @@
     var admin = !!p && p.role === 'admin' && p.status === 'approved';
     var none = { level: 'none' };
     var asked = p && p.status === 'approved' && p.role !== 'contractor' ? store.inquiries.access().catch(function () { return none; }) : Promise.resolve(none);
-    asked.then(function (access) {
+    var askedQ = p && p.status === 'approved' && p.role !== 'contractor' ? store.quotes.access().catch(function () { return none; }) : Promise.resolve(none);
+    Promise.all([asked, askedQ]).then(function (res) {
+      var access = res[0], quotes = res[1];
       if (ticket !== routing) { return; }
       var allowed = [];
       var link = function (id, page, yes) {
@@ -44,6 +46,7 @@
       link('mgToAdmin', 'admin.html', admin);
       link('mgToConsultantPricing', 'consultant-pricing.html', admin);
       link('mgToInquiries', 'inquiries.html', access.level !== 'none');
+      link('mgToQuotes', 'quotes.html', quotes.level !== 'none');
       if (!allowed.length) { showOnly('denied'); $('mgDeniedTitle').focus(); return; }
       if (allowed.length === 1) { location.replace($(allowed[0]).getAttribute('href')); return; }    // אפשרות אחת — ישר לשם
       $('mgWho').textContent = p.email || '';

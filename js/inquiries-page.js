@@ -11,6 +11,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var app = $('iqApp'), content = $('admContent');
   var access = { level: 'none', owner: false };
+  var quotesLevel = 'none';                                     // מערכת הצעות מחיר: כפתור "יצירת הצעת מחיר" רק למי שמנהל הצעות
 
   var esc = function (s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; });
@@ -64,7 +65,7 @@
     store: store, content: content, toast: toast, esc: esc, body: modalBody, box: box,
     openDrawer: openDrawer, openDialog: openDialog, closeDrawer: closeDrawer, active: function () { return !app.hidden; },
     showCalendar: function () { $('iqTabs').querySelector('[data-view="calendar"]').click(); },
-    canManage: function () { return access.level === 'manage'; }, isOwner: function () { return access.owner; }
+    canManage: function () { return access.level === 'manage'; }, canQuote: function () { return quotesLevel === 'manage'; }, isOwner: function () { return access.owner; }
   });
 
   /* ---------- לשוניות: פניות / יומן ביקורים ---------- */
@@ -98,6 +99,7 @@
       return store.inquiries.access().then(function (a) {
         if (ticket !== checking) { return; }
         access = a;
+        store.quotes.access().then(function (qa) { quotesLevel = qa.level; }, function () { /* בלי כפתור */ });
         if (p.status !== 'approved' || a.level === 'none') {
           inq.stop();
           if (!modal.hidden) { closeDrawer(); }

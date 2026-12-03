@@ -1,10 +1,11 @@
 /* ==========================================================================
    ניהול משתמשים (מנהלים ומנהלי תוכן) — מנהל בלבד. לא נתיב עצמאי: מחובר ל-/api/upload-url כ-action
    (מגבלת 12 הפונקציות של Vercel; כבר יש 12 קבצים ב-api/).
-     editors-list     → { owner, editors: [{ id, email, role, status, can_publish, inquiries_access, is_owner, last_sign_in_at, self }] }
+     editors-list     → { owner, editors: [{ id, email, role, status, can_publish, inquiries_access, quotes_access, is_owner, last_sign_in_at, self }] }
      editors-create   → { email, role: 'editor'|'admin', password, inquiriesAccess? }  חשבון מאושר עם הסיסמה שהמנהל קבע; בלי שום מייל
                         editor = מנהל תוכן (can_publish)
      editors-inquiries → { id, level: 'none'|'view'|'manage' }  הגישה למערכת ניהול הפניות — בעל המערכת בלבד
+     editors-quotes    → { id, level: 'none'|'view'|'manage' }  הגישה למערכת הצעות המחיר — בעל המערכת בלבד
      editors-password → { id, password }  סיסמה חדשה; Supabase מנתק את המשתמש מכל ההתחברויות באותה פעולה
      editors-set      → { id, status: 'approved'|'suspended' }
      editors-remove   → { id }  מוחק את חשבון ההתחברות ואת הפרופיל; התוכן נשאר
@@ -45,13 +46,13 @@ function authError(e, fallback) {
 const authUser = (id) => sb('/auth/v1/admin/users/' + id).catch(() => null);
 
 async function list(me) {
-  const rows = await sb('/rest/v1/profiles?select=id,role,status,can_publish,inquiries_access,created_at&role=in.(admin,editor)&order=created_at.asc');
+  const rows = await sb('/rest/v1/profiles?select=id,role,status,can_publish,inquiries_access,quotes_access,created_at&role=in.(admin,editor)&order=created_at.asc');
   const out = [];
   for (const p of rows || []) {
     const u = await authUser(p.id);
     const owner = isOwner(u);
     out.push({ id: p.id, email: u && u.email || '', role: p.role, status: p.status, can_publish: p.role === 'admin' || !!p.can_publish,
-      inquiries_access: owner ? 'manage' : p.inquiries_access || 'none', is_owner: owner,
+      inquiries_access: owner ? 'manage' : p.inquiries_access || 'none', quotes_access: owner ? 'manage' : p.quotes_access || 'none', is_owner: owner,
       last_sign_in_at: u && u.last_sign_in_at || null, self: p.id === me.id });
   }
   return { editors: out, owner: isOwner(me) };
@@ -124,6 +125,14 @@ async function inquiriesAccess(body, me) {
   return { id: p.id, level: level };
 }
 
+async function quotesAccess(body, me) {
+  if (!isOwner(me)) { throw ownerOnly(); }
+  const level = checkLevel(body.level);
+  const p = await target(body, me);
+  await sb('/rest/v1/profiles?id=eq.' + p.id, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: { quotes_access: level } });
+  return { id: p.id, level: level };
+}
+
 // לפני השבתה / מחיקה של מנהל פעיל: חייב להישאר מנהל פעיל אחר (שאישר את המייל). אותו כלל נאכף גם במסד.
 async function keepOneAdmin(p) {
   if (p.role !== 'admin' || p.status !== 'approved') { return; }
@@ -171,6 +180,7 @@ async function run(req, body) {
   if (body.action === 'editors-list') { return list(me); }
   if (body.action === 'editors-create') { return create(body, me); }
   if (body.action === 'editors-inquiries') { return inquiriesAccess(body, me); }
+  if (body.action === 'editors-quotes') { return quotesAccess(body, me); }
   if (body.action === 'editors-password') { return password(body, me); }
   if (body.action === 'editors-set') { return set(body, me); }
   if (body.action === 'editors-remove') { return remove(body, me); }

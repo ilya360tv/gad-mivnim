@@ -1294,7 +1294,7 @@
   var userError = function (err, fallback) { return err && err.he ? err.he : fallback; };
   function renderEditors() {
     content.innerHTML = '<div class="adm-toolbar"><p class="adm-note adm-ads-hint"><strong>מנהל</strong>: ' + esc(USER_ROLE_INFO.admin) +
-      ' <strong>מנהל תוכן</strong>: ' + esc(USER_ROLE_INFO.editor) + ' <strong>מערכת ניהול פניות</strong>: גישה נפרדת, נקבעת על ידי בעל המערכת.</p>' +
+      ' <strong>מנהל תוכן</strong>: ' + esc(USER_ROLE_INFO.editor) + ' <strong>מערכת ניהול פניות</strong> ו<strong>מערכת הצעות מחיר</strong>: גישה נפרדת לכל אחת, נקבעת על ידי בעל המערכת.</p>' +
       '<button type="button" class="adm-btn adm-btn-primary" id="usAdd">+ הוספת משתמש</button></div><div id="usBody"><p class="adm-empty adm-card">טוען…</p></div>';
     $('usAdd').addEventListener('click', userForm);
     loadUsers();
@@ -1316,6 +1316,9 @@
         (viewerOwner && !u.is_owner
           ? '<label class="adm-inqlevel">מערכת ניהול פניות<select class="adm-input" data-usinq aria-label="גישה למערכת ניהול פניות — ' + esc(u.email) + '">' + inqOptions(u.inquiries_access) + '</select></label>'
           : '<span class="adm-inqlevel">מערכת ניהול פניות<strong>' + esc(INQ_LEVELS[u.inquiries_access] || INQ_LEVELS.none) + '</strong></span>') +
+        (viewerOwner && !u.is_owner
+          ? '<label class="adm-inqlevel">מערכת הצעות מחיר<select class="adm-input" data-usquotes aria-label="גישה למערכת הצעות מחיר — ' + esc(u.email) + '">' + inqOptions(u.quotes_access) + '</select></label>'
+          : '<span class="adm-inqlevel">מערכת הצעות מחיר<strong>' + esc(INQ_LEVELS[u.quotes_access] || INQ_LEVELS.none) + '</strong></span>') +
         '<span class="adm-acts">' + (u.self ? '<span class="adm-muted">החשבון שלך</span>' : '') +
           '<button type="button" class="adm-btn adm-btn-sm" data-us="password">החלפת סיסמה</button>' + (u.self ? '' :
           '<button type="button" class="adm-btn adm-btn-sm" data-us="toggle">' + (on ? 'השבתה' : 'הפעלה') + '</button>' +
@@ -1323,6 +1326,16 @@
     }).join('') + '</ul>' : '<p class="adm-empty adm-card">אין משתמשים להצגה.</p>';
   }
   content.addEventListener('change', function (e) {
+    var sq = e.target.closest('[data-usquotes]');
+    if (sq && current === 'editors') {
+      var uq = userById(sq.closest('.adm-editor').getAttribute('data-id'));
+      if (!uq) { return; }
+      var lv = sq.value;
+      sq.disabled = true;
+      store.editors.setQuotes(uq.id, lv).then(function () { uq.quotes_access = lv; sq.disabled = false; toast('הגישה להצעות המחיר עודכנה: ' + INQ_LEVELS[lv]); },
+        function (err) { sq.disabled = false; sq.value = uq.quotes_access || 'none'; toast(userError(err, 'עדכון הגישה נכשל, נסו שוב')); });
+      return;
+    }
     var sel = e.target.closest('[data-usinq]');
     if (!sel || current !== 'editors') { return; }
     var u = userById(sel.closest('.adm-editor').getAttribute('data-id'));
