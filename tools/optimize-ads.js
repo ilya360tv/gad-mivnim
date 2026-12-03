@@ -6,6 +6,8 @@
      תמונה / תמונת פתיחה → WebP, עד 1600px (תמונת פתיחה של סרטון: עד 1280px)
    פרסומת שהועלתה אחרי הריצה האחרונה (אין לה שורה במפה) עדיין עובדת: הנגן מביא אותה דרך /media/sb/ (vercel.json),
    עד הריצה הבאה. דורש ffmpeg במחשב.   הרצה:  node tools/optimize-ads.js   ואז git add media js/ads-media.js + push
+   אוטומטי: .github/workflows/optimize-ads.yml מריץ את זה כל 10 דקות ב-GitHub Actions ודוחף ל-main (Vercel מפרסם לבד).
+     node tools/optimize-ads.js --check   רק בודק: יש פרסומת חדשה / שנמחקה? (מדפיס changed=true|false, בלי ffmpeg ובלי שינוי קבצים)
    ========================================================================== */
 'use strict';
 const fs = require('fs');
@@ -83,6 +85,17 @@ function image(src, base, max) {
   const ads = await r.json();
   if (!Array.isArray(ads)) { throw new Error('ads list failed'); }
   const old = readMap(), map = {};
+  // הגנה: רשימה ריקה כשיש פרסומות במפה = כנראה תקלה זמנית — לא מוחקים את כל הקבצים
+  if (!ads.length && Object.keys(old).length && !process.argv.includes('--allow-empty')) { throw new Error('ads list is empty — nothing changed (use --allow-empty if all ads were really deleted)'); }
+  if (process.argv.includes('--check')) {
+    const want = new Set();
+    ads.forEach((a) => { if (a.media_path) { want.add(a.media_path); } if (a.poster_path) { want.add(a.poster_path); } });
+    const missing = [...want].filter((p) => !(old[p] && fs.existsSync(path.join(ROOT, old[p]))));
+    const gone = Object.keys(old).filter((p) => !want.has(p));
+    console.log('new: ' + missing.length + ', removed: ' + gone.length);
+    if (process.env.GITHUB_OUTPUT) { fs.appendFileSync(process.env.GITHUB_OUTPUT, 'changed=' + (missing.length || gone.length ? 'true' : 'false') + '\n'); }
+    return;
+  }
   let before = 0, after = 0;
   for (const a of ads) {
     const jobs = [[a.media_path, a.media_type === 'video' ? 'video' : 'image']];
