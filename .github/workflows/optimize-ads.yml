@@ -1,0 +1,65 @@
+# כיווץ אוטומטי של פרסומות חדשות (במקום להריץ את tools/optimize-ads.js ביד).
+# פעם בשעה: בודק אם יש פרסומת חדשה או שנמחקה במערכת התוכן. אם כן — מוריד אותה מ-Supabase פעם אחת, מכווץ
+# (סרטון H.264 ‏720p, תמונה WebP), שומר ב-media/ads/ + js/ads-media.js ודוחף ל-main → Vercel מפרסם לבד,
+# והנגן מגיש את הקובץ מ-Vercel (לא מ-Supabase).
+# חיסכון בדקות: בלי שינוי — מוריד רק 3 קבצים קטנים (בלי תיקיית media ובלי התקנות) ומסיים תוך שניות.
+# GitHub מחייב כל ריצה כדקה אחת לפחות: 24 × 30 = כ-720 דקות בחודש, מתחת ל-2,000 החינמיות גם במאגר פרטי.
+# בלי סודות: משתמש רק במפתח הציבורי שכבר נמצא ב-js/supabase-config.js. האתר עצמו מתארח ב-Vercel בלבד.
+name: optimize-ads
+
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: optimize-ads
+  cancel-in-progress: false
+
+jobs:
+  optimize:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      # רק מה שהבדיקה צריכה (Node כבר מותקן במכונה של GitHub)
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            tools/optimize-ads.js
+            js/ads-media.js
+            js/supabase-config.js
+          sparse-checkout-cone-mode: false
+
+      - name: Anything new?
+        id: check
+        env:
+          ADS_MAP_ONLY: '1'
+        run: node tools/optimize-ads.js --check
+
+      # מכאן — רק כשיש פרסומת חדשה / שנמחקה
+      - name: Full checkout + ffmpeg
+        if: steps.check.outputs.changed == 'true'
+        run: |
+          git sparse-checkout disable
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+
+      - name: Compress new ads
+        if: steps.check.outputs.changed == 'true'
+        run: node tools/optimize-ads.js
+
+      - name: Commit and push
+        if: steps.check.outputs.changed == 'true'
+        run: |
+          git add -A media/ads js/ads-media.js
+          if git diff --cached --quiet; then echo "nothing to commit"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Ads: compress new ads automatically (served from Vercel)"
+          for i in 1 2 3; do
+            git pull --rebase -q origin main && git push -q origin HEAD:main && exit 0
+            sleep 5
+          done
+          exit 1
