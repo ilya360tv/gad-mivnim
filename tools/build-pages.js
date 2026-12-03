@@ -47,7 +47,7 @@ const PAGES = [
     desc: 'אזור קבלני הבית של GAD MIVNIM — כניסה למנויים פעילים עם קוד משתמש ורשימת מכרזים.' },
   { id: 'app',         file: 'app.html',         nav: 'nav_app',           data: [],
     desc: 'מנויי שירות ואחזקה של GAD MIVNIM — שקט נפשי גם אחרי המסירה. בחרו את מסלול השירות המתאים לכם.' },
-  { id: 'contact',     file: 'contact.html',     nav: 'nav_contact',       data: ['form-errors', 'contact-consultant-prices'],
+  { id: 'contact',     file: 'contact.html',     nav: 'nav_contact',       data: ['form-errors', 'contact-consultant-prices', 'contact-layout'],
     desc: 'שירות לקוחות GAD MIVNIM — צרו קשר. הרצליה, ישראל.' }
 ];
 const FILE_OF = Object.fromEntries(PAGES.map((p) => [p.id, p.file]));
@@ -208,7 +208,7 @@ PAGES.forEach((page) => {
   if (page.id !== 'contact') { post = post.replace(/\n?  <footer class="site-footer">[\s\S]*?<\/footer>\n?/, '\n'); }   // שורת הזכויות (הפוטר) — רק ב-contact.html; בכל שאר העמודים אין פוטר
   const body = PRE_MAIN.replace(header, markCurrent(rewriteLinks(header), page.id)) + '\n\n' + promoteH1(SECTIONS[page.id], page.id) + MAIN_TAIL + post;
   head = withAds(head, true);
-  if (page.id === 'contact') { head += '\n  <link rel="stylesheet" href="css/contact-services.css?v=17">\n'; }
+  if (page.id === 'contact') { head += '\n  <link rel="stylesheet" href="css/contact-services.css?v=18">\n'; }
   const html = head + '</head>\n<body class="page-split" data-page="' + page.id + '">' + rewriteLinks(body) + scriptsFor(page) + '\n</body>\n</html>\n';
   write(page.file, html);
   console.log('built', page.file);

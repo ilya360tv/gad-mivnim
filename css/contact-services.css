@@ -237,3 +237,32 @@ html:not(.a11y-contrast) #contact legend * { color: #38bdf8; }
 #contact .contact-grid:has(> .contact-ads:not([hidden])) { grid-template-columns: minmax(0, 1fr); width: 100%; max-width: 45rem; margin: 0 auto; row-gap: 24px; }
 /* המרווח מתחת לכותרת (נקבע ב-style.css עם !important — לכן גם כאן) */
 html[dir] body #main #contact:has(.contact-ads:not([hidden])) .contact-title.section-title { margin-bottom: 24px !important; }
+
+/* מחשב רחב (≥1280, js/contact-layout.js מוסיף html.ct-split ומודד את הגלולות): נגן משמאל, טופס מימין, באותו רוחב ובאותו גובה.
+   הקופסאות קבועות במסך (העמוד לא נגלל); הטופס נגלל בתוך הקופסה שלו */
+html.ct-split, html.ct-split body { overflow: hidden !important; overscroll-behavior: none; }
+html.ct-split #contact .contact-grid { position: fixed; display: block; margin: 0 !important; max-width: none !important; z-index: 2; }
+html.ct-split #contact .contact-title.section-title { position: relative; margin-bottom: 0 !important; }
+html.ct-split #contact .contact-grid > .contact-ads,
+html.ct-split #contact .contact-grid > .contact-card { position: absolute; top: 0; bottom: 0; width: var(--ct-w); height: auto; margin: 0; aspect-ratio: auto; }
+html.ct-split #contact .contact-grid > .contact-ads { left: 0; }
+html.ct-split #contact .contact-grid > .contact-card { right: 0; }
+html.ct-split #contact .contact-grid > .contact-ads[hidden] + .contact-card { right: calc(50% - var(--ct-w) / 2); }
+html.ct-split #contact .contact-card {
+  overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; scroll-padding-block: 16px;
+  scrollbar-width: thin; scrollbar-color: rgba(56, 189, 248, .45) transparent;
+}
+html.ct-split #contact .contact-card::-webkit-scrollbar { width: 6px; }
+html.ct-split #contact .contact-card::-webkit-scrollbar-track { background: transparent; }
+html.ct-split #contact .contact-card::-webkit-scrollbar-thumb { background: rgba(56, 189, 248, .45); border-radius: 6px; }
+/* הטלפון, המפה והפוטר — בסוף קופסת הטופס */
+html.ct-split #contact .contact-card > .contact-info { margin-top: 1.5rem; }
+html.ct-split #contact .contact-card > .site-footer { margin: 1.5rem -1.25rem -1.25rem; padding-inline: 1.25rem; }
+html.ct-split #contact .contact-card > .site-footer .container { width: auto; max-width: none; padding-inline: 0; }
+/* הנגן ממלא את כל הקופסה */
+html.ct-split #contact .contact-ads .gmpr-card.gmpr-yt[data-state="inline"] { height: 100%; }
+html.ct-split #contact .contact-ads .gmpr-yt[data-state="inline"] .gmpr-player { height: 100%; aspect-ratio: auto; }
+html.ct-split .back-top { display: none !important; }
+/* הנגן בעמוד הזה: הווידאו / התמונה ממלאים את המסגרת — בלי פסים שחורים */
+#contact .contact-ads .gmpr-card[data-state="inline"] .gmpr-slide video:not(.gmpr-bg),
+#contact .contact-ads .gmpr-card[data-state="inline"] .gmpr-slide img:not(.gmpr-bg) { object-fit: cover; }
