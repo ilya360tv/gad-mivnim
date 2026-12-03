@@ -90,7 +90,8 @@ function image(src, base, max) {
   if (process.argv.includes('--check')) {
     const want = new Set();
     ads.forEach((a) => { if (a.media_path) { want.add(a.media_path); } if (a.poster_path) { want.add(a.poster_path); } });
-    const missing = [...want].filter((p) => !(old[p] && fs.existsSync(path.join(ROOT, old[p]))));
+    // ADS_MAP_ONLY=1 (ב-GitHub Actions, בלי להוריד את תיקיית media): סומכים על המפה בלבד — בדיקה של שניות
+    const missing = [...want].filter((p) => !(old[p] && (process.env.ADS_MAP_ONLY === '1' || fs.existsSync(path.join(ROOT, old[p])))));
     const gone = Object.keys(old).filter((p) => !want.has(p));
     console.log('new: ' + missing.length + ', removed: ' + gone.length);
     if (process.env.GITHUB_OUTPUT) { fs.appendFileSync(process.env.GITHUB_OUTPUT, 'changed=' + (missing.length || gone.length ? 'true' : 'false') + '\n'); }
