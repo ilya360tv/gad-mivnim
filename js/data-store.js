@@ -52,7 +52,7 @@
 
   /* ---------- לקוח Supabase (נטען פעם אחת, לפי אזור: "site" = קבלנים, "staff" = צוות) ---------- */
   // manage.html / admin.html / content.html / inquiries.html חולקים התחברות אחת. עמוד המכרזים נפרד (מנהל שפותח אותו לא "נכנס" בו כקבלן)
-  var area = /\/(manage|admin|content|consultant-pricing|inquiries)(\.html)?$/.test(location.pathname) ? 'staff' : 'site';
+  var area = /\/(manage|admin|content|consultant-pricing|inquiries|quotes)(\.html)?$/.test(location.pathname) ? 'staff' : 'site';
   var clientPromise = null;
   function client() {
     if (!clientPromise) {

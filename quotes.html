@@ -23,7 +23,13 @@
       <p class="adm-empty" id="qLoading" role="status">בודק הרשאות…</p>
       <div id="qError" hidden>
         <p class="adm-error" role="alert">לא הצלחנו לבדוק את ההרשאה. בדקו את החיבור לאינטרנט ונסו שוב.</p>
+        <p class="adm-note" id="qErrorWhy" dir="auto"></p>
         <button type="button" class="adm-btn adm-btn-primary adm-btn-block" id="qRetry">ניסיון חוזר</button>
+      </div>
+      <div id="qNoSession" hidden>
+        <h1 class="adm-login-title" id="qNoSessionTitle" tabindex="-1">לא נמצאה כניסה פעילה</h1>
+        <p class="adm-note">כדי להיכנס למערכת הצעות המחיר צריך קודם להתחבר בדף הכניסה של הצוות (באותה לשונית).</p>
+        <a href="manage.html?next=quotes.html" class="adm-btn adm-btn-primary adm-btn-block">לדף הכניסה</a>
       </div>
       <div id="qDenied" hidden>
         <h1 class="adm-login-title" id="qDeniedTitle" tabindex="-1">אין לך הרשאה</h1>
@@ -66,7 +72,7 @@
   <p class="adm-toast" id="admToast" role="status" aria-live="polite"></p>
 
   <script src="js/supabase-config.js?v=1"></script>
-  <script src="js/data-store.js?v=20261203q"></script>
-  <script src="js/quotes.js?v=1"></script>
+  <script src="js/data-store.js?v=20261204q"></script>
+  <script src="js/quotes.js?v=2"></script>
 </body>
 </html>

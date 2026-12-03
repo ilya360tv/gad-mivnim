@@ -668,19 +668,26 @@
     $('qLoading').hidden = view !== 'loading';
     $('qError').hidden = view !== 'error';
     $('qDenied').hidden = view !== 'denied';
+    $('qNoSession').hidden = view !== 'nosession';
   }
-  function toLogin() { location.replace('manage.html?next=' + encodeURIComponent('quotes.html')); }
+  // בלי הפניה שקטה: כל תקלה מוצגת בעברית, עם הסיבה הטכנית בשורה קטנה (עוזר לאתר תקלות)
+  function fail(step, err) {
+    var why = err && (err.message || err.code || err.error_description) || String(err || '');
+    $('qErrorWhy').textContent = 'שלב: ' + step + (why ? ' — ' + why : '');
+    if (window.console) { console.error('quotes: ' + step, err); }
+    if (app.hidden) { state('error'); } else { toast('הטעינה נכשלה, נסו שוב'); }
+  }
   function start() {
     state('loading');
     store.currentEditor().then(function (p) {
-      if (!p) { toLogin(); return; }
-      return API.access().then(function (a) {
+      if (!p) { state('nosession'); $('qNoSessionTitle').focus(); return; }
+      return API.access().catch(function (e) { e.step = 'בדיקת ההרשאה (my_quote_access)'; throw e; }).then(function (a) {
         access = a;
         if (p.status !== 'approved' || a.level === 'none') { state('denied'); $('qDeniedTitle').focus(); return; }
         state('app');
         $('qViewOnly').hidden = a.level === 'manage';
         listEl.innerHTML = '<p class="adm-empty adm-card">טוען…</p>';
-        return Promise.all([API.list(), API.settings().catch(function () { return { logo: '' }; })]).then(function (res) {
+        return Promise.all([API.list().catch(function (e) { e.step = 'טעינת רשימת ההצעות'; throw e; }), API.settings().catch(function () { return { logo: '' }; })]).then(function (res) {
           rows = res[0]; logo = res[1].logo;
           var params = new URLSearchParams(location.search);
           var inq = params.get('inquiry'), id = params.get('id');
@@ -689,7 +696,7 @@
           renderList();
         });
       });
-    }).catch(function () { if (app.hidden) { state('error'); } else { toast('הטעינה נכשלה, נסו שוב'); } });
+    }, function (e) { e = e || {}; e.step = e.step || 'בדיקת הכניסה'; throw e; }).catch(function (e) { fail(e && e.step || 'טעינה', e); });
   }
   $('qRetry').addEventListener('click', start);
   function logout() { flush().then(function () { return store.signOut(); }).then(function () { location.replace('manage.html'); }); }

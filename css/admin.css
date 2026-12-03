@@ -620,13 +620,13 @@ input[type="date"].adm-input { color-scheme: dark; }
 .mg-card .adm-login-logo { width: 72px; height: 72px; }
 .mg-card .adm-login-title { font-size: 1.2rem; line-height: 1.2; }
 .mg-card .adm-note { font-size: .8rem; margin-top: -6px; }
-.mg-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 0; width: 100%; }
+.mg-choices { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: minmax(110px, auto); gap: 16px; margin: 0; width: 100%; }
 .mg-choice { display: flex; flex-direction: column; gap: 4px; min-height: 110px; justify-content: center; padding: 12px 20px; text-align: center; text-decoration: none; color: #0a0c0e; background: var(--lb); border-radius: 18px; }
 .mg-choice.mg-wide { grid-column: 1 / -1; }
 .mg-choice strong { font-size: 24px; font-weight: 900; line-height: 1.2; }
 .mg-choice span { font-size: 15px; line-height: 1.3; }
 @media (max-width: 600px) {
-  .mg-choices { grid-template-columns: 1fr; gap: 12px; }
+  .mg-choices { grid-template-columns: 1fr; grid-auto-rows: minmax(84px, auto); gap: 12px; }
   .mg-choice { min-height: 84px; padding: 10px 16px; }
   .mg-choice strong { font-size: 20px; }
   .mg-choice span { font-size: 14px; }
