@@ -61,7 +61,9 @@
     b.appendChild(inn); orbit.appendChild(b);
     return b;
   });
-  wheel.appendChild(hub); wheel.appendChild(orbit);
+  var ell = el('div', 'pj-ell');                                // מותח את הטבעת לאליפסה (scaleY); התוכן מקבל סקייל הפוך
+  ell.appendChild(orbit);
+  wheel.appendChild(hub); wheel.appendChild(ell);
 
   function labels() {
     nodes.forEach(function (b, i) {
@@ -119,11 +121,70 @@
       if (!best || lo > best.d + 0.5) { best = { d: lo, em: em }; }
     });
     var g = measureAt(best.d, fsSvc, gap, best.em);
+    wheel.style.setProperty('--ratio', 1);
     wheel.style.setProperty('--R', g.R + 'px');
     wheel.style.setProperty('--ww', g.ww + 'px');
     wheel.style.setProperty('--wh', g.wh + 'px');
     wheel.style.setProperty('--cy', g.cy + 'px');
     wheel.style.setProperty('--hub', (g.d * 1.6) + 'px');
+  }
+
+  /* מסך רחב (≥1280): מספרים קבועים — עיגול 84px, לוגו 140px, תווית 15px (עד 2 שורות), אליפסה rx=270 / ry=150, 9 עיגולים במרווחי 40°.
+     אם משהו נוגע (עיגול / תווית / לוגו, בכל זווית סיבוב) — מקטינים את הכל ביחס, במינימום הנדרש ולא מתחת ל-72px לעיגול. */
+  var ELL = { D: 84, FS: 15, GAP: 5, RX: 270, RY: 150, HUB: 140, PAD: 4 };
+  function fitEllipse() {
+    var D = ELL.D, KMIN = 72 / D;
+    var setVars = function (k) {
+      wheel.style.setProperty('--d', D * k + 'px'); wheel.style.setProperty('--fs', ELL.FS * k + 'px');
+      wheel.style.setProperty('--tg', ELL.GAP * k + 'px'); wheel.style.setProperty('--lwem', 9);
+    };
+    var sizes = function () { return nodes.map(function (b) { var n = b.querySelector('.pj-name'); return [n.offsetWidth, n.offsetHeight]; }); };
+    var circRect = function (cx, cy, r, b, p) {            // מרחק מעיגול (הלוגו) למלבן < r + p ?
+      var dx = Math.max(b[0] - cx, 0, cx - b[2]), dy = Math.max(b[1] - cy, 0, cy - b[3]);
+      return Math.hypot(dx, dy) < r + p;
+    };
+    var hitR = function (a, b, p) { return a[0] < b[2] + p && b[0] < a[2] + p && a[1] < b[3] + p && b[1] < a[3] + p; };
+    var clear = function (k, sz, rx, ry) {
+      var d = D * k, gap = ELL.GAP * k, pad = ELL.PAD * k, hubR = ELL.HUB * k / 2;
+      for (var phi = 0; phi < 360; phi += 2) {
+        var S = nodes.map(function (_, i) {
+          var a = (phi + 360 / N * i) * Math.PI / 180, x = rx * Math.sin(a), y = -ry * Math.cos(a);
+          return { c: [x - d / 2, y - d / 2, x + d / 2, y + d / 2], l: [x - sz[i][0] / 2, y + d / 2 + gap, x + sz[i][0] / 2, y + d / 2 + gap + sz[i][1]] };
+        });
+        for (var i = 0; i < N; i++) {
+          if (circRect(0, 0, hubR, S[i].c, pad / 2) || circRect(0, 0, hubR, S[i].l, pad / 2)) { return false; }
+          for (var q = i + 1; q < N; q++) {
+            if (hitR(S[i].c, S[q].c, pad) || hitR(S[i].c, S[q].l, pad) || hitR(S[i].l, S[q].c, pad) || hitR(S[i].l, S[q].l, pad)) { return false; }
+          }
+        }
+      }
+      return true;
+    };
+    var k = 1, sz, rx = ELL.RX, ry = ELL.RY, grown = false;
+    for (var it = 0; it < 80; it++) {
+      setVars(k); sz = sizes();
+      if (clear(k, sz, rx * k, ry * k) || k <= KMIN) { break; }
+      k = Math.max(KMIN, k - 0.005);
+    }
+    /* גם ב-72px נוגע? (בספירה: לא נכנס עם 270×150) — מגדילים את הרדיוסים כמה שצריך, קודם אנכי ואז אופקי, עד מה שנכנס בחצי */
+    var boxH = wheel.parentNode.clientHeight || 1e9, boxW = wheel.parentNode.clientWidth || 1e9;
+    var room = Math.max(boxH, window.innerHeight - 16 - wheel.parentNode.getBoundingClientRect().top);   /* אם הקופסה נמוכה מדי (1366) — מותר להמשיך מטה עד קצה המסך, בלי גלילה */
+    var maxRy = (room - D * k - ELL.GAP * k - ELL.FS * k * 1.2 * 2) / 2, maxRx = (boxW - D * k) / 2;
+    setVars(k); sz = sizes();
+    for (var g = 0; g < 200 && !clear(k, sz, rx * k, ry * k); g++) {
+      grown = true;
+      if (ry * k + 2 <= maxRy && (g % 2 === 0 || rx * k + 2 > maxRx)) { ry += 2 / k; } else if (rx * k + 2 <= maxRx) { rx += 2 / k; } else { break; }
+    }
+    var d = D * k, gap = ELL.GAP * k;
+    var maxW = Math.max.apply(null, sz.map(function (s) { return s[0]; })), maxH = Math.max.apply(null, sz.map(function (s) { return s[1]; }));
+    var top = ry * k + d / 2, bottom = ry * k + d / 2 + gap + maxH;
+    wheel.style.setProperty('--ratio', ry / rx);
+    wheel.style.setProperty('--R', rx * k + 'px');
+    wheel.style.setProperty('--ww', 2 * (rx * k + Math.max(d / 2, maxW / 2)) + 'px');
+    wheel.style.setProperty('--wh', (top + bottom) + 'px');
+    wheel.style.setProperty('--cy', top + 'px');
+    wheel.style.setProperty('--hub', ELL.HUB * k + 'px');
+    wheel.setAttribute('data-k', k.toFixed(3)); wheel.setAttribute('data-rx', (rx * k).toFixed(1)); wheel.setAttribute('data-ry', (ry * k).toFixed(1));
   }
 
   /* ---------- פריסה: מובייל = אחד מתחת לשני; דסקטופ = שני חצאים סביב מרכז העמוד ---------- */
@@ -176,7 +237,7 @@
     var used = (title ? title.getBoundingClientRect().height : 0) + tabsEl.getBoundingClientRect().height + 2 * gapY;
     var availH = H - used;
     var dSvc = 0.177 * (H - (title ? title.getBoundingClientRect().height : 0) - 12);   // = עיגול החטיבה ב-services.html במסך הזה
-    fitWheel(W, availH, dSvc, Math.max(11, Math.min(22, dSvc * 0.1583)));
+    if (window.innerWidth >= 1280) { fitEllipse(); } else { fitWheel(W, availH, dSvc, Math.max(11, Math.min(22, dSvc * 0.1583))); }
   }
 
   /* ---------- חלון הפרויקטים של קטגוריה ---------- */

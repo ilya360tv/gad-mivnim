@@ -9482,9 +9482,10 @@ html[lang][dir] body #main#main #projects .pj-right .section-title[data-i18n="pr
 .pj-wheel-box { width: 100%; display: flex; align-items: center; justify-content: center; }
 .pj-wheel { --gm-circle: var(--d, 60px); --spin: 90s; position: relative; flex: none; width: var(--ww, 300px); height: var(--wh, 300px); }
 html[dir] body #main .pj-wheel .pj-hub.gm-circle { position: absolute; left: 50%; top: var(--cy, 50%); width: var(--hub, 100px); height: var(--hub, 100px); transform: translate(-50%, -50%); pointer-events: none; overflow: hidden; background: #0e1216; }
-.pj-orbit { position: absolute; left: 50%; top: var(--cy, 50%); width: 0; height: 0; animation: pjSpin var(--spin) linear infinite; will-change: transform; }
+.pj-ell { position: absolute; left: 50%; top: var(--cy, 50%); width: 0; height: 0; scale: 1 var(--ratio, 1); }
+.pj-orbit { position: absolute; left: 0; top: 0; width: 0; height: 0; animation: pjSpin var(--spin) linear infinite; will-change: transform; }
 .pj-node { position: absolute; left: 0; top: 0; width: 0; height: 0; padding: 0; margin: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; transform: rotate(var(--a)) translateY(calc(var(--R, 100px) * -1)); transition: opacity .35s ease; }
-.pj-in { position: absolute; left: 0; top: calc(var(--d, 60px) / -2); translate: -50% 0; display: flex; flex-direction: column; align-items: center; width: max-content; transform-origin: 50% calc(var(--d, 60px) / 2); rotate: calc(var(--a) * -1); animation: pjCounter var(--spin) linear infinite; will-change: transform; }
+.pj-in { position: absolute; left: 0; top: calc(var(--d, 60px) / -2); translate: -50% 0; display: flex; flex-direction: column; align-items: center; width: max-content; transform-origin: 50% calc(var(--d, 60px) / 2); rotate: calc(var(--a) * -1); scale: 1 calc(1 / var(--ratio, 1)); animation: pjCounter var(--spin) linear infinite; will-change: transform; }
 .pj-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin-top: var(--tg, 4px); width: max-content; max-width: calc(var(--fs, 11px) * var(--lwem, 8.4)); font-family: 'Rubik', 'Segoe UI', Arial, sans-serif; font-weight: 700; font-size: var(--fs, 11px); line-height: 1.2; text-align: center; color: #38bdf8; text-wrap: balance; transition: color .3s ease; }
 .pj-node:hover .pj-name, .pj-node:focus-visible .pj-name { color: #fff; }
 .pj-node:focus-visible { outline: none; }
@@ -9534,4 +9535,10 @@ html.a11y-no-motion .pj-orbit, html.a11y-no-motion .pj-in { animation: none !imp
   .pj-ads .gmpr-yt[data-state="inline"] .gmpr-player { height: 100%; aspect-ratio: auto; }
   .pj-ads .gmpr-card[data-state="inline"] .gmpr-slide video:not(.gmpr-bg),
   .pj-ads .gmpr-card[data-state="inline"] .gmpr-slide img:not(.gmpr-bg) { object-fit: cover; }
+}
+@media (min-width: 1280px) {
+  .pj-wheel-box { margin-top: 24px; }   /* 6px (רווח) + 24px = 30px מתחת לגלולות המגזר */
+}
+@media (min-width: 1280px) {
+  .pj-wheel-box { align-items: flex-start; }   /* העוגן = 30px מתחת לגלולות; אם הגלגל גבוה מהקופסה הוא ממשיך כלפי מטה, לא כלפי מעלה */
 }
