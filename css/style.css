@@ -9376,3 +9376,35 @@ html[dir] body #main#main#main#main#main#main#main .gm-item .gm-sub:empty { disp
   html:not(.a11y-contrast) body .site-header .logo .logo-img { box-shadow: none !important; }
   html:not(.a11y-contrast) body .site-header .nav-toggle .nav-toggle-label { color: #38bdf8; }
 }
+
+
+/* ==========================================================================
+   services.html — "מעגל החטיבות": 4 עיגולי זכוכית על טבעת עם 4 חצים מעוגלים (SVG) שסוגרים לולאה, הלוגו במרכז,
+   ונגן הפרסומות (אותו רכיב כמו בדף הבית, [data-ads-slot]) בחצי השני. דסקטופ: בלי גלילה — המשבצת ממלאת את הגובה שנשאר,
+   והטבעת = min(חצי הרוחב, הגובה) (יחידות cq). טאבלט / נייד: הטבעת ראשונה (לפי רוחב המסך) והנגן מתחתיה.
+   ========================================================================== */
+.svc-ring { --s: min(100vw - 32px, 560px); position: relative; width: var(--s); height: var(--s); margin-inline: auto; --gm-circle: calc(var(--s) * 0.17); }
+.svc-ads { width: min(100vw - 32px, 640px); margin: 18px auto 0; }
+.svc-arcs { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; filter: drop-shadow(0 0 1.2px rgba(56, 189, 248, .55)); }
+.svc-arc, .svc-head { fill: none; stroke: #38bdf8; stroke-width: .7; stroke-linecap: round; stroke-linejoin: round; }
+.svc-arc { opacity: .8; }
+.svc-flow { fill: none; stroke: #bfeaff; stroke-width: .7; stroke-linecap: round; stroke-dasharray: 1.6 9; opacity: .9; animation: svcFlow 3.2s linear infinite; }
+@keyframes svcFlow { to { stroke-dashoffset: -10.6; } }
+@media (prefers-reduced-motion: reduce) { .svc-flow { animation: none; opacity: 0; } }
+html.a11y-no-motion .svc-flow { animation: none; opacity: 0; }
+
+.svc-node { position: absolute; left: calc(var(--x) * 1%); top: calc(var(--y) * 1%); width: calc(var(--s) * .27); display: flex; flex-direction: column; align-items: center; text-decoration: none; transform: translate(-50%, calc(var(--gm-circle) / -2)); z-index: 2; }
+.svc-name { display: block; margin-top: calc(var(--s) * .014); font-family: 'Rubik', 'Segoe UI', Arial, sans-serif; font-weight: 700; font-size: clamp(11px, calc(var(--s) * .027), 16px); line-height: 1.2; text-align: center; color: #38bdf8; text-wrap: balance; }
+.svc-node:hover .svc-name, .svc-node:focus-visible .svc-name { color: #7dd3fc; }
+.svc-node:focus-visible { outline: 3px solid #fff; outline-offset: 4px; border-radius: 14px; }
+html[dir] body #main .svc-ring .svc-hub.gm-circle { position: absolute; left: 50%; top: calc(var(--y) * 1%); width: calc(var(--s) * .3); height: calc(var(--s) * .3); transform: translate(-50%, -50%); pointer-events: none; overflow: hidden; background: #0e1216; }
+
+@media (min-width: 1024px) {
+  html body #main #services { box-sizing: border-box; height: 100svh; display: flex; flex-direction: column; }
+  html body #main #services .container { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; max-width: none; width: 100%; padding-inline: 20px; }   /* הסקשן כבר מרוחק ב-var(--side-w) מכל צד (עמודות הניווט) */
+  html body #main #services { padding-bottom: 14px; }
+  html body #main #services .page-scroll { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; overflow: hidden; }   /* קופסת הגלילה של page-scroll.js ממלאת את מה שנשאר: המשבצת + פס התכונות, בלי גלילה */
+  .svc-stage { flex: 1 1 0; min-height: 0; container-type: size; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: center; justify-items: center; margin-block: 10px; }
+  .svc-ring { --s: min(50cqw - 12px, 100cqh); margin: 0; }
+  .svc-ads { width: calc(50cqw - 12px); margin: 0; }
+}
