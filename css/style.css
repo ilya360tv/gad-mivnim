@@ -9396,10 +9396,6 @@ html[lang][dir] body #main#main #services .svc-right .section-title[data-i18n="s
 .svc-arcs { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; filter: drop-shadow(0 0 1.2px rgba(56, 189, 248, .55)); }
 .svc-arc, .svc-head { fill: none; stroke: #38bdf8; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .svc-arc { opacity: .8; }
-.svc-flow { fill: none; stroke: #bfeaff; stroke-width: 2.4; stroke-linecap: round; stroke-dasharray: 5 26; opacity: .9; animation: svcFlow 3.2s linear infinite; }
-@keyframes svcFlow { to { stroke-dashoffset: -31; } }
-@media (prefers-reduced-motion: reduce) { .svc-flow { animation: none; opacity: 0; } }
-html.a11y-no-motion .svc-flow { animation: none; opacity: 0; }
 
 .svc-node { position: absolute; left: calc(var(--x) * 1%); top: calc(var(--y) * 1%); width: max-content; display: flex; flex-direction: column; align-items: center; text-decoration: none; transform: translate(-50%, calc(var(--gm-circle) / -2)); z-index: 2; }
 .svc-name { display: block; width: max-content; margin-top: calc(var(--s) * .014); font-family: 'Rubik', 'Segoe UI', Arial, sans-serif; font-weight: 700; font-size: clamp(11px, calc(var(--s) * .027), 22px); line-height: 1.2; text-align: center; white-space: nowrap; color: #38bdf8; }
@@ -9428,3 +9424,41 @@ html[dir] body #main .svc-ring .svc-hub.gm-circle { position: absolute; left: 50
   .svc-ads .gmpr-card[data-state="inline"] .gmpr-slide video:not(.gmpr-bg),
   .svc-ads .gmpr-card[data-state="inline"] .gmpr-slide img:not(.gmpr-bg) { object-fit: cover; }
 }
+
+/* ==========================================================================
+   services.html — אנימציה שקטה למעגל החטיבות (js/services-layout.js מוסיף את המחלקות). רק transform / opacity (+ stroke-dashoffset בחצים).
+   1. כניסה (פעם אחת): לוגו → 4 העיגולים לפי סדר המחזור → החצים נמשכים ובסוף ראש החץ.  2. מחזור איטי: החטיבה הפעילה זוהרת, התווית לבנה, החץ היוצא ממנה מבריק.
+   3. הלוגו "נושם".  4. ריחוף משהה את המחזור ועושה את העיגול פעיל.  5. מחוץ למסך / טאב מוסתר — הכול מושהה (.is-paused).  תנועה מופחתת — הכול סטטי.
+   ========================================================================== */
+.svc-ring .svc-arc, .svc-ring .svc-head { transition: opacity .6s ease; }
+.svc-ring .svc-flow { fill: none; stroke: #bfeaff; stroke-width: 2.4; stroke-linecap: round; opacity: 0; stroke-dasharray: .2 2; stroke-dashoffset: .2; }
+.svc-ring .svc-flow.is-hot { opacity: 1; animation: svcSweep 1.7s cubic-bezier(.45, 0, .55, 1) forwards; }
+.svc-ring .svc-arc.is-hot, .svc-ring .svc-head.is-hot { opacity: 1; }
+@keyframes svcSweep { from { stroke-dashoffset: .2; } to { stroke-dashoffset: -1; } }
+
+.svc-node::before { content: ""; position: absolute; left: 50%; top: calc(var(--gm-circle) / 2); width: calc(var(--gm-circle) * 1.75); height: calc(var(--gm-circle) * 1.75); margin: calc(var(--gm-circle) * -.875) 0 0 calc(var(--gm-circle) * -.875); border-radius: 50%; background: radial-gradient(circle, rgba(125, 211, 252, .42) 0, rgba(56, 189, 248, .16) 42%, rgba(56, 189, 248, 0) 68%); opacity: 0; transition: opacity .7s ease; pointer-events: none; z-index: -1; }
+html[dir] body #main .svc-ring .svc-node .gm-circle { transition: transform .18s ease, box-shadow .18s ease, background-color .18s ease, scale .7s ease; }
+html[dir] body #main .svc-ring .svc-node.is-active .gm-circle { scale: 1.06; }
+.svc-node.is-active::before { opacity: 1; }
+.svc-node .svc-name { transition: color .7s ease; }
+.svc-node.is-active .svc-name { color: #fff; }
+
+.svc-hub::after { content: ""; position: absolute; inset: 0; border-radius: 50%; pointer-events: none; box-shadow: inset 0 0 0 3px rgba(125, 211, 252, .75), inset 0 0 22px rgba(56, 189, 248, .4); opacity: .6; animation: svcBreath 4s ease-in-out infinite; }
+@keyframes svcBreath { 0%, 100% { opacity: .6; } 50% { opacity: 1; } }
+
+.svc-ring.is-intro .svc-hub { animation: svcLogoIn .6s ease-out backwards; }
+.svc-ring.is-intro .svc-node { animation: svcRise .4s ease-out backwards; animation-delay: calc(.6s + var(--i) * .15s); }
+.svc-ring.is-intro .svc-arc { stroke-dasharray: 1; animation: svcDraw .5s ease-in-out backwards; animation-delay: calc(1.5s + var(--i) * .5s); }
+.svc-ring.is-intro .svc-head { animation: svcHeadIn .2s ease-out backwards; animation-delay: calc(1.5s + var(--i) * .5s + .4s); }
+@keyframes svcLogoIn { from { opacity: 0; scale: .8; } to { opacity: 1; scale: 1; } }
+@keyframes svcRise { from { opacity: 0; translate: 0 12px; } to { opacity: 1; translate: 0 0; } }
+@keyframes svcDraw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes svcHeadIn { from { opacity: 0; } to { opacity: 1; } }
+.svc-ring.is-paused * , .svc-ring.is-paused *::before, .svc-ring.is-paused *::after { animation-play-state: paused !important; }
+@media (prefers-reduced-motion: reduce) {
+  .svc-ring *, .svc-ring *::before, .svc-ring *::after { animation: none !important; transition: none !important; }
+  .svc-ring .svc-flow { opacity: 0 !important; }
+  .svc-hub::after { opacity: .8; }
+}
+html.a11y-no-motion .svc-ring *, html.a11y-no-motion .svc-ring *::before, html.a11y-no-motion .svc-ring *::after { animation: none !important; transition: none !important; }
+html.a11y-no-motion .svc-ring .svc-flow { opacity: 0 !important; }

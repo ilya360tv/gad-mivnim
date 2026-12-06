@@ -77,7 +77,7 @@
     // הטבעת כוללת מעט ריק מתחת לתווית התחתונה — מגדילים עד שהתווית נוגעת בקו התחתון של הנגן (באותו קו עליון ותחתון)
     var lab = ring.querySelector('.svc-n3 .svc-name'), target = top + H;
     for (var k = 0; k < 12 && lab; k++) {
-      var off = target - lab.getBoundingClientRect().bottom;
+      var nd = lab.parentNode, off = target - (ring.getBoundingClientRect().top + nd.offsetTop - nd.querySelector('.gm-circle').offsetWidth / 2 + lab.offsetTop + lab.offsetHeight);
       if (Math.abs(off) < 0.6) { break; }
       s = Math.min(W, Math.max(160, s + off / 0.96));
       ring.style.setProperty('--s', s.toFixed(1) + 'px');
@@ -98,20 +98,23 @@
     var p = document.createElementNS(NS, 'path');
     p.setAttribute('class', cls);
     p.setAttribute('d', d);
+    p.setAttribute('pathLength', '1');
     return p;
   }
   var f = function (n) { return (+n.toFixed(2)).toString(); };
 
   function drawArcs() {
-    var rr = ring.getBoundingClientRect();
-    var S = rr.width;
-    svg.setAttribute('viewBox', '0 0 ' + f(S) + ' ' + f(rr.height));
+    // מודדים לפי הפריסה (offset*) ולא לפי getBoundingClientRect — כך האנימציות (הופעה, הגדלה) לא משנות את החישוב
+    var S = ring.offsetWidth;
+    svg.setAttribute('viewBox', '0 0 ' + f(S) + ' ' + f(ring.offsetHeight));
     while (svg.firstChild) { svg.removeChild(svg.firstChild); }
     var shapes = NAMES.map(function (n) {
       var node = ring.querySelector('.svc-' + n);
-      var circ = rel(node.querySelector('.gm-circle').getBoundingClientRect(), rr);
-      var lab = rel(node.querySelector('.svc-name').getBoundingClientRect(), rr);
-      return { c: { x: (circ.l + circ.r) / 2, y: (circ.t + circ.b) / 2, r: (circ.r - circ.l) / 2 }, r: lab };
+      var circ = node.querySelector('.gm-circle'), lab = node.querySelector('.svc-name');
+      var cd = circ.offsetWidth, nodeTop = node.offsetTop - cd / 2;           // הצמתים מוזזים ב-translate(-50%, -קוטר/2)
+      var l = node.offsetLeft - node.offsetWidth / 2 + lab.offsetLeft, t = nodeTop + lab.offsetTop;
+      // הרדיוס מנופח ב-6%: גם כשהעיגול פעיל (scale 1.06) הרווח נשאר ≥ GAP
+      return { c: { x: node.offsetLeft, y: nodeTop + cd / 2, r: cd / 2 * 1.06 }, r: { l: l, t: t, r: l + lab.offsetWidth, b: t + lab.offsetHeight } };
     });
     // מרכז וקוטר הטבעת: דרך מרכזי העיגולים (למעלה / למטה / שמאל / ימין)
     var cx = (shapes[1].c.x + shapes[3].c.x) / 2, cy = (shapes[0].c.y + shapes[2].c.y) / 2;
@@ -149,11 +152,57 @@
       if (endA >= start) { continue; }                 // אין מקום לחץ (לא אמור לקרות)
       var p1 = P(start), p2 = P(endA);
       var d = 'M' + f(p1[0]) + ' ' + f(p1[1]) + ' A' + f(R) + ' ' + f(R) + ' 0 0 0 ' + f(p2[0]) + ' ' + f(p2[1]);
-      svg.appendChild(mk('svc-arc', d));
-      svg.appendChild(mk('svc-flow', d));
-      svg.appendChild(mk('svc-head', 'M' + f(w1[0]) + ' ' + f(w1[1]) + ' L' + f(tipPt[0]) + ' ' + f(tipPt[1]) + ' L' + f(w2[0]) + ' ' + f(w2[1])));
+      var pa = mk('svc-arc', d), pf = mk('svc-flow', d), ph = mk('svc-head', 'M' + f(w1[0]) + ' ' + f(w1[1]) + ' L' + f(tipPt[0]) + ' ' + f(tipPt[1]) + ' L' + f(w2[0]) + ' ' + f(w2[1]));
+      [pa, pf, ph].forEach(function (e) { e.style.setProperty('--i', k); e.setAttribute('data-k', k); svg.appendChild(e); });
     }
+    applyActive();
   }
+
+  // ===== אנימציה: כניסה פעם אחת, ואז מחזור איטי של החטיבה הפעילה (ראו css/style.css, "אנימציה שקטה") =====
+  var nodes = NAMES.map(function (n) { return ring.querySelector('.svc-' + n); });
+  var active = -1, hoverIdx = -1, timer = 0, started = false, visible = true;
+  var mqReduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  function reduced() { return mqReduce.matches || document.documentElement.classList.contains('a11y-no-motion'); }
+  function period() { return wide.matches ? 2500 : 3000; }
+  function applyActive() {
+    nodes.forEach(function (n, i) { n.classList.toggle('is-active', i === active); });
+    Array.prototype.forEach.call(svg.querySelectorAll('[data-k]'), function (e) {
+      e.classList.toggle('is-hot', +e.getAttribute('data-k') === active);
+    });
+  }
+  function activate(i) { active = i; applyActive(); }
+  function running() { return started && visible && !document.hidden && hoverIdx < 0 && !reduced(); }
+  function schedule() {
+    clearTimeout(timer);
+    if (!running()) { return; }
+    timer = setTimeout(function () { activate((active + 1) % 4); schedule(); }, period());
+  }
+  function syncPaused() { ring.classList.toggle('is-paused', !visible || document.hidden); schedule(); }
+  function finishIntro() {
+    if (started) { return; }
+    ring.classList.remove('is-intro');
+    started = true;
+    if (reduced()) { return; }
+    activate(0);
+    schedule();
+  }
+  nodes.forEach(function (n, i) {
+    n.style.setProperty('--i', i);
+    var on = function () { if (!started || reduced()) { return; } hoverIdx = i; clearTimeout(timer); activate(i); };
+    var off = function () { if (hoverIdx !== i) { return; } hoverIdx = -1; schedule(); };
+    n.addEventListener('mouseenter', on); n.addEventListener('mouseleave', off);
+    n.addEventListener('focusin', on); n.addEventListener('focusout', off);
+  });
+  if (reduced()) { started = true; }
+  else {
+    ring.classList.add('is-intro');
+    svg.addEventListener('animationend', function (e) { if (e.animationName === 'svcHeadIn' && e.target.getAttribute('data-k') === '3') { finishIntro(); } });
+    setTimeout(finishIntro, 7000);                          // גיבוי (למשל אם החץ האחרון לא נוצר)
+  }
+  if (window.IntersectionObserver) {
+    new IntersectionObserver(function (en) { visible = en[0].isIntersecting; syncPaused(); }, { threshold: 0.05 }).observe(ring);
+  }
+  document.addEventListener('visibilitychange', syncPaused);
 
   var raf = 0;
   function run() {
