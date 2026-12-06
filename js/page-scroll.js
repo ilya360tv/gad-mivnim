@@ -24,7 +24,7 @@
   var eyebrow = container.querySelector(':scope > .page-eyebrow');
   var titleKid = null;
   kids.forEach(function (k) {
-    if (!titleKid && (k.matches('.section-title, h1') || k.querySelector('.section-title, h1'))) { titleKid = k; }
+    if (!titleKid && !k.matches('.svc-stage') && (k.matches('.section-title, h1') || k.querySelector('.section-title, h1'))) { titleKid = k; }
   });
   // "אזור קבלני הבית": הכותרת בתוך הפריסה (.tn-layout) — רק גלולת הכותרת קבועה, הפריסה כולה בקופסה
   if (titleKid && titleKid.matches('.tn-layout')) { titleKid = eyebrow; }
