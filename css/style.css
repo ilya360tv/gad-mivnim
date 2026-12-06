@@ -9537,7 +9537,7 @@ html.a11y-no-motion .pj-orbit, html.a11y-no-motion .pj-in { animation: none !imp
   .pj-ads .gmpr-card[data-state="inline"] .gmpr-slide img:not(.gmpr-bg) { object-fit: cover; }
 }
 @media (min-width: 1280px) {
-  .pj-wheel-box { margin-top: 24px; }   /* 6px (רווח) + 24px = 30px מתחת לגלולות המגזר */
+  .pj-wheel-box { margin-top: 14px; }   /* 6px (רווח) + 14px = 20px מתחת לגלולות המגזר */
 }
 @media (min-width: 1280px) {
   .pj-wheel-box { align-items: flex-start; }   /* העוגן = 30px מתחת לגלולות; אם הגלגל גבוה מהקופסה הוא ממשיך כלפי מטה, לא כלפי מעלה */

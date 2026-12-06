@@ -103,88 +103,41 @@
   /* ---------- גודל הגלגל: הכי גדול שנכנס, בלי חפיפה בין עיגולים / תוויות / הלוגו בכל זווית ---------- */
   /* גודל העיגולים = גודל עיגולי החטיבות ב-services.html באותו מסך (dSvc; התווית fsSvc). אם 9 עיגולים עם תוויות לא נכנסים בשטח שנשאר
      בלי חפיפה (בשום זווית סיבוב) — מקטינים רק את העיגול (בחיפוש בינארי); הלוגו = 1.6 × עיגול; כל 9 מרווחים בדיוק 40° על טבעת אחת. */
-  function measureAt(d, fs, gap, lwem) {
-    wheel.style.setProperty('--d', d + 'px'); wheel.style.setProperty('--fs', fs + 'px'); wheel.style.setProperty('--tg', gap + 'px'); wheel.style.setProperty('--lwem', lwem);
+  var HUBK = 1.77;   // לוגו = 1.77 × עיגול קטגוריה (אותו יחס כמו services.html: 168px / 95px)
+  /* גודל הבסיס = גודל עיגולי החטיבות / הלוגו ב-services.html (dSvc). אם הגלגל (עיגולים + תוויות, בכל זווית סיבוב) לא נכנס בקופסה —
+     מקטינים את הכל ביחד (עיגול, לוגו, תווית, רדיוס) ביחס אחיד k עד שנכנס. 9 עיגולים במרווחי 40° בדיוק על טבעת אחת. */
+  function measureAt(k, base) {
+    var d = base.d * k, fs = base.fs * k, gap = base.gap * k;
+    wheel.style.setProperty('--d', d + 'px'); wheel.style.setProperty('--fs', fs + 'px'); wheel.style.setProperty('--tg', gap + 'px'); wheel.style.setProperty('--lwem', base.em);
     var mx = function (p) { return Math.max.apply(null, nodes.map(function (b) { return b.querySelector('.pj-name')[p]; })); };
-    var lw = mx('offsetWidth'), lh = mx('offsetHeight');
-    var bw = Math.max(d, lw), pad = 6, below = d / 2 + gap + lh;
-    var R = chordNeeded(d, gap, lw, lh, pad) / (2 * Math.sin(Math.PI / N));
-    return { d: d, R: R, ww: 2 * R + bw, wh: 2 * R + d / 2 + below, cy: R + d / 2, corner: Math.sqrt(bw * bw / 4 + below * below) };
+    var lw = mx('offsetWidth'), lh = mx('offsetHeight'), pad = 6 * k, hub = d * HUBK;
+    var below = d / 2 + gap + lh, corner = Math.sqrt(Math.max(d, lw) * Math.max(d, lw) / 4 + below * below);
+    var R = Math.max(chordNeeded(d, gap, lw, lh, pad) / (2 * Math.sin(Math.PI / N)), hub / 2 + corner + 8 * k);
+    var x0 = 0, x1 = 0, y0 = 0, y1 = 0;   // גבולות כל העיגולים והתוויות על פני סיבוב שלם
+    for (var phi = 0; phi < 360; phi += 2) {
+      for (var i = 0; i < N; i++) {
+        var an = (phi + 360 / N * i) * Math.PI / 180, x = R * Math.sin(an), y = -R * Math.cos(an);
+        x0 = Math.min(x0, x - d / 2, x - lw / 2); x1 = Math.max(x1, x + d / 2, x + lw / 2);
+        y0 = Math.min(y0, y - d / 2); y1 = Math.max(y1, y + d / 2 + gap + lh);
+      }
+    }
+    var hw = Math.max(-x0, x1);
+    return { d: d, R: R, hub: hub, ww: 2 * hw + 2, wh: y1 - y0 + 2, cy: -y0 + 1 };
   }
   function fitWheel(availW, availH, dSvc, fsSvc) {
-    var gap = Math.max(3, dSvc * 0.075), best = null;
-    var fits = function (g) { return g.ww <= availW && (!isFinite(availH) || g.wh <= availH); };
-    [5.4, 6.8, 8.4].forEach(function (em) {
-      var lo = 24, hi = dSvc, g;
-      if (fits(measureAt(hi, fsSvc, gap, em))) { lo = hi; }
-      else { for (var i = 0; i < 12; i++) { var mid = (lo + hi) / 2; if (fits(measureAt(mid, fsSvc, gap, em))) { lo = mid; } else { hi = mid; } } }
-      if (!best || lo > best.d + 0.5) { best = { d: lo, em: em }; }
-    });
-    var g = measureAt(best.d, fsSvc, gap, best.em);
+    var base = { d: dSvc, fs: fsSvc, gap: Math.max(3, dSvc * 0.075), em: 7 }, g;
+    var fits = function (x) { return x.ww <= availW && (!isFinite(availH) || x.wh <= availH); };
+    var lo = 0.3, hi = 1;
+    if (fits(g = measureAt(1, base))) { lo = 1; }
+    else { for (var i = 0; i < 14; i++) { var mid = (lo + hi) / 2; if (fits(measureAt(mid, base))) { lo = mid; } else { hi = mid; } } }
+    g = measureAt(lo, base);
     wheel.style.setProperty('--ratio', 1);
     wheel.style.setProperty('--R', g.R + 'px');
     wheel.style.setProperty('--ww', g.ww + 'px');
     wheel.style.setProperty('--wh', g.wh + 'px');
     wheel.style.setProperty('--cy', g.cy + 'px');
-    wheel.style.setProperty('--hub', (g.d * 1.6) + 'px');
-  }
-
-  /* מסך רחב (≥1280): מספרים קבועים — עיגול 84px, לוגו 140px, תווית 15px (עד 2 שורות), אליפסה rx=270 / ry=150, 9 עיגולים במרווחי 40°.
-     אם משהו נוגע (עיגול / תווית / לוגו, בכל זווית סיבוב) — מקטינים את הכל ביחס, במינימום הנדרש ולא מתחת ל-72px לעיגול. */
-  var ELL = { D: 84, FS: 15, GAP: 5, RX: 270, RY: 150, HUB: 140, PAD: 4 };
-  function fitEllipse() {
-    var D = ELL.D, KMIN = 72 / D;
-    var setVars = function (k) {
-      wheel.style.setProperty('--d', D * k + 'px'); wheel.style.setProperty('--fs', ELL.FS * k + 'px');
-      wheel.style.setProperty('--tg', ELL.GAP * k + 'px'); wheel.style.setProperty('--lwem', 9);
-    };
-    var sizes = function () { return nodes.map(function (b) { var n = b.querySelector('.pj-name'); return [n.offsetWidth, n.offsetHeight]; }); };
-    var circRect = function (cx, cy, r, b, p) {            // מרחק מעיגול (הלוגו) למלבן < r + p ?
-      var dx = Math.max(b[0] - cx, 0, cx - b[2]), dy = Math.max(b[1] - cy, 0, cy - b[3]);
-      return Math.hypot(dx, dy) < r + p;
-    };
-    var hitR = function (a, b, p) { return a[0] < b[2] + p && b[0] < a[2] + p && a[1] < b[3] + p && b[1] < a[3] + p; };
-    var clear = function (k, sz, rx, ry) {
-      var d = D * k, gap = ELL.GAP * k, pad = ELL.PAD * k, hubR = ELL.HUB * k / 2;
-      for (var phi = 0; phi < 360; phi += 2) {
-        var S = nodes.map(function (_, i) {
-          var a = (phi + 360 / N * i) * Math.PI / 180, x = rx * Math.sin(a), y = -ry * Math.cos(a);
-          return { c: [x - d / 2, y - d / 2, x + d / 2, y + d / 2], l: [x - sz[i][0] / 2, y + d / 2 + gap, x + sz[i][0] / 2, y + d / 2 + gap + sz[i][1]] };
-        });
-        for (var i = 0; i < N; i++) {
-          if (circRect(0, 0, hubR, S[i].c, pad / 2) || circRect(0, 0, hubR, S[i].l, pad / 2)) { return false; }
-          for (var q = i + 1; q < N; q++) {
-            if (hitR(S[i].c, S[q].c, pad) || hitR(S[i].c, S[q].l, pad) || hitR(S[i].l, S[q].c, pad) || hitR(S[i].l, S[q].l, pad)) { return false; }
-          }
-        }
-      }
-      return true;
-    };
-    var k = 1, sz, rx = ELL.RX, ry = ELL.RY, grown = false;
-    for (var it = 0; it < 80; it++) {
-      setVars(k); sz = sizes();
-      if (clear(k, sz, rx * k, ry * k) || k <= KMIN) { break; }
-      k = Math.max(KMIN, k - 0.005);
-    }
-    /* גם ב-72px נוגע? (בספירה: לא נכנס עם 270×150) — מגדילים את הרדיוסים כמה שצריך, קודם אנכי ואז אופקי, עד מה שנכנס בחצי */
-    var boxH = wheel.parentNode.clientHeight || 1e9, boxW = wheel.parentNode.clientWidth || 1e9;
-    var room = Math.max(boxH, window.innerHeight - 16 - wheel.parentNode.getBoundingClientRect().top);   /* אם הקופסה נמוכה מדי (1366) — מותר להמשיך מטה עד קצה המסך, בלי גלילה */
-    var maxRy = (room - D * k - ELL.GAP * k - ELL.FS * k * 1.2 * 2) / 2, maxRx = (boxW - D * k) / 2;
-    setVars(k); sz = sizes();
-    for (var g = 0; g < 200 && !clear(k, sz, rx * k, ry * k); g++) {
-      grown = true;
-      if (ry * k + 2 <= maxRy && (g % 2 === 0 || rx * k + 2 > maxRx)) { ry += 2 / k; } else if (rx * k + 2 <= maxRx) { rx += 2 / k; } else { break; }
-    }
-    var d = D * k, gap = ELL.GAP * k;
-    var maxW = Math.max.apply(null, sz.map(function (s) { return s[0]; })), maxH = Math.max.apply(null, sz.map(function (s) { return s[1]; }));
-    var top = ry * k + d / 2, bottom = ry * k + d / 2 + gap + maxH;
-    wheel.style.setProperty('--ratio', ry / rx);
-    wheel.style.setProperty('--R', rx * k + 'px');
-    wheel.style.setProperty('--ww', 2 * (rx * k + Math.max(d / 2, maxW / 2)) + 'px');
-    wheel.style.setProperty('--wh', (top + bottom) + 'px');
-    wheel.style.setProperty('--cy', top + 'px');
-    wheel.style.setProperty('--hub', ELL.HUB * k + 'px');
-    wheel.setAttribute('data-k', k.toFixed(3)); wheel.setAttribute('data-rx', (rx * k).toFixed(1)); wheel.setAttribute('data-ry', (ry * k).toFixed(1));
+    wheel.style.setProperty('--hub', g.hub + 'px');
+    wheel.setAttribute('data-k', lo.toFixed(3));
   }
 
   /* ---------- פריסה: מובייל = אחד מתחת לשני; דסקטופ = שני חצאים סביב מרכז העמוד ---------- */
@@ -235,9 +188,9 @@
     if (title) { title.style.setProperty('width', W + 'px'); fitTitle(title, W); }
     tabsEl.style.setProperty('max-width', W + 'px');
     var used = (title ? title.getBoundingClientRect().height : 0) + tabsEl.getBoundingClientRect().height + 2 * gapY;
-    var availH = H - used;
+    var availH = H - used - 14;   // 6 (רווח) + 14 = 20px מתחת לגלולות המגזר
     var dSvc = 0.177 * (H - (title ? title.getBoundingClientRect().height : 0) - 12);   // = עיגול החטיבה ב-services.html במסך הזה
-    if (window.innerWidth >= 1280) { fitEllipse(); } else { fitWheel(W, availH, dSvc, Math.max(11, Math.min(22, dSvc * 0.1583))); }
+    fitWheel(W, availH, dSvc, Math.max(11, Math.min(22, dSvc * 0.1583)));
   }
 
   /* ---------- חלון הפרויקטים של קטגוריה ---------- */
