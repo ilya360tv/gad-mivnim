@@ -99,31 +99,31 @@
   }
 
   /* ---------- גודל הגלגל: הכי גדול שנכנס, בלי חפיפה בין עיגולים / תוויות / הלוגו בכל זווית ---------- */
-  function fitWheel(availW, availH) {
-    var side = Math.min(availW, isFinite(availH) ? availH : availW);
-    var maxLabel = function (p) { return Math.max.apply(null, nodes.map(function (b) { return b.querySelector('.pj-name')[p]; })); };
-    var g = { d: 0, R: 0, ww: 0, wh: 0, cy: 0, hub: 0 };
-    for (var it = 0; it < 14; it++) {
-      var d = side * 0.145, fs = Math.max(9.5, Math.min(15, side * 0.031)), gap = Math.max(3, side * 0.012);
-      wheel.style.setProperty('--d', d + 'px');
-      wheel.style.setProperty('--fs', fs + 'px');
-      wheel.style.setProperty('--tg', gap + 'px');
-      var lw = maxLabel('offsetWidth'), lh = maxLabel('offsetHeight');
-      var bw = Math.max(d, lw), bh = d + gap + lh, pad = 8;
-      var R = chordNeeded(d, gap, lw, lh, pad) / (2 * Math.sin(Math.PI / N));
-      var below = d / 2 + gap + lh;
-      var ww = 2 * R + bw, wh = 2 * R + d / 2 + below;
-      g = { d: d, R: R, ww: ww, wh: wh, cy: R + d / 2, corner: Math.sqrt(bw * bw / 4 + below * below), bw: bw };
-      var k = Math.min(availW / ww, isFinite(availH) ? availH / wh : 1);
-      if (k >= 0.995 && k <= 1.03) { break; }
-      side *= k >= 1 ? Math.min(k, 1.2) * 0.995 : k * 0.985;
-    }
-    var hubD = Math.max(g.d * 1.25, 2 * (g.R - g.corner - 10));
+  /* גודל העיגולים = גודל עיגולי החטיבות ב-services.html באותו מסך (dSvc; התווית fsSvc). אם 9 עיגולים עם תוויות לא נכנסים בשטח שנשאר
+     בלי חפיפה (בשום זווית סיבוב) — מקטינים רק את העיגול (בחיפוש בינארי); הלוגו = 1.6 × עיגול; כל 9 מרווחים בדיוק 40° על טבעת אחת. */
+  function measureAt(d, fs, gap, lwem) {
+    wheel.style.setProperty('--d', d + 'px'); wheel.style.setProperty('--fs', fs + 'px'); wheel.style.setProperty('--tg', gap + 'px'); wheel.style.setProperty('--lwem', lwem);
+    var mx = function (p) { return Math.max.apply(null, nodes.map(function (b) { return b.querySelector('.pj-name')[p]; })); };
+    var lw = mx('offsetWidth'), lh = mx('offsetHeight');
+    var bw = Math.max(d, lw), pad = 6, below = d / 2 + gap + lh;
+    var R = chordNeeded(d, gap, lw, lh, pad) / (2 * Math.sin(Math.PI / N));
+    return { d: d, R: R, ww: 2 * R + bw, wh: 2 * R + d / 2 + below, cy: R + d / 2, corner: Math.sqrt(bw * bw / 4 + below * below) };
+  }
+  function fitWheel(availW, availH, dSvc, fsSvc) {
+    var gap = Math.max(3, dSvc * 0.075), best = null;
+    var fits = function (g) { return g.ww <= availW && (!isFinite(availH) || g.wh <= availH); };
+    [5.4, 6.8, 8.4].forEach(function (em) {
+      var lo = 24, hi = dSvc, g;
+      if (fits(measureAt(hi, fsSvc, gap, em))) { lo = hi; }
+      else { for (var i = 0; i < 12; i++) { var mid = (lo + hi) / 2; if (fits(measureAt(mid, fsSvc, gap, em))) { lo = mid; } else { hi = mid; } } }
+      if (!best || lo > best.d + 0.5) { best = { d: lo, em: em }; }
+    });
+    var g = measureAt(best.d, fsSvc, gap, best.em);
     wheel.style.setProperty('--R', g.R + 'px');
     wheel.style.setProperty('--ww', g.ww + 'px');
     wheel.style.setProperty('--wh', g.wh + 'px');
     wheel.style.setProperty('--cy', g.cy + 'px');
-    wheel.style.setProperty('--hub', hubD + 'px');
+    wheel.style.setProperty('--hub', (g.d * 1.6) + 'px');
   }
 
   /* ---------- פריסה: מובייל = אחד מתחת לשני; דסקטופ = שני חצאים סביב מרכז העמוד ---------- */
@@ -142,9 +142,10 @@
   function layout() {
     reset();
     var title = right.querySelector('.section-title');
-    var gapY = 10;
+    var gapY = 6;
     if (!wide.matches || !ads || ads.hidden) {
-      fitWheel(Math.min(right.clientWidth || window.innerWidth - 32, 560), Infinity);
+      var sSvc = Math.min(window.innerWidth - 32, 560);   // כמו .svc-ring במובייל
+      fitWheel(Math.min(right.clientWidth || window.innerWidth - 32, 560), Infinity, sSvc * 0.177 * 0.9638 , Math.max(11, Math.min(22, sSvc * 0.027)));
       box.style.setProperty('height', wheel.style.getPropertyValue('--wh'));
       return;
     }
@@ -152,7 +153,7 @@
     var b = document.querySelector('nav a[href="contact.html"]');
     var h = document.querySelector('nav a[href="index.html"]');
     var eb = document.querySelector('#projects .page-eyebrow');
-    if (!a || !b || !h) { fitWheel(right.clientWidth, 400); return; }
+    if (!a || !b || !h) { fitWheel(right.clientWidth, 400, 60, 12); return; }
     var ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect(), rh = h.getBoundingClientRect();
     if (!ra.height || !rb.height || ra.left > window.innerWidth / 2 || rh.left < window.innerWidth / 2) { return; }
     var re = eb && eb.getBoundingClientRect();
@@ -174,7 +175,8 @@
     tabsEl.style.setProperty('max-width', W + 'px');
     var used = (title ? title.getBoundingClientRect().height : 0) + tabsEl.getBoundingClientRect().height + 2 * gapY;
     var availH = H - used;
-    fitWheel(W, availH);
+    var dSvc = 0.177 * (H - (title ? title.getBoundingClientRect().height : 0) - 12);   // = עיגול החטיבה ב-services.html במסך הזה
+    fitWheel(W, availH, dSvc, Math.max(11, Math.min(22, dSvc * 0.1583)));
   }
 
   /* ---------- חלון הפרויקטים של קטגוריה ---------- */

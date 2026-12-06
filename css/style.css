@@ -9469,7 +9469,7 @@ html.a11y-no-motion .svc-ring .svc-flow { opacity: 0 !important; }
    (js/projects-wheel.js). העיגולים והתוויות זקופים תמיד (סיבוב נגדי). לחיצה על קטגוריה — חלון זכוכית עם הפרויקטים שלה.
    ========================================================================== */
 .pj-legacy { position: absolute; width: 1000px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; pointer-events: none; }
-.pj-right { position: relative; display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; min-width: 0; }
+.pj-right { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; min-width: 0; }
 html[lang][dir] body #main#main #projects .pj-right .section-title[data-i18n="proj_h2"] {
   margin: 0 !important; text-align: center; color: #38bdf8 !important;
   font-family: 'Rubik', 'Segoe UI', Arial, sans-serif !important; font-weight: 700 !important;
@@ -9485,7 +9485,7 @@ html[dir] body #main .pj-wheel .pj-hub.gm-circle { position: absolute; left: 50%
 .pj-orbit { position: absolute; left: 50%; top: var(--cy, 50%); width: 0; height: 0; animation: pjSpin var(--spin) linear infinite; will-change: transform; }
 .pj-node { position: absolute; left: 0; top: 0; width: 0; height: 0; padding: 0; margin: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; transform: rotate(var(--a)) translateY(calc(var(--R, 100px) * -1)); transition: opacity .35s ease; }
 .pj-in { position: absolute; left: 0; top: calc(var(--d, 60px) / -2); translate: -50% 0; display: flex; flex-direction: column; align-items: center; width: max-content; transform-origin: 50% calc(var(--d, 60px) / 2); rotate: calc(var(--a) * -1); animation: pjCounter var(--spin) linear infinite; will-change: transform; }
-.pj-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin-top: var(--tg, 4px); width: max-content; max-width: calc(var(--fs, 11px) * 8.4); font-family: 'Rubik', 'Segoe UI', Arial, sans-serif; font-weight: 700; font-size: var(--fs, 11px); line-height: 1.2; text-align: center; color: #38bdf8; text-wrap: balance; transition: color .3s ease; }
+.pj-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin-top: var(--tg, 4px); width: max-content; max-width: calc(var(--fs, 11px) * var(--lwem, 8.4)); font-family: 'Rubik', 'Segoe UI', Arial, sans-serif; font-weight: 700; font-size: var(--fs, 11px); line-height: 1.2; text-align: center; color: #38bdf8; text-wrap: balance; transition: color .3s ease; }
 .pj-node:hover .pj-name, .pj-node:focus-visible .pj-name { color: #fff; }
 .pj-node:focus-visible { outline: none; }
 .pj-node:focus-visible .gm-circle { outline: 3px solid #fff; outline-offset: 3px; }
