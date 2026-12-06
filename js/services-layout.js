@@ -33,46 +33,58 @@
     }
   }
 
-  function sizeRing() {
-    ring.style.removeProperty('--s');
-    stage.style.removeProperty('--svc-col');
+  // דסקטופ: שני חצאים שווים, מפוצלים במרכז העמוד (מרכז הגלולה "השירותים שלנו"):
+  //  שמאל — הנגן: מקצה הגלולות השמאליות + 24 עד המרכז − 16; למעלה/למטה = גלולות "מידע לאזרח ולבונה" / "שירות לקוחות"
+  //  ימין — הכותרת + הטבעת, ממורכזות בחצי: מהמרכז + 16 עד קצה הגלולות הימניות − 24, באותו גובה כמו הנגן
+  var SIDE = 24, MID = 16;
+  function layoutDesktop() {
     var title = document.querySelector('.svc-right .section-title');
-    if (title) { title.style.removeProperty('font-size'); }
-    if (!wide.matches) { return; }
-    var gap = parseFloat(getComputedStyle(ring.parentNode).rowGap) || 12;
-    var maxW = stage.clientWidth * 0.56;                 // לנגן נשאר לפחות 44% מהרוחב
-    var s = Math.min(maxW, stage.clientHeight - 60 - gap);
-    for (var i = 0; i < 3; i++) {                        // הכותרת תלויה ברוחב העמודה, והעמודה בגובה הכותרת
-      s = Math.floor(Math.max(160, s));
-      if (title) { title.style.setProperty('width', s + 'px'); fitTitle(title, s); }
-      var th = title ? title.getBoundingClientRect().height : 0;
-      s = Math.min(maxW, stage.clientHeight - th - gap);
-    }
-    s = Math.floor(Math.max(160, s));
-    if (title) { title.style.setProperty('width', s + 'px'); fitTitle(title, s); }
-    ring.style.setProperty('--s', s + 'px');
-    stage.style.setProperty('--svc-col', s + 'px');
-  }
-
-  function placeAds() {
-    if (!ads) { return; }
-    ads.style.removeProperty('margin-top');
-    ads.style.removeProperty('height');
-    ads.style.removeProperty('width');
-    if (!wide.matches || ads.hidden) { return; }
+    var right = document.querySelector('.svc-right');
+    ring.style.removeProperty('--s');
+    stage.classList.remove('svc-abs');
+    [ads, right].forEach(function (e) { if (e) { ['left', 'top', 'width', 'height'].forEach(function (p) { e.style.removeProperty(p); }); } });
+    if (title) { title.style.removeProperty('font-size'); title.style.removeProperty('width'); }
+    if (!wide.matches || !ads || ads.hidden || !right) { return; }
     var a = document.querySelector('nav a[href="info.html"]');
     var b = document.querySelector('nav a[href="contact.html"]');
-    if (!a || !b) { return; }
-    var ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
-    if (!ra.height || !rb.height || ra.left > window.innerWidth / 2 || rb.left > window.innerWidth / 2) { return; }   // העמודה השמאלית בלבד
-    var top = Math.min(ra.top, rb.top), bottom = Math.max(ra.bottom, rb.bottom);
-    var cell = ads.getBoundingClientRect().top;       // המקום הטבעי (בלי margin) — תחילת התא
-    var h = bottom - top;
-    var colW = stage.clientWidth - (parseFloat(stage.style.getPropertyValue('--svc-col')) || stage.clientWidth / 2) - 24;
-    ads.style.setProperty('margin-top', (top - cell) + 'px');
-    ads.style.setProperty('height', h + 'px');
-    ads.style.setProperty('width', Math.min(colW, h * 16 / 9) + 'px');
+    var h = document.querySelector('nav a[href="index.html"]');
+    var eb = document.querySelector('#services .page-eyebrow');
+    if (!a || !b || !h) { return; }
+    var ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect(), rh = h.getBoundingClientRect();
+    if (!ra.height || !rb.height || ra.left > window.innerWidth / 2 || rh.left < window.innerWidth / 2) { return; }
+    var re = eb && eb.getBoundingClientRect();
+    var C = re && re.width ? (re.left + re.right) / 2 : window.innerWidth / 2;       // מרכז הגלולה "השירותים שלנו"
+    var L = Math.max(ra.right, rb.right), Rg = rh.left;                               // הקצה הפנימי של עמודות הגלולות
+    var top = Math.min(ra.top, rb.top), H = Math.max(ra.bottom, rb.bottom) - top;
+    var sr = stage.getBoundingClientRect();
+    stage.classList.add('svc-abs');
+    ads.style.setProperty('left', (L + SIDE - sr.left) + 'px');
+    ads.style.setProperty('width', (C - MID - (L + SIDE)) + 'px');
+    ads.style.setProperty('top', (top - sr.top) + 'px');
+    ads.style.setProperty('height', H + 'px');
+    var W = Rg - SIDE - (C + MID);
+    right.style.setProperty('left', (C + MID - sr.left) + 'px');
+    right.style.setProperty('width', W + 'px');
+    right.style.setProperty('top', (top - sr.top) + 'px');
+    right.style.setProperty('height', H + 'px');
+    var gap = parseFloat(getComputedStyle(right).rowGap) || 12;
+    var s = Math.min(W, H - 40 - gap);
+    for (var i = 0; i < 3; i++) {                          // גובה הכותרת תלוי בגודל הגופן שמתאים לרוחב
+      if (title) { title.style.setProperty('width', W + 'px'); fitTitle(title, W); }
+      s = Math.min(W, H - (title ? title.getBoundingClientRect().height : 0) - gap);
+    }
+    ring.style.setProperty('--s', Math.floor(Math.max(160, s)) + 'px');
+    // הטבעת כוללת מעט ריק מתחת לתווית התחתונה — מגדילים עד שהתווית נוגעת בקו התחתון של הנגן (באותו קו עליון ותחתון)
+    var lab = ring.querySelector('.svc-n3 .svc-name'), target = top + H;
+    for (var k = 0; k < 12 && lab; k++) {
+      var off = target - lab.getBoundingClientRect().bottom;
+      if (Math.abs(off) < 0.6) { break; }
+      s = Math.min(W, Math.max(160, s + off / 0.96));
+      ring.style.setProperty('--s', s.toFixed(1) + 'px');
+    }
   }
+  function sizeRing() { layoutDesktop(); }
+  function placeAds() { /* בתוך layoutDesktop */ }
 
   // מרחק מנקודה לעיגול / למלבן (שלילי = בפנים)
   function dCircle(x, y, c) { return Math.hypot(x - c.x, y - c.y) - c.r; }
