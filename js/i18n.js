@@ -283,6 +283,7 @@
     svc_nm2: { he: 'בינוי ותשתיות', ru: 'Строительство и инфраструктура', en: 'Construction & Infrastructure', fr: 'Construction et infrastructures' },
     svc_nm3: { he: 'אחזקה וניהול מבנים', ru: 'Эксплуатация и управление зданиями', en: 'Building Maintenance & Management', fr: 'Maintenance et gestion des bâtiments' },
     svc_nm4: { he: 'שותפויות נדל"ן', ru: 'Партнёрства в недвижимости', en: 'Real-Estate Partnerships', fr: 'Partenariats immobiliers' },
+    pj_wheel: { he: 'קטגוריות הפרויקטים', ru: 'Категории проектов', en: 'Project categories', fr: 'Catégories de projets' },
     svc_lead: { he: 'רמת תכנון תיאום ניהול פיקוח וביצוע מהגבוהות ביותר !', ru: 'Высочайший уровень проектирования, координации, управления, надзора и исполнения!', en: 'The highest level of planning, coordination, management, supervision and execution!', fr: 'Un niveau de planification, de coordination, de gestion, de supervision et d’exécution parmi les plus élevés !' },
     svc_b1: { he: 'אבטחה סגורה במעגל סגור 24/7', ru: 'Закрытая охрана, видеонаблюдение 24/7', en: 'Closed security, CCTV 24/7', fr: 'Sécurité fermée, circuit fermé 24/7' },
     svc_b3: { he: 'מתאמים לכם פרויקט מושלם', ru: 'Координируем для вас идеальный проект', en: 'Coordinating a perfect project for you', fr: 'Nous coordonnons pour vous un projet parfait' },
