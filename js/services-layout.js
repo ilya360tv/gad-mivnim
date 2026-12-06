@@ -23,16 +23,35 @@
 
   function rel(r, o) { return { l: r.left - o.left, t: r.top - o.top, r: r.right - o.left, b: r.bottom - o.top }; }
 
+  // הכותרת בשורה אחת: מקטינים רק את גודל הגופן עד שהיא נכנסת ברוחב העמודה
+  function fitTitle(title, w) {
+    title.style.removeProperty('font-size');
+    var fs = parseFloat(getComputedStyle(title).fontSize);
+    for (var i = 0; i < 80 && title.scrollWidth > w + 0.5 && fs > 9; i++) {
+      fs -= 0.5;
+      title.style.setProperty('font-size', fs + 'px', 'important');
+    }
+  }
+
   function sizeRing() {
     ring.style.removeProperty('--s');
-    ring.style.removeProperty('--svc-fit');
-    if (!wide.matches) { return; }
+    stage.style.removeProperty('--svc-col');
     var title = document.querySelector('.svc-right .section-title');
+    if (title) { title.style.removeProperty('font-size'); }
+    if (!wide.matches) { return; }
     var gap = parseFloat(getComputedStyle(ring.parentNode).rowGap) || 12;
-    var colW = stage.clientWidth / 2 - 12;
-    var availH = stage.clientHeight - (title ? title.getBoundingClientRect().height : 0) - gap;
-    var s = Math.floor(Math.max(160, Math.min(colW, availH)));
+    var maxW = stage.clientWidth * 0.56;                 // לנגן נשאר לפחות 44% מהרוחב
+    var s = Math.min(maxW, stage.clientHeight - 60 - gap);
+    for (var i = 0; i < 3; i++) {                        // הכותרת תלויה ברוחב העמודה, והעמודה בגובה הכותרת
+      s = Math.floor(Math.max(160, s));
+      if (title) { title.style.setProperty('width', s + 'px'); fitTitle(title, s); }
+      var th = title ? title.getBoundingClientRect().height : 0;
+      s = Math.min(maxW, stage.clientHeight - th - gap);
+    }
+    s = Math.floor(Math.max(160, s));
+    if (title) { title.style.setProperty('width', s + 'px'); fitTitle(title, s); }
     ring.style.setProperty('--s', s + 'px');
+    stage.style.setProperty('--svc-col', s + 'px');
   }
 
   function placeAds() {
@@ -49,7 +68,7 @@
     var top = Math.min(ra.top, rb.top), bottom = Math.max(ra.bottom, rb.bottom);
     var cell = ads.getBoundingClientRect().top;       // המקום הטבעי (בלי margin) — תחילת התא
     var h = bottom - top;
-    var colW = stage.clientWidth / 2 - 12;
+    var colW = stage.clientWidth - (parseFloat(stage.style.getPropertyValue('--svc-col')) || stage.clientWidth / 2) - 24;
     ads.style.setProperty('margin-top', (top - cell) + 'px');
     ads.style.setProperty('height', h + 'px');
     ads.style.setProperty('width', Math.min(colW, h * 16 / 9) + 'px');

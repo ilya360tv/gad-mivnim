@@ -9402,7 +9402,7 @@ html[lang][dir] body #main#main #services .svc-right .section-title[data-i18n="s
 html.a11y-no-motion .svc-flow { animation: none; opacity: 0; }
 
 .svc-node { position: absolute; left: calc(var(--x) * 1%); top: calc(var(--y) * 1%); width: max-content; display: flex; flex-direction: column; align-items: center; text-decoration: none; transform: translate(-50%, calc(var(--gm-circle) / -2)); z-index: 2; }
-.svc-name { display: block; width: max-content; margin-top: calc(var(--s) * .014); font-family: 'Rubik', 'Segoe UI', Arial, sans-serif; font-weight: 700; font-size: clamp(11px, calc(var(--s) * .027), 16px); line-height: 1.2; text-align: center; white-space: nowrap; color: #38bdf8; }
+.svc-name { display: block; width: max-content; margin-top: calc(var(--s) * .014); font-family: 'Rubik', 'Segoe UI', Arial, sans-serif; font-weight: 700; font-size: clamp(11px, calc(var(--s) * .027), 22px); line-height: 1.2; text-align: center; white-space: nowrap; color: #38bdf8; }
 .svc-name > span { display: block; }
 .svc-node:hover .svc-name, .svc-node:focus-visible .svc-name { color: #7dd3fc; }
 .svc-node:focus-visible { outline: 3px solid #fff; outline-offset: 4px; border-radius: 14px; }
@@ -9412,8 +9412,10 @@ html[dir] body #main .svc-ring .svc-hub.gm-circle { position: absolute; left: 50
   html body #main #services { box-sizing: border-box; height: 100svh; display: flex; flex-direction: column; padding-bottom: 14px; }
   html body #main #services .container { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; max-width: none; width: 100%; padding-inline: 20px; }   /* הסקשן כבר מרוחק ב-var(--side-w) מכל צד (עמודות הניווט) */
   html body #main #services .page-scroll { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; overflow: visible; }   /* קופסת הגלילה של page-scroll.js ממלאת את מה שנשאר: המשבצת + פס התכונות. בלי גלילה; הנגן יכול לעלות עד גובה הגלולות */
-  .svc-stage { flex: 1 1 0; min-height: 0; container-type: size; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 100%; column-gap: 24px; justify-items: center; margin-block: 10px; }
+  .svc-stage { flex: 1 1 0; min-height: 0; container-type: size; display: grid; grid-template-columns: var(--svc-col, 1fr) minmax(0, 1fr); grid-template-rows: 100%; column-gap: 24px; justify-items: center; margin-block: 10px; }
   .svc-right { align-self: center; }
+  html[lang][dir] body #main#main #services .svc-right .section-title[data-i18n="svc_lead"] { white-space: nowrap; text-wrap: nowrap; overflow: visible; }
+  html[dir="ltr"] .svc-stage { grid-template-columns: minmax(0, 1fr) var(--svc-col, 1fr); }
   html[dir="ltr"] .svc-ads { order: -1; }   /* באנגלית / רוסית / צרפתית: גם כאן הנגן בצד של הגלולות "מידע לאזרח" (שמאל), הטבעת מימין */
   .svc-ring { --s: min(50cqw - 12px, 100cqh - 90px); margin: 0; }   /* JS מחשב את הגודל המדויק (הכותרת בגובה משתנה) */
   .svc-ads { align-self: start; width: calc(50cqw - 12px); margin: 0; aspect-ratio: auto; height: calc(50cqw * 9 / 16); }
