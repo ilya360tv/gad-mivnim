@@ -103,7 +103,7 @@
   /* ---------- גודל הגלגל: הכי גדול שנכנס, בלי חפיפה בין עיגולים / תוויות / הלוגו בכל זווית ---------- */
   /* גודל העיגולים = גודל עיגולי החטיבות ב-services.html באותו מסך (dSvc; התווית fsSvc). אם 9 עיגולים עם תוויות לא נכנסים בשטח שנשאר
      בלי חפיפה (בשום זווית סיבוב) — מקטינים רק את העיגול (בחיפוש בינארי); הלוגו = 1.6 × עיגול; כל 9 מרווחים בדיוק 40° על טבעת אחת. */
-  var HUBK = 1.77;   // לוגו = 1.77 × עיגול קטגוריה (אותו יחס כמו services.html: 168px / 95px)
+  var HUBK = 112 / 66;   // לוגו = 1.77 × עיגול קטגוריה (אותו יחס כמו services.html: 168px / 95px)
   /* גודל הבסיס = גודל עיגולי החטיבות / הלוגו ב-services.html (dSvc). אם הגלגל (עיגולים + תוויות, בכל זווית סיבוב) לא נכנס בקופסה —
      מקטינים את הכל ביחד (עיגול, לוגו, תווית, רדיוס) ביחס אחיד k עד שנכנס. 9 עיגולים במרווחי 40° בדיוק על טבעת אחת. */
   function measureAt(k, base) {
@@ -125,12 +125,17 @@
     return { d: d, R: R, hub: hub, ww: 2 * hw + 2, wh: y1 - y0 + 2, cy: -y0 + 1 };
   }
   function fitWheel(availW, availH, dSvc, fsSvc) {
-    var base = { d: dSvc, fs: fsSvc, gap: Math.max(3, dSvc * 0.075), em: 7 }, g;
+    var desk = window.innerWidth >= 1280 && isFinite(availH);   /* דסקטופ: 66px / 14px / לוגו 112px, ומקטינים ביחס רק אם לא נכנס */
+    var d0 = desk ? 66 : dSvc, f0 = desk ? 14 : fsSvc, g;
     var fits = function (x) { return x.ww <= availW && (!isFinite(availH) || x.wh <= availH); };
-    var lo = 0.3, hi = 1;
-    if (fits(g = measureAt(1, base))) { lo = 1; }
-    else { for (var i = 0; i < 14; i++) { var mid = (lo + hi) / 2; if (fits(measureAt(mid, base))) { lo = mid; } else { hi = mid; } } }
-    g = measureAt(lo, base);
+    var best = null;
+    [5, 7, 9].forEach(function (em) {
+      var base = { d: d0, fs: f0, gap: Math.max(3, d0 * 0.075), em: em }, lo = 0.3, hi = 1;
+      if (fits(measureAt(1, base))) { lo = 1; } else { for (var i = 0; i < 14; i++) { var mid = (lo + hi) / 2; if (fits(measureAt(mid, base))) { lo = mid; } else { hi = mid; } } }
+      if (!best || lo > best.lo + 0.002) { best = { lo: lo, base: base }; }
+    });
+    var lo = best.lo;
+    g = measureAt(lo, best.base);
     wheel.style.setProperty('--ratio', 1);
     wheel.style.setProperty('--R', g.R + 'px');
     wheel.style.setProperty('--ww', g.ww + 'px');
