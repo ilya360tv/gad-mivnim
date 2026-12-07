@@ -1675,7 +1675,7 @@ document.addEventListener('DOMContentLoaded', function () {
     var ipSecEl = document.getElementById('in-progress');
     if (ipSecEl) {                                       // כרטיסי #in-progress: לחיצה אמיתית בלבד (גרירה נבלעת במנוע הפס)
       ipSecEl.addEventListener('click', function (e) {
-        var c = e.target.closest ? e.target.closest('.ip-item[data-client]') : null;
+        var c = e.target.closest ? e.target.closest('.ip-item[data-client], .ip-node[data-client]') : null;
         if (c && ipSecEl.contains(c)) { openProject(c); }
       });
       ipSecEl.addEventListener('keydown', function (e) {

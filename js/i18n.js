@@ -351,6 +351,7 @@
     /* ----- הפרויקטים שלנו ----- */
     proj_eyebrow: { he: 'הפרויקטים שלנו', ru: 'Наши проекты', en: 'Our Projects', fr: 'Nos projets' },
     proj_h2: { he: 'מהמגזר הפרטי ועד המגזר הציבורי', ru: 'От частного сектора до общественного', en: 'From the private sector to the public sector', fr: 'Du secteur privé au secteur public' },
+    ip_more:      { he: 'עוד פרויקטים ›', ru: 'Ещё проекты ›', en: 'More projects ›', fr: 'Plus de projets ›' },
     ip_title2:    { he: 'מה אנחנו בונים עכשיו', ru: 'Что мы строим сейчас', en: 'What We Are Building Now', fr: 'Ce que nous construisons maintenant' },
     partners_eyebrow: { he: 'השותפים שלנו', ru: 'Наши партнёры', en: 'Our Partners', fr: 'Nos partenaires' },
     filter_all:      { he: 'הכל', ru: 'Все', en: 'All', fr: 'Tout' },

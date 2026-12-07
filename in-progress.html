@@ -18,7 +18,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Gveret+Levin&family=Rubik:wght@300;400;500;700;900&display=swap" rel="stylesheet">
 
   <!-- העיצוב שלנו -->
-  <link rel="stylesheet" href="css/style.css?v=20261201circ">
+  <link rel="stylesheet" href="css/style.css?v=20261207ip1">
   <link rel="stylesheet" href="css/field-select.css?v=2">
   <meta name="theme-color" content="#0b0d10">
   <link rel="icon" href="/favicon.ico" sizes="any">
@@ -134,8 +134,25 @@
   <section id="in-progress" class="section in-progress">
     <div class="container">
       <span class="section-eyebrow page-eyebrow reveal" data-i18n="nav_in_progress">פרויקטים בביצוע</span>
-      <h1 class="section-title reveal reveal-d1" data-i18n="ip_title2">מה אנחנו בונים עכשיו</h1>
-      <p class="section-lead reveal reveal-d2" data-i18n="ip_lead">פרויקטים שנמצאים כעת בעבודה - מתעדכן באופן שוטף</p>
+      <!-- שני חצאים (כמו projects.html): שמאל — נגן הפרסומות; ימין — כותרת + גלגל הפרויקטים בביצוע (js/projects-wheel.js, מצב data-ip) -->
+      <div class="pj-stage" data-ip>
+        <div class="pj-right">
+          <h1 class="section-title reveal reveal-d1" data-i18n="ip_title2">מה אנחנו בונים עכשיו</h1>
+          <div class="pj-wheel-box">
+            <div class="pj-wheel" role="group" data-i18n-aria="nav_in_progress" aria-label="פרויקטים בביצוע"></div>
+          </div>
+          <button type="button" class="pj-more" hidden data-i18n="ip_more">עוד פרויקטים ›</button>
+          <div class="pj-panel" role="dialog" aria-modal="false" hidden>
+            <div class="pj-panel__head"><h3 class="pj-panel__title"></h3><button type="button" class="pj-panel__close" aria-label="סגירה" data-i18n-aria="lb_close">&times;</button></div>
+            <div class="pj-panel__grid"></div>
+          </div>
+        </div>
+        <div class="pj-ads" data-ads-slot></div>
+      </div>
+
+      <!-- התוכן המלא (טקסטים ל-SEO, נתונים וקישורים) — מוסתר חזותית; הגלגל והחלון בונים את התצוגה מאותם נתונים (js/in-progress-data.js) -->
+      <div class="pj-legacy" inert aria-hidden="true">
+      <p class="section-lead" data-i18n="ip_lead">פרויקטים שנמצאים כעת בעבודה - מתעדכן באופן שוטף</p>
 
       <div class="ip-marquee" role="region" data-i18n-aria="nav_in_progress" aria-label="פרויקטים בביצוע" hidden>
         <div class="ip-track"></div>
@@ -187,6 +204,7 @@
           <span class="gm-pct" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="90" data-i18n-aria="ip_bar" aria-label="התקדמות הפרויקט">90%</span>
           <span class="gm-sr" data-i18n="ip_status">בביצוע</span>
         </article>
+      </div>
       </div>
     </div>
   </section>
@@ -297,13 +315,14 @@
 
   <!-- הסקריפטים שלנו -->
 
-  <script src="js/page-scroll.js?v=20261201ct"></script>
-  <script src="js/i18n.js?v=20261129c"></script>
+  <script src="js/page-scroll.js?v=20261207pj"></script>
+  <script src="js/i18n.js?v=20261207pj"></script>
   <script src="js/premium.js?v=20261119ps1"></script>
   <script src="js/projects-data.js?v=1"></script>
   <script src="js/in-progress-data.js?v=1"></script>
   <script src="js/cms-data.js?v=4"></script>
-  <script src="js/script.js?v=20261129c"></script>
+  <script src="js/script.js?v=20261207ip1"></script>
+  <script src="js/projects-wheel.js?v=15"></script>
   <script src="js/a11y.js?v=20261118fab1"></script>
   <script src="js/nav-3d.js?v=3"></script>
 </body>

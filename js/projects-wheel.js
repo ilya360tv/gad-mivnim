@@ -13,10 +13,16 @@
   var box = stage && stage.querySelector('.pj-wheel-box');
   var ads = stage && stage.querySelector('.pj-ads');
   var panel = stage && stage.querySelector('.pj-panel');
-  var tabsEl = stage && stage.querySelector('.sector-tabs');
+  var tabsEl = stage && stage.querySelector('.sector-tabs');   // ב-in-progress אין גלולות מגזר
+  var IP = !!(stage && stage.hasAttribute('data-ip'));        // in-progress.html: כל עיגול = פרויקט בביצוע (אותו גלגל, אותם גדלים)
+  var MAXN = 9, moreBtn = stage && stage.querySelector('.pj-more');
   var DATA = window.PROJECTS_DATA || {}, CATS = window.PROJECT_CATEGORIES || [], CAT_OF = window.PROJECT_CATEGORY_OF || {};
+  if (IP) { DATA = window.IN_PROGRESS_DATA || {}; CATS = ipList(); }
   if (!stage || !right || !wheel || !box || !CATS.length) { return; }
 
+  function ipList() { return Object.keys(window.IN_PROGRESS_DATA || {}).map(function (k) { return { id: k }; }); }
+  var ALLN = CATS.length;
+  if (IP) { CATS = CATS.slice(0, MAXN); }
   var N = CATS.length;
   var wide = window.matchMedia('(min-width: 1024px)');
   var mqReduce = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -24,16 +30,20 @@
   var sector = 'all', openCat = null, lastFocus = null, hovering = false, visible = true, hoverBlock = false, lastMouse = null, skipFocus = false;
 
   var lang = function () { return document.documentElement.getAttribute('lang') || 'he'; };
-  var catName = function (c) { return c[lang()] || c.he; };
+  var catName = function (c) { return IP ? projName(c.id) : (c[lang()] || c.he); };
   function projName(slug) {
     var d = DATA[slug] || {}, tr = lang() !== 'he' && d.i18n && d.i18n[lang()];
-    return (tr && tr.name) || d.name || slug;
+    var nm = (tr && tr.name) || d.name || slug;
+    if (IP && nm === 'שם הפרויקט') { var t = window.GAD_T && window.GAD_T.ip_name; nm = (t && t[lang()]) || nm; }   // מציין-מקום מתורגם כמו בכרטיס הישן
+    return nm;
   }
   function slugsOf(id, sec) {
+    if (IP) { return DATA[id] ? [id] : []; }
     return Object.keys(DATA).filter(function (k) { return (DATA[k].category || CAT_OF[k]) === id && (sec === 'all' || DATA[k].sector === sec); });
   }
   function photoOf(slug) {                                   // תמונה אמיתית של הפרויקט; בלי תמונה — הלוגו של הלקוח
     var d = DATA[slug] || {}, im = d.images && d.images[0];
+    if (IP) { return { src: d.photo || (im && (im.src || im)) || 'images/gad_mivnim_logo.svg', logo: !(d.photo || im) }; }
     if (im) { return { src: im.src || im, logo: false }; }
     return { src: 'images/clients/' + (d.logo || slug) + '.png', logo: true };
   }
@@ -51,9 +61,10 @@
   hub.appendChild(hubImg);
   var orbit = el('div', 'pj-orbit');
   var nodes = CATS.map(function (c, i) {
-    var b = el('button', 'pj-node'); b.type = 'button'; b.setAttribute('data-cat', c.id);
+    var b = el('button', 'pj-node' + (IP ? ' ip-node' : '')); b.type = 'button'; b.setAttribute(IP ? 'data-client' : 'data-cat', c.id);
+    if (IP) { b.setAttribute('aria-haspopup', 'dialog'); }
     b.style.setProperty('--a', (360 / N * i) + 'deg');
-    var inn = el('span', 'pj-in'), circ = el('span', 'gm-circle'), ph = catPhoto(c.id);
+    var inn = el('span', 'pj-in'), circ = el('span', 'gm-circle'), ph = IP ? photoOf(c.id) : catPhoto(c.id);
     if (ph.logo) { circ.classList.add('gm-logo'); }
     var img = document.createElement('img'); img.src = ph.src; img.alt = ''; img.decoding = 'async'; img.loading = 'lazy';
     circ.appendChild(img);
@@ -65,7 +76,20 @@
   ell.appendChild(orbit);
   wheel.appendChild(hub); wheel.appendChild(ell);
 
+  /* in-progress: מודדים גם את תוויות הקטגוריות של projects.html (עותקים מוסתרים) — כך שהגלגל יוצא באותו גודל בדיוק (עיגול / תווית / לוגו) */
+  var ghosts = [];
+  function ghostLabels() {
+    if (!IP) { return; }
+    var cats = window.PROJECT_CATEGORIES || [];
+    ghosts.forEach(function (g) { g.remove(); });
+    ghosts = cats.map(function (c) {
+      var g = el('span', 'pj-name', c[lang()] || c.he);
+      g.setAttribute('aria-hidden', 'true'); g.style.cssText = 'position:absolute;visibility:hidden;pointer-events:none;left:0;top:0';
+      wheel.appendChild(g); return g;
+    });
+  }
   function labels() {
+    ghostLabels();
     nodes.forEach(function (b, i) {
       var c = CATS[i], nm = catName(c);
       b.querySelector('.pj-name').textContent = nm;
@@ -103,20 +127,21 @@
   /* ---------- גודל הגלגל: הכי גדול שנכנס, בלי חפיפה בין עיגולים / תוויות / הלוגו בכל זווית ---------- */
   /* גודל העיגולים = גודל עיגולי החטיבות ב-services.html באותו מסך (dSvc; התווית fsSvc). אם 9 עיגולים עם תוויות לא נכנסים בשטח שנשאר
      בלי חפיפה (בשום זווית סיבוב) — מקטינים רק את העיגול (בחיפוש בינארי); הלוגו = 1.6 × עיגול; כל 9 מרווחים בדיוק 40° על טבעת אחת. */
+  var NM = 9;            // הגיאומטריה תמיד של 9 מקומות (גם כשיש פחות פרויקטים) — כך העיגולים, התוויות והטבעת זהים ל-projects.html
   var HUBK = 112 / 66;   // לוגו = 1.77 × עיגול קטגוריה (אותו יחס כמו services.html: 168px / 95px)
   /* גודל הבסיס = גודל עיגולי החטיבות / הלוגו ב-services.html (dSvc). אם הגלגל (עיגולים + תוויות, בכל זווית סיבוב) לא נכנס בקופסה —
      מקטינים את הכל ביחד (עיגול, לוגו, תווית, רדיוס) ביחס אחיד k עד שנכנס. 9 עיגולים במרווחי 40° בדיוק על טבעת אחת. */
   function measureAt(k, base) {
     var d = base.d * k, fs = base.fs * k, gap = base.gap * k;
     wheel.style.setProperty('--d', d + 'px'); wheel.style.setProperty('--fs', fs + 'px'); wheel.style.setProperty('--tg', gap + 'px'); wheel.style.setProperty('--lwem', base.em);
-    var mx = function (p) { return Math.max.apply(null, nodes.map(function (b) { return b.querySelector('.pj-name')[p]; })); };
+    var mx = function (p) { return Math.max.apply(null, nodes.map(function (b) { return b.querySelector('.pj-name'); }).concat(ghosts).map(function (n) { return n[p]; })); };
     var lw = mx('offsetWidth'), lh = mx('offsetHeight'), pad = 6 * k, hub = d * HUBK;
     var below = d / 2 + gap + lh, corner = Math.sqrt(Math.max(d, lw) * Math.max(d, lw) / 4 + below * below);
-    var R = Math.max(chordNeeded(d, gap, lw, lh, pad) / (2 * Math.sin(Math.PI / N)), hub / 2 + corner + 8 * k);
+    var R = Math.max(chordNeeded(d, gap, lw, lh, pad) / (2 * Math.sin(Math.PI / NM)), hub / 2 + corner + 8 * k);
     var x0 = 0, x1 = 0, y0 = 0, y1 = 0;   // גבולות כל העיגולים והתוויות על פני סיבוב שלם
     for (var phi = 0; phi < 360; phi += 2) {
-      for (var i = 0; i < N; i++) {
-        var an = (phi + 360 / N * i) * Math.PI / 180, x = R * Math.sin(an), y = -R * Math.cos(an);
+      for (var i = 0; i < NM; i++) {
+        var an = (phi + 360 / NM * i) * Math.PI / 180, x = R * Math.sin(an), y = -R * Math.cos(an);
         x0 = Math.min(x0, x - d / 2, x - lw / 2); x1 = Math.max(x1, x + d / 2, x + lw / 2);
         y0 = Math.min(y0, y - d / 2); y1 = Math.max(y1, y + d / 2 + gap + lh);
       }
@@ -171,7 +196,7 @@
     var a = document.querySelector('nav a[href="info.html"]');
     var b = document.querySelector('nav a[href="contact.html"]');
     var h = document.querySelector('nav a[href="index.html"]');
-    var eb = document.querySelector('#projects .page-eyebrow');
+    var eb = (stage.closest('section') || document).querySelector('.page-eyebrow');
     if (!a || !b || !h) { fitWheel(right.clientWidth, 400, 60, 12); return; }
     var ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect(), rh = h.getBoundingClientRect();
     if (!ra.height || !rb.height || ra.left > window.innerWidth / 2 || rh.left < window.innerWidth / 2) { return; }
@@ -191,8 +216,9 @@
     right.style.setProperty('top', (top - sr.top) + 'px');
     right.style.setProperty('height', H + 'px');
     if (title) { title.style.setProperty('width', W + 'px'); fitTitle(title, W); }
-    tabsEl.style.setProperty('max-width', W + 'px');
-    var used = (title ? title.getBoundingClientRect().height : 0) + tabsEl.getBoundingClientRect().height + 2 * gapY;
+    if (tabsEl) { tabsEl.style.setProperty('max-width', W + 'px'); }
+    var moreH = moreBtn && !moreBtn.hidden ? moreBtn.getBoundingClientRect().height + gapY : 0;
+    var used = (title ? title.getBoundingClientRect().height : 0) + (tabsEl ? tabsEl.getBoundingClientRect().height : IP ? 30 : 0) + (tabsEl || IP ? 2 : 1) * gapY + moreH;   // in-progress: 30px = גובה גלולות המגזר ב-projects.html (אותו שטח → אותו גודל גלגל)
     var availH = H - used - 14;   // 6 (רווח) + 14 = 20px מתחת לגלולות המגזר
     var dSvc = 0.177 * (H - (title ? title.getBoundingClientRect().height : 0) - 12);   // = עיגול החטיבה ב-services.html במסך הזה
     fitWheel(W, availH, dSvc, Math.max(11, Math.min(22, dSvc * 0.1583)));
@@ -201,13 +227,15 @@
   /* ---------- חלון הפרויקטים של קטגוריה ---------- */
   var pTitle = panel.querySelector('.pj-panel__title'), pGrid = panel.querySelector('.pj-panel__grid'), pClose = panel.querySelector('.pj-panel__close');
   function fillPanel() {
-    var cat = CATS.filter(function (c) { return c.id === openCat; })[0];
+    var cat = IP ? { id: openCat } : CATS.filter(function (c) { return c.id === openCat; })[0];
     if (!cat) { return; }
-    pTitle.textContent = catName(cat);
+    pTitle.textContent = IP ? moreBtn.textContent : catName(cat);
     pGrid.textContent = '';
-    slugsOf(openCat, sector).forEach(function (slug) {
+    (IP ? Object.keys(DATA) : slugsOf(openCat, sector)).forEach(function (slug) {
       var d = DATA[slug], ph = photoOf(slug);
-      var a = el('a', 'pj-card'); a.href = 'project.html?client=' + encodeURIComponent(slug);
+      var a;
+      if (IP) { a = el('button', 'pj-card ip-node'); a.type = 'button'; a.setAttribute('data-client', slug); a.setAttribute('aria-haspopup', 'dialog'); }
+      else { a = el('a', 'pj-card'); a.href = 'project.html?client=' + encodeURIComponent(slug); }
       var im = el('span', 'pj-card__img' + (ph.logo ? ' is-logo' : ''));
       var img = document.createElement('img'); img.src = ph.src; img.alt = ''; img.loading = 'lazy'; img.decoding = 'async';
       im.appendChild(img); a.appendChild(im);
@@ -217,7 +245,7 @@
     });
   }
   function openPanel(id, from) {
-    if (!slugsOf(id, sector).length) { return; }
+    if (!IP && !slugsOf(id, sector).length) { return; }
     openCat = id; lastFocus = from || null; hovering = false;
     fillPanel();
     panel.hidden = false;
@@ -240,14 +268,14 @@
 
   /* ---------- השהיה: ריחוף / חלון פתוח / מחוץ למסך / טאב מוסתר ---------- */
   function syncPaused() {
-    wheel.classList.toggle('is-paused', hovering || openCat !== null || !visible || document.hidden);
+    wheel.classList.toggle('is-paused', hovering || openCat !== null || !visible || document.hidden || document.documentElement.classList.contains('modal-open'));
   }
   nodes.forEach(function (b) {
     b.addEventListener('mouseenter', function () { if (hoverBlock) { return; } hovering = true; syncPaused(); });
     b.addEventListener('mouseleave', function () { hovering = false; syncPaused(); });
-    b.addEventListener('focus', function () { if (skipFocus) { return; } hovering = true; syncPaused(); });
+    b.addEventListener('focus', function () { if (skipFocus) { return; } if (IP) { var fv = false; try { fv = b.matches(':focus-visible'); } catch (e) {} if (!fv) { return; } } hovering = true; syncPaused(); });
     b.addEventListener('blur', function () { hovering = false; syncPaused(); });
-    b.addEventListener('click', function () { openPanel(b.getAttribute('data-cat'), b); });
+    if (!IP) { b.addEventListener('click', function () { openPanel(b.getAttribute('data-cat'), b); }); }   // ב-in-progress הלחיצה נתפסת ב-js/script.js (חלון הפרויקט)
   });
   document.addEventListener('mousemove', function (e) {
     if (hoverBlock && lastMouse && (Math.abs(e.clientX - lastMouse[0]) + Math.abs(e.clientY - lastMouse[1])) > 3) { hoverBlock = false; var t = document.elementFromPoint(e.clientX, e.clientY); if (t && t.closest && t.closest('.pj-node')) { hovering = true; syncPaused(); } }
@@ -260,7 +288,7 @@
 
   /* ---------- מגזר: הגלולות הקיימות (js/script.js מנהל את הבחירה; כאן רק קוראים אותה) ---------- */
   function readSector() {
-    var act = tabsEl.querySelector('.sector-tab.is-active');
+    var act = tabsEl && tabsEl.querySelector('.sector-tab.is-active');
     var s = (act && act.getAttribute('data-sector')) || 'all';
     if (s === sector) { return; }
     sector = s;
@@ -268,24 +296,38 @@
     if (openCat !== null) { if (slugsOf(openCat, sector).length) { fillPanel(); } else { closePanel(); } }
   }
   if (window.MutationObserver) {
-    new MutationObserver(readSector).observe(tabsEl, { attributes: true, attributeFilter: ['class'], subtree: true });
+    if (tabsEl) { new MutationObserver(readSector).observe(tabsEl, { attributes: true, attributeFilter: ['class'], subtree: true }); }
     new MutationObserver(function () { labels(); if (openCat !== null) { fillPanel(); } queue(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
   }
 
   /* תוכן ממערכת התוכן (cms-data.js) מחליף את window.PROJECTS_DATA אחרי הטעינה — מרעננים תמונות / ספירות / חלון */
   function refreshData() {
-    if (window.PROJECTS_DATA === DATA || !window.PROJECTS_DATA) { return; }
-    DATA = window.PROJECTS_DATA;
+    var src = IP ? window.IN_PROGRESS_DATA : window.PROJECTS_DATA;
+    if (src === DATA || !src) { return; }
+    DATA = src;
     nodes.forEach(function (b, i) {
-      var ph = catPhoto(CATS[i].id), circ = b.querySelector('.gm-circle');
+      var ph = IP ? photoOf(CATS[i].id) : catPhoto(CATS[i].id), circ = b.querySelector('.gm-circle');
       circ.classList.toggle('gm-logo', ph.logo);
       b.querySelector('img').src = ph.src;
     });
-    applySector();
-    if (openCat !== null) { if (slugsOf(openCat, sector).length) { fillPanel(); } else { closePanel(); } }
+    labels(); applySector();
+    if (openCat !== null) { if (IP || slugsOf(openCat, sector).length) { fillPanel(); } else { closePanel(); } }
+    queue();
   }
   var dataTimer = setInterval(refreshData, 700);
   setTimeout(function () { clearInterval(dataTimer); }, 15000);
+
+  /* ---------- in-progress: "עוד פרויקטים" (רק כשיש יותר מ-9) + איפוס ריחוף אחרי סגירת חלון הפרויקט ---------- */
+  if (IP) {
+    if (moreBtn) {
+      moreBtn.hidden = ALLN <= MAXN;
+      moreBtn.addEventListener('click', function () { openPanel('all', moreBtn); });
+    }
+    if (window.MutationObserver) {
+      new MutationObserver(function () { if (!document.documentElement.classList.contains('modal-open')) { hovering = false; hoverBlock = true; } syncPaused(); })
+        .observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    }
+  }
 
   /* ---------- הרצה ---------- */
   var raf = 0, lastKey = '';
