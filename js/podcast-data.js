@@ -56,7 +56,7 @@ window.PODCAST_DATA = [
 
   /* 3 */
   { n: 3, min: 41, video: '', audio: '',
-    title: { he: 'תמ"א 38 ופינוי בינוי – מה הדיירים צריכים לדעת', en: 'TAMA 38 and urban renewal – what residents need to know', ru: 'ТАМА 38 и «снос-строительство» — что нужно знать жильцам', fr: 'TAMA 38 et renouvellement urbain – ce que les résidents doivent savoir' },
+    title: { he: 'תמ"א והתחדשות עירונית – מה הדיירים צריכים לדעת', en: 'TAMA and urban renewal – what residents need to know', ru: 'ТАМА и городское обновление — что нужно знать жильцам', fr: 'TAMA et renouvellement urbain – ce que les résidents doivent savoir' },
     guest: { he: 'אורחת: יועצת התחדשות עירונית', en: 'Guest: Urban renewal consultant', ru: 'Гостья: консультант по городскому обновлению', fr: 'Invitée : consultante en renouvellement urbain' },
     desc: { he: 'התחדשות עירונית מנקודת המבט של הדיירים – זכויות, תהליכים ושקיפות.', en: 'Urban renewal from the residents’ point of view – rights, processes and transparency.', ru: 'Городское обновление глазами жильцов — права, процессы и прозрачность.', fr: 'Le renouvellement urbain du point de vue des résidents – droits, démarches et transparence.' },
     points: [
@@ -212,7 +212,7 @@ window.PODCAST_DATA = [
   { n: 17, min: 38, video: '', audio: '',
     title: { he: 'התחדשות עירונית מבפנים', en: 'Urban renewal from the inside', ru: 'Городское обновление изнутри', fr: 'Le renouvellement urbain de l’intérieur' },
     guest: { he: 'אורח: מנהל פרויקטי התחדשות', en: 'Guest: Urban renewal project manager', ru: 'Гость: руководитель проектов обновления', fr: 'Invité : chef de projets de renouvellement' },
-    desc: { he: 'מה באמת קורה מאחורי הקלעים של פרויקט תמ"א ופינוי בינוי.', en: 'What really happens behind the scenes of a TAMA 38 or urban renewal project.', ru: 'Что на самом деле происходит за кулисами проектов ТАМА 38 и «снос-строительство».', fr: 'Ce qui se passe vraiment en coulisses d’un projet TAMA 38 ou de renouvellement urbain.' },
+    desc: { he: 'מה באמת קורה מאחורי הקלעים של פרויקט תמ"א והתחדשות עירונית.', en: 'What really happens behind the scenes of a TAMA or urban renewal project.', ru: 'Что на самом деле происходит за кулисами проектов ТАМА и городского обновления.', fr: 'Ce qui se passe vraiment en coulisses d’un projet TAMA ou de renouvellement urbain.' },
     points: [
       { he: 'מול הרשויות', en: 'Working with the authorities', ru: 'Работа с властями', fr: 'Face aux autorités' },
       { he: 'ניהול הדיירים', en: 'Managing the residents', ru: 'Работа с жильцами', fr: 'La gestion des résidents' },

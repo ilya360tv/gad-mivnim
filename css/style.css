@@ -9549,3 +9549,6 @@ html.a11y-no-motion .pj-orbit, html.a11y-no-motion .pj-in { animation: none !imp
 .pj-more:hover, .pj-more:focus-visible { background: rgba(56, 189, 248, .35); box-shadow: 0 0 0 1.5px #62cffd, 0 0 14px rgba(56, 189, 248, .5); outline: none; }
 .pj-card.ip-node { font: inherit; text-align: start; border: 0; cursor: pointer; }
 html:not(.a11y-contrast) body #main .pj-node:hover .gm-circle, html:not(.a11y-contrast) body #main .pj-node:focus-visible .gm-circle { box-shadow: 0 0 0 2px #62cffd, 0 0 22px rgba(56, 189, 248, .65) !important; }
+
+/* real-estate: the long name of the new card gets up to four lines (en/ru/fr) instead of being cut */
+html[dir] body #main#main#main#main#main#main#main .gm-item.gm-item--long .gm-title { -webkit-line-clamp: 4; line-clamp: 4; }

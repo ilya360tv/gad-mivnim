@@ -15,22 +15,22 @@ window.CAREERS_DATA = {
       he: {
         intro: 'מנהל/ת עבודה לפרויקטי בנייה, שיפוץ ותשתיות באזור המרכז וירושלים.',
         req: ['תעודת מנהל עבודה רשום', 'ניסיון של 3 שנים לפחות בניהול אתר בנייה', 'היכרות עם תקנות הבטיחות בעבודה', 'יכולת ניהול צוותים וקבלני משנה', 'רישיון נהיגה בתוקף'],
-        adv: ['ניסיון בפרויקטי תמ"א 38 / פינוי בינוי', 'היכרות עם תוכנות לניהול פרויקטים']
+        adv: ['ניסיון בפרויקטי תמ"א / התחדשות עירונית', 'היכרות עם תוכנות לניהול פרויקטים']
       },
       en: {
         intro: 'Site manager for construction, renovation and infrastructure projects in central Israel and Jerusalem.',
         req: ['Registered site manager certificate', 'At least 3 years of experience managing a construction site', 'Knowledge of occupational safety regulations', 'Ability to manage teams and subcontractors', 'Valid driving licence'],
-        adv: ['Experience in TAMA 38 / urban renewal projects', 'Familiarity with project management software']
+        adv: ['Experience in TAMA / urban renewal projects', 'Familiarity with project management software']
       },
       ru: {
         intro: 'Прораб для строительных, ремонтных и инфраструктурных проектов в центре страны и Иерусалиме.',
         req: ['Удостоверение зарегистрированного прораба', 'Опыт управления стройплощадкой не менее 3 лет', 'Знание правил техники безопасности', 'Умение руководить бригадами и субподрядчиками', 'Действующие водительские права'],
-        adv: ['Опыт в проектах ТАМА 38 / «снос и застройка»', 'Знание программ управления проектами']
+        adv: ['Опыт в проектах ТАМА / городского обновления', 'Знание программ управления проектами']
       },
       fr: {
         intro: 'Chef de chantier pour des projets de construction, de rénovation et d’infrastructures dans le centre du pays et à Jérusalem.',
         req: ['Certificat de chef de chantier agréé', 'Au moins 3 ans d’expérience en gestion de chantier', 'Connaissance des règles de sécurité au travail', 'Capacité à gérer des équipes et des sous-traitants', 'Permis de conduire valide'],
-        adv: ['Expérience dans des projets TAMA 38 / rénovation urbaine', 'Maîtrise de logiciels de gestion de projet']
+        adv: ['Expérience dans des projets TAMA / renouvellement urbain', 'Maîtrise de logiciels de gestion de projet']
       }
     },
     r2: {
