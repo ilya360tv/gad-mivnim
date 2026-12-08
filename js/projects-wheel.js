@@ -39,6 +39,8 @@
   var ALLN = CATS.length;
   if (IP) { CATS = CATS.slice(0, MAXN); }
   var N = CATS.length;
+  // גלולות המגזר מתחת לגלגל — פעילות רק כשיש .pj-sectors על .pj-stage (projects.html)
+  var secTabs = stage && stage.classList.contains('pj-sectors') ? stage.querySelector('.sector-tabs') : null, sector = 'all';
   var wide = window.matchMedia('(min-width: 1024px)');
   var mqReduce = window.matchMedia('(prefers-reduced-motion: reduce)');
   var SIDE = 24, MID = 16;
@@ -55,9 +57,9 @@
     if (IP && nm === 'שם הפרויקט') { var t = window.GAD_T && window.GAD_T.ip_name; nm = (t && t[lang()]) || nm; }   // מציין-מקום מתורגם כמו בכרטיס הישן
     return nm;
   }
-  function slugsOf(id) {
+  function slugsOf(id, sec) {
     if (IP) { return DATA[id] ? [id] : []; }
-    return Object.keys(DATA).filter(function (k) { return (DATA[k].category || CAT_OF[k]) === id; });
+    return Object.keys(DATA).filter(function (k) { return (DATA[k].category || CAT_OF[k]) === id && (!sec || sec === 'all' || DATA[k].sector === sec); });
   }
   function photoOf(slug) {                                   // תמונה אמיתית של הפרויקט; בלי תמונה — הלוגו של הלקוח
     var d = DATA[slug] || {}, im = d.images && d.images[0];
@@ -138,7 +140,12 @@
   }
   function tooltips() {
     if (GRP) { return; }
-    nodes.forEach(function (b, i) { b.title = catName(CATS[i]) + ' (' + slugsOf(CATS[i].id).length + ')'; });
+    nodes.forEach(function (b, i) {
+      var n = slugsOf(CATS[i].id, sector).length, off = !!secTabs && n === 0;   // בלי פרויקטים במגזר שנבחר: 30% ולא לחיץ
+      b.classList.toggle('is-off', off);
+      b.disabled = off;
+      b.title = off ? '' : catName(CATS[i]) + ' (' + n + ')';
+    });
   }
 
   // המרחק המינימלי בין מרכזי שני צמתים סמוכים (עיגול + תווית מתחתיו) כך שבשום כיוון הם לא נוגעים — הגלגל מסתובב, אז הכיוון בין השכנים משתנה
@@ -372,6 +379,11 @@
       var others = Array.prototype.filter.call(right.children, function (c) { return c !== box && !c.hidden && c !== panel; });
       availH = H - others.reduce(function (s, c) { return s + c.offsetHeight; }, 0) - (others.length + 1) * gapY;
     }
+    if (secTabs) {                                              // הגלולות: 24px מתחת לתווית התחתונה; נשברו לשתי שורות — מצופפים
+      secTabs.classList.remove('is-tight');
+      if (secTabs.offsetHeight > 40) { secTabs.classList.add('is-tight'); }
+      availH -= 24 + secTabs.offsetHeight;
+    }
     var dSvc = 0.177 * (H - (title ? title.getBoundingClientRect().height : 0) - 12);   // = עיגול החטיבה ב-services.html במסך הזה
     fitWheel(W, availH, dSvc, Math.max(11, Math.min(22, dSvc * 0.1583)));
   }
@@ -384,7 +396,7 @@
     if (!cat) { return; }
     pTitle.textContent = IP ? moreBtn.textContent : catName(cat);
     pGrid.textContent = '';
-    (IP ? Object.keys(DATA) : slugsOf(openCat)).forEach(function (slug) {
+    (IP ? Object.keys(DATA) : slugsOf(openCat, sector)).forEach(function (slug) {
       var d = DATA[slug], ph = photoOf(slug);
       var a;
       if (IP) { a = el('button', 'pj-card ip-node'); a.type = 'button'; a.setAttribute('data-client', slug); a.setAttribute('aria-haspopup', 'dialog'); }
@@ -398,7 +410,7 @@
     });
   }
   function openPanel(id, from) {
-    if (!IP && !slugsOf(id).length) { return; }
+    if (!IP && !slugsOf(id, sector).length) { return; }
     openCat = id; lastFocus = from || null; hovering = false;
     fillPanel();
     panel.hidden = false;
@@ -446,6 +458,36 @@
   }
   document.addEventListener('visibilitychange', syncPaused);
 
+  /* ---------- בחירת מגזר (.pj-sectors) ---------- */
+  if (secTabs) {
+    var tabs = Array.prototype.slice.call(secTabs.querySelectorAll('.sector-tab'));
+    var selectTab = function (tab) {
+      tabs.forEach(function (t) {
+        var on = t === tab;
+        t.classList.toggle('is-active', on);
+        t.setAttribute('aria-selected', on ? 'true' : 'false');
+        t.setAttribute('tabindex', on ? '0' : '-1');
+      });
+      sector = tab.getAttribute('data-sector');
+      tooltips();
+      if (openCat !== null) { if (slugsOf(openCat, sector).length) { fillPanel(); } else { closePanel(); } }
+    };
+    tabs.forEach(function (tab, i) {
+      tab.addEventListener('click', function () { selectTab(tab); });
+      tab.addEventListener('keydown', function (e) {
+        var rtl = document.documentElement.getAttribute('dir') === 'rtl', next = -1;
+        if (e.key === 'ArrowRight') { next = rtl ? i - 1 : i + 1; }
+        else if (e.key === 'ArrowLeft') { next = rtl ? i + 1 : i - 1; }
+        else if (e.key === 'Home') { next = 0; }
+        else if (e.key === 'End') { next = tabs.length - 1; }
+        if (next < 0 || next >= tabs.length) { return; }
+        e.preventDefault();
+        selectTab(tabs[next]);
+        tabs[next].focus();
+      });
+    });
+  }
+
   if (window.MutationObserver) {
     new MutationObserver(function () { labels(); tooltips(); if (openCat !== null) { fillPanel(); } queue(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
   }
@@ -462,7 +504,7 @@
       b.querySelector('img').src = ph.src;
     });
     labels(); tooltips();
-    if (openCat !== null) { if (IP || slugsOf(openCat).length) { fillPanel(); } else { closePanel(); } }
+    if (openCat !== null) { if (IP || slugsOf(openCat, sector).length) { fillPanel(); } else { closePanel(); } }
     queue();
   }
   var dataTimer = setInterval(refreshData, 700);

@@ -18,7 +18,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Gveret+Levin&family=Rubik:wght@300;400;500;700;900&display=swap" rel="stylesheet">
 
   <!-- העיצוב שלנו -->
-  <link rel="stylesheet" href="css/style.css?v=20261208pj">
+  <link rel="stylesheet" href="css/style.css?v=20261208sc">
   <link rel="stylesheet" href="css/field-select.css?v=2">
   <meta name="theme-color" content="#0b0d10">
   <link rel="icon" href="/favicon.ico" sizes="any">
@@ -135,11 +135,18 @@
     <div class="container">
       <h2 class="section-eyebrow page-eyebrow reveal" data-i18n="proj_eyebrow">הפרויקטים שלנו</h2>
       <!-- שני חצאים (כמו services.html): שמאל — נגן הפרסומות; ימין — כותרת וגלגל הקטגוריות (js/projects-wheel.js) -->
-      <div class="pj-stage">
+      <!-- ניסיון: גלולות המגזר מתחת לגלגל. להחזרת המצב הקודם — מוחקים את המחלקה pj-sectors -->
+      <div class="pj-stage pj-sectors">
         <div class="pj-right">
           <h1 class="section-title reveal reveal-d1" data-i18n="proj_h2">מהמגזר הפרטי ועד המגזר הציבורי</h1>
           <div class="pj-wheel-box">
             <div class="pj-wheel" role="group" data-i18n-aria="pj_wheel" aria-label="קטגוריות הפרויקטים"></div>
+          </div>
+          <div class="sector-tabs" role="tablist" data-i18n-aria="nav_projects" aria-label="הפרויקטים שלנו">
+            <button type="button" class="sector-tab is-active" role="tab" data-sector="all" aria-selected="true" tabindex="0" data-i18n="sector_all">כל המגזרים</button>
+            <button type="button" class="sector-tab" role="tab" data-sector="private" aria-selected="false" tabindex="-1" data-i18n="sector_private">מגזר פרטי</button>
+            <button type="button" class="sector-tab" role="tab" data-sector="business-private" aria-selected="false" tabindex="-1" data-i18n="sector_biz_private">מגזר עסקי פרטי</button>
+            <button type="button" class="sector-tab" role="tab" data-sector="business-public" aria-selected="false" tabindex="-1" data-i18n="sector_biz_public">מגזר עסקי ציבורי</button>
           </div>
           <div class="pj-panel" role="dialog" aria-modal="false" hidden>
             <div class="pj-panel__head"><h3 class="pj-panel__title"></h3><button type="button" class="pj-panel__close" aria-label="סגירה" data-i18n-aria="lb_close">&times;</button></div>
@@ -373,7 +380,7 @@
   <script src="js/projects-data.js?v=2"></script>
   <script src="js/cms-data.js?v=4"></script>
   <script src="js/script.js?v=20261208pj"></script>
-  <script src="js/projects-wheel.js?v=20"></script>
+  <script src="js/projects-wheel.js?v=21"></script>
   <script src="js/a11y.js?v=20261118fab1"></script>
   <script src="js/nav-3d.js?v=3"></script>
 </body>

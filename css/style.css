@@ -9426,6 +9426,20 @@ html[lang][dir] body #main#main :is(#projects, #in-progress, #division) .pj-righ
   font-family: 'Rubik', 'Segoe UI', Arial, sans-serif !important; font-weight: 700 !important;
   font-size: max(14.72px, 1.343vw) !important; letter-spacing: .14em !important; line-height: 1.4 !important; text-wrap: balance;
 }
+/* projects.html — ניסיון: גלולות המגזר מתחת לגלגל (.pj-stage.pj-sectors; בלי המחלקה הן מוסתרות והמצב הקודם חוזר) */
+.pj-stage:not(.pj-sectors) .sector-tabs { display: none; }
+.pj-sectors .sector-tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; width: 100%; margin: 24px 0 0; }
+body .pj-sectors .sector-tab { font-family: inherit; font-size: .8rem; font-weight: 500; line-height: 1.4; min-height: 30px; padding: 4px 12px; color: var(--lb); background: transparent; border: 0; border-radius: 999px; cursor: pointer; box-shadow: 0 0 0 2px var(--lb), 0 0 16px var(--lb-glow); transition: background .2s ease, box-shadow .2s ease, color .2s ease; }
+body .pj-sectors .sector-tab:hover { box-shadow: 0 0 0 2px var(--lb), 0 0 22px var(--lb-glow); }
+body .pj-sectors .sector-tab.is-active { background: var(--lb); color: #0a0c0e; box-shadow: 0 0 0 2px var(--lb), 0 0 18px var(--lb-glow); }
+body .pj-sectors .sector-tab:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+@media (max-width: 767.98px) { body .pj-sectors .sector-tab { flex: 0 0 calc(50% - 6px); padding-inline: 8px; text-align: center; } }
+@media (min-width: 1024px) {
+  html[dir] body #main #projects .pj-sectors .pj-wheel-box { flex: none; }
+  .pj-sectors .sector-tabs { margin-top: 18px; }   /* 6px (רווח) + 18px = 24px */
+  .pj-sectors .sector-tabs.is-tight { gap: 6px; }
+  body .pj-sectors .sector-tabs.is-tight .sector-tab { font-size: .68rem; padding: 3px 7px; }
+}
 .pj-ads { width: min(100vw - 32px, 640px); margin: 18px auto 0; aspect-ratio: 16 / 9; }
 .pj-ads[hidden] { display: none; }
 
