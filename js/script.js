@@ -1749,8 +1749,10 @@ document.addEventListener('DOMContentLoaded', function () {
       ptX.setAttribute('aria-label', PT('pm_close', 'סגירה'));
     }
 
-    function openPartner(card) {
+    var ptOpener = null;                                 // לאן מחזירים את המיקוד בסגירה
+    function openPartner(card, opener) {
       ptCard = card;
+      ptOpener = opener || card;
       ptCur = 0;
       renderPartner();
       ptBox.scrollTop = 0;
@@ -1773,8 +1775,8 @@ document.addEventListener('DOMContentLoaded', function () {
       ptm.classList.remove('is-open');
       ptm.hidden = true;
       document.documentElement.classList.remove('modal-open');
-      if (ptCard) { ptCard.focus(); }
-      ptCard = null;
+      if (ptOpener) { ptOpener.focus({ preventScroll: true }); }
+      ptCard = ptOpener = null;
     }
 
     ptSec.addEventListener('click', function (e) {
@@ -1811,84 +1813,7 @@ document.addEventListener('DOMContentLoaded', function () {
         .observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
     }
 
-    /* ----- פס נע של כרטיסי הקטגוריות — אותו מנוע (initMarquee) כמו #projects ו-#in-progress.
-             הרשת המקורית נשארת כגיבוי (וכתצוגה סטטית כשכפתור "עצירת אנימציות" פעיל — ב-CSS).
-             לחיצה/מקלדת על כרטיס בפס פותחת את החלון דרך ההאזנה של ptSec; גרירה נבלעת במנוע. ----- */
-    var ptGrid = ptSec.querySelector('.partners-grid');
-    var ptqBox = ptSec.querySelector('.pt-marquee');
-    var ptqTrack = ptqBox ? ptqBox.querySelector('.pt-track') : null;
-    if (ptGrid && ptqBox && ptqTrack) {
-      var ptqSrc = Array.prototype.slice.call(ptGrid.querySelectorAll('.pt-item'));
-      // שתי שורות (כמו #projects / #in-progress): שורה 1 בכיוון הנוכחי, שורה 2 בכיוון ההפוך; אותו מנוע, שני מופעים, ~40px/s
-      var ptqBox2 = ptSec.querySelector('.pt-marquee--2');
-      var ptqTrack2 = ptqBox2 ? ptqBox2.querySelector('.pt-track') : null;
-      var ptqPaused = function (box) {
-        return function () {
-          if (!ptm.hidden) { return true; }                                                   // החלון פתוח
-          try { if (box.querySelector(':focus-visible')) { return true; } } catch (err) {}   // פוקוס מקלדת עוצר את הפס
-          return false;
-        };
-      };
-      var ptqE = initMarquee(ptqBox, ptqTrack, { speed: 40, isPaused: ptqPaused(ptqBox) });
-      var ptqE2 = (ptqBox2 && ptqTrack2) ? initMarquee(ptqBox2, ptqTrack2, { speed: 40, dir: -1, isPaused: ptqPaused(ptqBox2) }) : null;
-
-      var ptqBuild = function () {
-        var vw = ptqBox.clientWidth || window.innerWidth;
-        var step = gmStep(ptqTrack, ptqSrc[0]);       // רוחב העיגול נקבע ב-CSS (--gm-circle)
-        function fill(track, eng, list) {
-          var reps = Math.max(1, Math.ceil((vw + step) / (step * list.length)));
-          function set(hidden) {
-            var f = document.createDocumentFragment();
-            for (var r = 0; r < reps; r++) {
-              list.forEach(function (c) {
-                var n = c.cloneNode(true);
-                var im = n.querySelector('img');
-                if (im) { im.setAttribute('draggable', 'false'); im.loading = 'eager'; }
-                if (hidden || r > 0) { n.setAttribute('aria-hidden', 'true'); n.setAttribute('tabindex', '-1'); }   // עותקים כפולים: לא נקראים ולא נכנסים בטאב
-                f.appendChild(n);
-              });
-            }
-            return f;
-          }
-          track.innerHTML = '';
-          track.appendChild(set(false));
-          track.appendChild(set(true));
-          eng.measure(reps * list.length);
-        }
-        if (ptqE2) {                                  // כרטיס 1 → שורה 1, כרטיס 2 → שורה 2, ...
-          ptqBox2.hidden = false; ptqBox2.classList.add('is-on');
-          fill(ptqTrack, ptqE, ptqSrc.filter(function (c, i) { return i % 2 === 0; }));
-          fill(ptqTrack2, ptqE2, ptqSrc.filter(function (c, i) { return i % 2 === 1; }));
-        } else {
-          fill(ptqTrack, ptqE, ptqSrc);
-        }
-        if (window.setLanguage) { window.setLanguage(document.documentElement.getAttribute('lang') || 'he'); }
-      };
-      ptqBox.hidden = false;
-      ptqBox.classList.add('is-on');
-      ptGrid.classList.add('is-replaced');
-      ptqBuild();
-
-      var ptqTimer;
-      var ptqW = window.innerWidth;   // רק שינוי רוחב אמיתי (לא שורת כתובת בגלילה)
-      window.addEventListener('resize', function () {
-        if (window.innerWidth === ptqW) { return; }
-        ptqW = window.innerWidth;
-        clearTimeout(ptqTimer);
-        ptqTimer = setTimeout(ptqBuild, 200);
-      });
-
-      if ('MutationObserver' in window) {
-        var ptqLang = document.documentElement.getAttribute('lang');   // מגן מלולאה: setLanguage כותב שוב את lang
-        new MutationObserver(function () {
-          var cur = document.documentElement.getAttribute('lang') || 'he';
-          if (cur === ptqLang) { return; }
-          ptqLang = cur;
-          ptqBuild();
-        })
-          .observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
-      }
-    }
+    window.gadOpenPartner = openPartner;                 // הגלגל (js/projects-wheel.js) פותח את אותו חלון
   }
 
   /* ---------------------------------------------------------------

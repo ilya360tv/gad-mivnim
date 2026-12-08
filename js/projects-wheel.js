@@ -3,6 +3,7 @@
    שמאל: נגן הפרסומות (למעלה/למטה = גלולות "מידע לאזרח ולבונה" / "שירות לקוחות", לא חוצה את מרכז העמוד).
    ימין: כותרת וגלגל של קטגוריות הפרויקטים סביב הלוגו. העיגולים והתוויות נשארים זקופים (סיבוב נגדי).
    לחיצה על קטגוריה פותחת חלון זכוכית עם הפרויקטים שלה → project.html?client=<slug>.
+   partners.html (data-pt): אותו גלגל; כל עיגול = קטגוריית שותפים, 8 בטבעת, מתחלף כל 7 שניות; לחיצה פותחת את חלון השותף.
    הנתונים: window.PROJECTS_DATA (שדה category) + window.PROJECT_CATEGORIES — js/projects-data.js.
    ========================================================================== */
 (function () {
@@ -14,10 +15,17 @@
   var ads = stage && stage.querySelector('.pj-ads');
   var panel = stage && stage.querySelector('.pj-panel');
   var IP = !!(stage && stage.hasAttribute('data-ip'));        // in-progress.html: כל עיגול = פרויקט בביצוע (אותו גלגל, אותם גדלים)
+  var PT = !!(stage && stage.hasAttribute('data-pt'));        // partners.html: קבוצות של 8 קטגוריות שותפים
   var MAXN = 9, moreBtn = stage && stage.querySelector('.pj-more');
   var DATA = window.PROJECTS_DATA || {}, CATS = window.PROJECT_CATEGORIES || [], CAT_OF = window.PROJECT_CATEGORY_OF || {};
   if (IP) { DATA = window.IN_PROGRESS_DATA || {}; CATS = ipList(); }
+  if (PT) { CATS = ptList(); }
   if (!stage || !right || !wheel || !box || !CATS.length) { return; }
+
+  function ptList() {                                          // הכרטיסים המוסתרים בעמוד (שם / תמונה / תרגום / CMS)
+    return Array.prototype.filter.call(document.querySelectorAll('#partners .partners-grid .pt-item'), function (c) { return !c.hidden; })
+      .map(function (c) { return { id: c.getAttribute('data-slug'), card: c }; });
+  }
 
   function ipList() { return Object.keys(window.IN_PROGRESS_DATA || {}).map(function (k) { return { id: k }; }); }
   var ALLN = CATS.length;
@@ -29,7 +37,10 @@
   var openCat = null, lastFocus = null, hovering = false, visible = true, hoverBlock = false, lastMouse = null, skipFocus = false;
 
   var lang = function () { return document.documentElement.getAttribute('lang') || 'he'; };
-  var catName = function (c) { return IP ? projName(c.id) : (c[lang()] || c.he); };
+  var catName = function (c) {
+    if (PT) { var s = c.card.querySelector('strong'); return s ? s.textContent : c.id; }
+    return IP ? projName(c.id) : (c[lang()] || c.he);
+  };
   function projName(slug) {
     var d = DATA[slug] || {}, tr = lang() !== 'he' && d.i18n && d.i18n[lang()];
     var nm = (tr && tr.name) || d.name || slug;
@@ -46,6 +57,7 @@
     if (im) { return { src: im.src || im, logo: false }; }
     return { src: 'images/clients/' + (d.logo || slug) + '.png', logo: true };
   }
+  function ptPhoto(c) { var im = c.card.querySelector('img'); return { src: (im && im.getAttribute('src')) || 'images/gad_mivnim_logo.svg', logo: false }; }
   function catPhoto(id) {
     var all = slugsOf(id), i;
     for (i = 0; i < all.length; i++) { if (!photoOf(all[i]).logo) { return photoOf(all[i]); } }
@@ -59,18 +71,22 @@
   hubImg.src = 'images/gad_mivnim_logo.svg'; hubImg.alt = 'GAD MIVNIM'; hubImg.decoding = 'async';
   hub.appendChild(hubImg);
   var orbit = el('div', 'pj-orbit');
-  var nodes = CATS.map(function (c, i) {
+  var PER = 8;                                                 // partners: עיגולים בטבעת אחת (45°)
+  function makeNode(c, i) {
     var b = el('button', 'pj-node' + (IP ? ' ip-node' : '')); b.type = 'button'; b.setAttribute(IP ? 'data-client' : 'data-cat', c.id);
-    if (IP) { b.setAttribute('aria-haspopup', 'dialog'); }
-    b.style.setProperty('--a', (360 / N * i) + 'deg');
-    var inn = el('span', 'pj-in'), circ = el('span', 'gm-circle'), ph = IP ? photoOf(c.id) : catPhoto(c.id);
+    if (IP || PT) { b.setAttribute('aria-haspopup', 'dialog'); }
+    b.style.setProperty('--a', (PT ? 360 / PER * (i % PER) : 360 / N * i) + 'deg');
+    var inn = el('span', 'pj-in'), circ = el('span', 'gm-circle'), ph = PT ? ptPhoto(c) : IP ? photoOf(c.id) : catPhoto(c.id);
     if (ph.logo) { circ.classList.add('gm-logo'); }
-    var img = document.createElement('img'); img.src = ph.src; img.alt = ''; img.decoding = 'async'; img.loading = 'lazy';
+    var img = document.createElement('img'); img.src = ph.src; img.alt = ''; img.decoding = 'async'; img.loading = PT ? 'eager' : 'lazy';
     circ.appendChild(img);
-    inn.appendChild(circ); inn.appendChild(el('span', 'pj-name'));
+    var host = inn;
+    if (PT) { host = el('span', 'pj-pop'); host.style.setProperty('--i', i % PER); inn.appendChild(host); b.classList.add('is-away'); }
+    host.appendChild(circ); host.appendChild(el('span', 'pj-name'));
     b.appendChild(inn); orbit.appendChild(b);
     return b;
-  });
+  }
+  var nodes = CATS.map(makeNode);
   var ell = el('div', 'pj-ell');                                // מותח את הטבעת לאליפסה (scaleY); התוכן מקבל סקייל הפוך
   ell.appendChild(orbit);
   wheel.appendChild(hub); wheel.appendChild(ell);
@@ -92,10 +108,12 @@
     nodes.forEach(function (b, i) {
       var c = CATS[i], nm = catName(c);
       b.querySelector('.pj-name').textContent = nm;
+      if (PT) { b.title = nm; }
       b.setAttribute('aria-label', nm);
     });
   }
   function tooltips() {
+    if (PT) { return; }
     nodes.forEach(function (b, i) { b.title = catName(CATS[i]) + ' (' + slugsOf(CATS[i].id).length + ')'; });
   }
 
@@ -138,7 +156,7 @@
   /* ---------- גודל הגלגל: הכי גדול שנכנס, בלי חפיפה בין עיגולים / תוויות / הלוגו בכל זווית ---------- */
   /* גודל העיגולים = גודל עיגולי החטיבות ב-services.html באותו מסך (dSvc; התווית fsSvc). אם 9 עיגולים עם תוויות לא נכנסים בשטח שנשאר
      בלי חפיפה (בשום זווית סיבוב) — מקטינים רק את העיגול (בחיפוש בינארי); הלוגו = 1.6 × עיגול; כל 9 מרווחים בדיוק 40° על טבעת אחת. */
-  var NM = 9;            // הגיאומטריה תמיד של 9 מקומות (גם כשיש פחות פרויקטים) — כך העיגולים, התוויות והטבעת זהים ל-projects.html
+  var NM = PT ? 8 : 9;   // partners: 8 מקומות; אחרת הגיאומטריה תמיד של 9 מקומות (גם כשיש פחות פרויקטים) — כך העיגולים, התוויות והטבעת זהים ל-projects.html
   var HUBK = 112 / 66;   // לוגו / עיגול קטגוריה (in-progress ומובייל); בדסקטופ של projects.html: 130 / 84
   /* גודל הבסיס = גודל עיגולי החטיבות / הלוגו ב-services.html (dSvc). אם הגלגל (עיגולים + תוויות, בכל זווית סיבוב) לא נכנס בקופסה —
      מקטינים את הכל ביחד (עיגול, לוגו, תווית, רדיוס) ביחס אחיד k עד שנכנס. 9 עיגולים במרווחי 40° בדיוק על טבעת אחת. */
@@ -167,7 +185,7 @@
     HUBK = big ? 130 / 84 : 112 / 66;
     var fits = function (x) { return x.ww <= availW && (!isFinite(availH) || x.wh <= availH); };
     var best = null;
-    [5, 7, 9].forEach(function (em) {
+    (PT ? [8, 9, 11] : [5, 7, 9]).forEach(function (em) {   // partners: שמות ארוכים — תוויות רחבות יותר, בלי "…"
       var base = { d: d0, fs: f0, gap: Math.max(3, d0 * 0.075), em: em }, lo = 0.3, hi = 1;
       if (fits(measureAt(1, base))) { lo = 1; } else { for (var i = 0; i < 14; i++) { var mid = (lo + hi) / 2; if (fits(measureAt(mid, base))) { lo = mid; } else { hi = mid; } } }
       if (!best || lo > best.lo + 0.002) { best = { lo: lo, base: base }; }
@@ -196,6 +214,7 @@
     var t = right.querySelector('.section-title');
     if (t) { t.style.removeProperty('font-size'); t.style.removeProperty('width'); }
   }
+  function outerH(e) { return e ? e.offsetHeight : 0; }
   function layout() {
     reset();
     var title = right.querySelector('.section-title');
@@ -233,12 +252,14 @@
     var titleH = title ? title.getBoundingClientRect().height : 0;
     // projects: הגלגל 24px מתחת לכותרת; in-progress: אותה חלוקת שטח כמו קודם (30px + רווחים)
     var availH = IP ? H - titleH - 30 - 2 * gapY - moreH - 14 : H - titleH - 24;
+    if (PT) { availH = H - outerH(right.querySelector('.badges-row')) - outerH(right.querySelector('.pj-groups')) - 3 * gapY; }   // גלולות למעלה, פקדים למטה
     var dSvc = 0.177 * (H - (title ? title.getBoundingClientRect().height : 0) - 12);   // = עיגול החטיבה ב-services.html במסך הזה
     fitWheel(W, availH, dSvc, Math.max(11, Math.min(22, dSvc * 0.1583)));
   }
 
   /* ---------- חלון הפרויקטים של קטגוריה ---------- */
-  var pTitle = panel.querySelector('.pj-panel__title'), pGrid = panel.querySelector('.pj-panel__grid'), pClose = panel.querySelector('.pj-panel__close');
+  var q = function (s) { return panel && panel.querySelector(s); };            // ב-partners אין חלון קטגוריה (נפתח חלון השותף)
+  var pTitle = q('.pj-panel__title'), pGrid = q('.pj-panel__grid'), pClose = q('.pj-panel__close');
   function fillPanel() {
     var cat = IP ? { id: openCat } : CATS.filter(function (c) { return c.id === openCat; })[0];
     if (!cat) { return; }
@@ -276,20 +297,26 @@
     if (lastFocus && document.body.contains(lastFocus)) { skipFocus = true; lastFocus.focus({ preventScroll: true }); skipFocus = false; }
     lastFocus = null;
   }
-  pClose.addEventListener('click', closePanel);
+  if (pClose) { pClose.addEventListener('click', closePanel); }
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && openCat !== null) { e.stopPropagation(); closePanel(); } }, true);
 
   /* ---------- השהיה: ריחוף / חלון פתוח / מחוץ למסך / טאב מוסתר ---------- */
   function syncPaused() {
     wheel.classList.toggle('is-paused', hovering || openCat !== null || !visible || document.hidden || document.documentElement.classList.contains('modal-open'));
   }
-  nodes.forEach(function (b) {
+  function bindNode(b) {
     b.addEventListener('mouseenter', function () { if (hoverBlock) { return; } hovering = true; syncPaused(); });
     b.addEventListener('mouseleave', function () { hovering = false; syncPaused(); });
-    b.addEventListener('focus', function () { if (skipFocus) { return; } if (IP) { var fv = false; try { fv = b.matches(':focus-visible'); } catch (e) {} if (!fv) { return; } } hovering = true; syncPaused(); });
+    b.addEventListener('focus', function () { if (skipFocus) { return; } if (IP || PT) { var fv = false; try { fv = b.matches(':focus-visible'); } catch (e) {} if (!fv) { return; } } hovering = true; syncPaused(); });
     b.addEventListener('blur', function () { hovering = false; syncPaused(); });
-    if (!IP) { b.addEventListener('click', function () { openPanel(b.getAttribute('data-cat'), b); }); }   // ב-in-progress הלחיצה נתפסת ב-js/script.js (חלון הפרויקט)
-  });
+    if (PT) {
+      b.addEventListener('click', function () {
+        var c = CATS[nodes.indexOf(b)];
+        if (c && window.gadOpenPartner) { hovering = false; window.gadOpenPartner(c.card, b); }
+      });
+    } else if (!IP) { b.addEventListener('click', function () { openPanel(b.getAttribute('data-cat'), b); }); }   // ב-in-progress הלחיצה נתפסת ב-js/script.js (חלון הפרויקט)
+  }
+  nodes.forEach(bindNode);
   document.addEventListener('mousemove', function (e) {
     if (hoverBlock && lastMouse && (Math.abs(e.clientX - lastMouse[0]) + Math.abs(e.clientY - lastMouse[1])) > 3) { hoverBlock = false; var t = document.elementFromPoint(e.clientX, e.clientY); if (t && t.closest && t.closest('.pj-node')) { hovering = true; syncPaused(); } }
     if (!hoverBlock || !lastMouse) { lastMouse = [e.clientX, e.clientY]; }
@@ -305,6 +332,7 @@
 
   /* תוכן ממערכת התוכן (cms-data.js) מחליף את window.PROJECTS_DATA אחרי הטעינה — מרעננים תמונות / ספירות / חלון */
   function refreshData() {
+    if (PT) { return; }
     var src = IP ? window.IN_PROGRESS_DATA : window.PROJECTS_DATA;
     if (src === DATA || !src) { return; }
     DATA = src;
@@ -326,10 +354,102 @@
       moreBtn.hidden = ALLN <= MAXN;
       moreBtn.addEventListener('click', function () { openPanel('all', moreBtn); });
     }
-    if (window.MutationObserver) {
-      new MutationObserver(function () { if (!document.documentElement.classList.contains('modal-open')) { hovering = false; hoverBlock = true; } syncPaused(); })
-        .observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+  }
+
+  /* ---------- partners: קבוצות של 8 — החלפה כל 7 שניות, חצים / נקודות / מונה, החלקה במגע ומקלדת ---------- */
+  if (PT) {
+    var ctrls = right.querySelector('.pj-groups'), dots = ctrls.querySelector('.pj-dots'), count = ctrls.querySelector('.pj-count');
+    var EVERY = 7000, STEP = 55, OUT = 260;
+    var group = 0, elapsed = 0, swapT = 0;
+    var groups = function () { return Math.ceil(nodes.length / PER); };
+    var calm = function () { return mqReduce.matches || document.documentElement.classList.contains('a11y-no-motion'); };
+    var inGroup = function (i) { return Math.floor(i / PER) === group; };
+    var mark = function () {
+      Array.prototype.forEach.call(dots.children, function (d, i) { d.classList.toggle('is-on', i === group); d.setAttribute('aria-current', i === group ? 'true' : 'false'); });
+      count.textContent = (group + 1) + ' / ' + groups();
+    };
+    var enter = function (animate) {
+      nodes.forEach(function (b, i) {
+        b.classList.toggle('is-away', !inGroup(i));
+        b.classList.toggle('is-out', animate && inGroup(i));
+      });
+      if (animate) { void wheel.offsetWidth; nodes.forEach(function (b) { b.classList.remove('is-out'); }); }   // נכנסים אחד אחד (--i)
+    };
+    var go = function (to) {
+      var n = groups(), next = ((to % n) + n) % n;
+      elapsed = 0;
+      if (next === group) { return; }
+      group = next; hovering = false; syncPaused(); mark();
+      clearTimeout(swapT);
+      if (calm()) { enter(false); return; }
+      var leaving = nodes.filter(function (b) { return !b.classList.contains('is-away'); });
+      leaving.forEach(function (b) { b.classList.add('is-out'); });   // יוצאים לפי הסדר
+      swapT = setTimeout(function () { enter(true); }, OUT + STEP * Math.max(0, leaving.length - 1));
+    };
+    var buildDots = function () {
+      dots.textContent = '';
+      for (var i = 0; i < groups(); i++) {
+        (function (k) {
+          var d = el('button', 'pj-dot'); d.type = 'button'; d.setAttribute('aria-label', (k + 1) + ' / ' + groups());
+          d.addEventListener('click', function () { go(k); });
+          dots.appendChild(d);
+        })(i);
+      }
+      ctrls.hidden = groups() < 2;
+    };
+    Array.prototype.forEach.call(ctrls.querySelectorAll('.pj-arrow'), function (a) {
+      a.addEventListener('click', function () { go(group + Number(a.getAttribute('data-step'))); });
+    });
+    var rtl = function () { return document.documentElement.getAttribute('dir') !== 'ltr'; };
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') { return; }
+      if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || document.documentElement.classList.contains('modal-open')) { return; }
+      var t = e.target;
+      if (t && t.closest && t.closest('input, textarea, select, .pj-ads, .gmpr-root, .a11y-panel, .lang-switch')) { return; }
+      e.preventDefault();
+      go(group + ((e.key === 'ArrowLeft') === rtl() ? 1 : -1));
+    });
+    var touch = null;
+    right.addEventListener('touchstart', function (e) { touch = e.touches.length === 1 ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, { passive: true });
+    right.addEventListener('touchend', function (e) {
+      if (!touch) { return; }
+      var dx = e.changedTouches[0].clientX - touch[0], dy = e.changedTouches[0].clientY - touch[1];
+      touch = null;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.3) { hovering = false; syncPaused(); go(group + ((dx > 0) === rtl() ? 1 : -1)); }
+    }, { passive: true });
+    var overCtrls = false;
+    ctrls.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') { overCtrls = true; } });
+    ctrls.addEventListener('pointerleave', function () { overCtrls = false; });
+    var kbFocus = function () { try { return !!right.querySelector(':focus-visible'); } catch (e) { return false; } };
+    setInterval(function () {                                     // מתקדם רק כשאין סיבה לעצור
+      if (calm() || hovering || overCtrls || kbFocus() || !visible || document.hidden || document.documentElement.classList.contains('modal-open')) { return; }
+      elapsed += 250;
+      if (elapsed >= EVERY) { go(group + 1); }
+    }, 250);
+
+    // תרגום / תוכן מה-CMS משנה את הכרטיסים המוסתרים — מרעננים שמות, תמונות ורשימה
+    var sync = function () {
+      var list = ptList();
+      if (list.map(function (c) { return c.id; }).join() !== CATS.map(function (c) { return c.id; }).join()) {
+        clearTimeout(swapT);
+        nodes.forEach(function (b) { b.remove(); });
+        CATS = list; N = CATS.length; nodes = CATS.map(makeNode); nodes.forEach(bindNode);
+        group = Math.min(group, Math.max(0, groups() - 1)); buildDots(); mark(); enter(false);
+      } else {
+        nodes.forEach(function (b, i) { var src = ptPhoto(CATS[i]).src, img = b.querySelector('img'); if (img.getAttribute('src') !== src) { img.src = src; } });
+      }
+      labels(); queue();
+    };
+    var grid = document.querySelector('#partners .partners-grid');
+    if (grid && window.MutationObserver) {
+      new MutationObserver(sync).observe(grid, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['src', 'hidden'] });
     }
+    buildDots(); mark(); enter(!calm());
+  }
+
+  if ((IP || PT) && window.MutationObserver) {   // אחרי סגירת חלון (פרויקט / שותף) — איפוס ריחוף
+    new MutationObserver(function () { if (!document.documentElement.classList.contains('modal-open')) { hovering = false; hoverBlock = true; } syncPaused(); })
+      .observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
   }
 
   /* ---------- הרצה ---------- */

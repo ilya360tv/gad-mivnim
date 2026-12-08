@@ -18,7 +18,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Gveret+Levin&family=Rubik:wght@300;400;500;700;900&display=swap" rel="stylesheet">
 
   <!-- העיצוב שלנו -->
-  <link rel="stylesheet" href="css/style.css?v=20261201circ">
+  <link rel="stylesheet" href="css/style.css?v=20261208pt">
   <link rel="stylesheet" href="css/field-select.css?v=2">
   <meta name="theme-color" content="#0b0d10">
   <link rel="icon" href="/favicon.ico" sizes="any">
@@ -134,19 +134,29 @@
   <section id="partners" class="section partners">
     <div class="container">
       <h1 class="section-eyebrow page-eyebrow reveal" data-i18n="partners_eyebrow">השותפים שלנו</h1>
-      <div class="badges-row reveal reveal-d2">
-        <span class="badge-chip" data-i18n="partners_badge">המותגים והחברות המובילים בישראל ובעולם</span>
-        <span class="badge-chip" data-i18n="partners_lead">בית טוב זה משפחה</span>
+      <!-- שני חצאים (כמו projects.html): שמאל — נגן הפרסומות; ימין — שתי הגלולות, גלגל קטגוריות השותפים בקבוצות של 8 ופקדים (js/projects-wheel.js, מצב data-pt) -->
+      <div class="pj-stage" data-pt>
+        <div class="pj-right">
+          <div class="badges-row">
+            <span class="badge-chip" data-i18n="partners_badge">המותגים והחברות המובילים בישראל ובעולם</span>
+            <span class="badge-chip" data-i18n="partners_lead">בית טוב זה משפחה</span>
+          </div>
+          <div class="pj-wheel-box">
+            <div class="pj-wheel" role="group" data-i18n-aria="nav_partners" aria-label="השותפים שלנו"></div>
+          </div>
+          <div class="pj-groups">
+            <button type="button" class="pj-arrow" data-step="-1" data-i18n-aria="lb_prev" aria-label="הקודמת"></button>
+            <div class="pj-dots"></div>
+            <span class="pj-count" dir="ltr" aria-live="polite"></span>
+            <button type="button" class="pj-arrow" data-step="1" data-i18n-aria="lb_next" aria-label="הבאה"></button>
+          </div>
+        </div>
+        <div class="pj-ads" data-ads-slot></div>
       </div>
 
-      <div class="pt-marquee" role="region" data-i18n-aria="nav_partners" aria-label="השותפים שלנו" hidden>
-        <div class="pt-track"></div>
-      </div>
-      <div class="pt-marquee pt-marquee--2" role="region" data-i18n-aria="nav_partners" aria-label="השותפים שלנו" hidden>
-        <div class="pt-track"></div>
-      </div>
-
-      <div class="partners-grid gm-row reveal-group">
+      <!-- רשימת הקטגוריות (מקור הנתונים לגלגל ולחלון השותף, כולל תרגום ותוכן מה-CMS) — מוסתרת חזותית -->
+      <div class="pj-legacy" inert aria-hidden="true">
+      <div class="partners-grid">
         <div class="gm-item pt-item" data-slug="kitchens" role="button" tabindex="0"><div class="gm-circle"><img src="images/partners/kitchens.jpg" alt="מטבחים" loading="lazy" decoding="async"></div><strong class="gm-title" data-i18n="pt1">מטבחים</strong><span class="gm-sub pt-slogan" data-i18n="pt1s">המטבח זה הלב של הבית</span></div>
         <div class="gm-item pt-item" data-slug="carpentry" role="button" tabindex="0"><div class="gm-circle"><img src="images/partners/carpentry.jpg" alt="נגרות בהתאמה אישית" loading="lazy" decoding="async"></div><strong class="gm-title" data-i18n="pt2">נגרות בהתאמה אישית</strong><span class="gm-sub pt-slogan" data-i18n="pt2s">יוצרים אתכם אומנות חדשה</span></div>
         <div class="gm-item pt-item" data-slug="furniture" role="button" tabindex="0"><div class="gm-circle"><img src="images/partners/furniture.jpg" alt="רהיטים מעוצבים" loading="lazy" decoding="async"></div><strong class="gm-title" data-i18n="pt3">רהיטים מעוצבים</strong><span class="gm-sub pt-slogan" data-i18n="pt3s">מצאתי את הרהיט החדש שלי</span></div>
@@ -164,6 +174,7 @@
         <div class="gm-item pt-item" data-slug="metalwork" role="button" tabindex="0"><div class="gm-circle"><img src="images/partners/metalwork.jpg" alt="מסגרות בנייה" loading="lazy" decoding="async"></div><strong class="gm-title" data-i18n="pt15">מסגרות בנייה</strong><span class="gm-sub pt-slogan is-soon" data-i18n="pt_slogan_soon">סלוגן יתווסף בקרוב</span></div>
         <div class="gm-item pt-item" data-slug="aluminum" role="button" tabindex="0"><div class="gm-circle"><img src="images/partners/aluminum.jpg" alt="אלומיניום" loading="lazy" decoding="async"></div><strong class="gm-title" data-i18n="pt16">אלומיניום</strong><span class="gm-sub pt-slogan is-soon" data-i18n="pt_slogan_soon">סלוגן יתווסף בקרוב</span></div>
         <div class="gm-item pt-item" data-slug="hardware" role="button" tabindex="0"><div class="gm-circle"><img src="images/partners/hardware.jpg" alt="פרזול" loading="lazy" decoding="async"></div><strong class="gm-title" data-i18n="pt17">פרזול</strong><span class="gm-sub pt-slogan is-soon" data-i18n="pt_slogan_soon">סלוגן יתווסף בקרוב</span></div>
+      </div>
       </div>
     </div>
   </section>
@@ -279,7 +290,8 @@
   <script src="js/premium.js?v=20261119ps1"></script>
   <script src="js/partners-data.js?v=3"></script>
   <script src="js/cms-data.js?v=4"></script>
-  <script src="js/script.js?v=20261129c"></script>
+  <script src="js/script.js?v=20261208pt"></script>
+  <script src="js/projects-wheel.js?v=17"></script>
   <script src="js/a11y.js?v=20261118fab1"></script>
   <script src="js/nav-3d.js?v=3"></script>
 </body>
