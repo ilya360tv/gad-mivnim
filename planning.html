@@ -18,7 +18,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;700;900&display=swap" rel="stylesheet">
 
   <!-- העיצוב שלנו -->
-  <link rel="stylesheet" href="css/style.css?v=20261201circ">
+  <link rel="stylesheet" href="css/style.css?v=20261208dv">
   <meta name="theme-color" content="#0b0d10">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
@@ -68,7 +68,7 @@
   <script src="js/promo-window.js?v=26" defer></script>
   <!-- gm-ads:end -->
 </head>
-<body>
+<body class="page-split" data-page="division">
 
   <a class="skip-link" href="#main" data-i18n="skip">דילוג לתוכן</a>
 
@@ -130,22 +130,36 @@
   <main id="main">
 
   <!-- ===== חטיבת תכנון והנדסה ===== -->
-  <section id="division" class="section services division-page">
+  <section id="division" class="section">
     <div class="container">
       <span class="section-eyebrow page-eyebrow reveal" data-i18n="svc_eyebrow">השירותים שלנו</span>
-      <div class="division-top">
-        <div class="division-top-text">
-          <h1 class="section-title reveal reveal-d1" data-i18n="d1_title">חטיבת תכנון והנדסה</h1>
-          <div class="division-head reveal">
+      <!-- שני חצאים (כמו partners.html): שמאל — נגן הפרסומות; ימין — כותרת החטיבה, גלגל השירותים (js/projects-wheel.js, מצב data-div) והכפתורים -->
+      <div class="pj-stage" data-div>
+        <div class="pj-right">
+          <div class="pj-head">
+            <h1 class="section-title" data-i18n="d1_title">חטיבת תכנון והנדסה</h1>
             <p class="division-slogan" data-i18n="d1_slogan">תכנון נכון , חיסכון מוכח</p>
           </div>
+          <div class="pj-wheel-box">
+            <div class="pj-wheel" role="group" data-i18n-aria="nav_services" aria-label="השירותים שלנו"></div>
+          </div>
+          <div class="pj-groups" hidden>
+            <button type="button" class="pj-arrow" data-step="-1" data-i18n-aria="lb_prev" aria-label="הקודמת"></button>
+            <div class="pj-dots"></div>
+            <span class="pj-count" dir="ltr" aria-live="polite"></span>
+            <button type="button" class="pj-arrow" data-step="1" data-i18n-aria="lb_next" aria-label="הבאה"></button>
+          </div>
+          <div class="division-actions pj-actions">
+            <a class="btn btn-primary" href="services.html" data-i18n="svc_back">חזרה לכל השירותים</a>
+            <a class="btn btn-outline" href="contact.html" data-i18n="nav_contact">שירות לקוחות</a>
+          </div>
         </div>
-        <div class="division-actions reveal">
-          <a class="btn btn-primary" href="services.html" data-i18n="svc_back">חזרה לכל השירותים</a>
-          <a class="btn btn-outline" href="contact.html" data-i18n="nav_contact">שירות לקוחות</a>
-        </div>
+        <div class="pj-ads" data-ads-slot></div>
       </div>
-      <div class="gm-row reveal-group">
+
+      <!-- רשימת השירותים המלאה (טקסטים ל-SEO, מקור הנתונים לגלגל, כולל תרגום ותמונות מה-CMS) — מוסתרת חזותית -->
+      <div class="pj-legacy" inert aria-hidden="true">
+      <div class="gm-row">
             <article class="gm-item">
           <div class="gm-circle"><img data-cms-img="img.planning.1" src="images/image7.jpeg" alt="" loading="lazy" decoding="async"></div>
           <h4 class="gm-title" data-i18n="c11">תאום פרויקטים</h4>
@@ -171,6 +185,7 @@
           <h4 class="gm-title" data-i18n="c24">ליקויי בנייה</h4>
           <p class="gm-sub" data-i18n="c24s">נתקן את זה !</p>
         </article>
+      </div>
       </div>
     </div>
   </section>
@@ -277,6 +292,7 @@
   <script src="js/premium.js?v=20261030fit"></script>
   <script src="js/cms-data.js?v=4"></script>
   <script src="js/script.js?v=20261129c"></script>
+  <script src="js/projects-wheel.js?v=19"></script>
   <script src="js/a11y.js?v=20261113a11yC"></script>
   <script src="js/nav-3d.js?v=3"></script>
 

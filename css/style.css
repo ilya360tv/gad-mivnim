@@ -9421,7 +9421,7 @@ html.a11y-no-motion .svc-ring .svc-flow { opacity: 0 !important; }
    ========================================================================== */
 .pj-legacy { position: absolute; width: 1000px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; pointer-events: none; }
 .pj-right { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; min-width: 0; }
-html[lang][dir] body #main#main :is(#projects, #in-progress) .pj-right .section-title:is([data-i18n="proj_h2"], [data-i18n="ip_title2"]) {
+html[lang][dir] body #main#main :is(#projects, #in-progress, #division) .pj-right .section-title:is([data-i18n="proj_h2"], [data-i18n="ip_title2"], [data-i18n$="_title"]) {
   margin: 0 !important; text-align: center; color: #38bdf8 !important;
   font-family: 'Rubik', 'Segoe UI', Arial, sans-serif !important; font-weight: 700 !important;
   font-size: max(14.72px, 1.343vw) !important; letter-spacing: .14em !important; line-height: 1.4 !important; text-wrap: balance;
@@ -9471,9 +9471,9 @@ html.a11y-no-motion .pj-orbit, html.a11y-no-motion .pj-in { animation: none !imp
   .pj-panel { min-height: 440px; }
 }
 @media (min-width: 1024px) {
-  html body #main :is(#projects, #in-progress, #partners) { box-sizing: border-box; height: 100svh; display: flex; flex-direction: column; padding-bottom: 14px; }
-  html body #main :is(#projects, #in-progress, #partners) .container { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; max-width: none; width: 100%; padding-inline: 20px; }
-  html body #main :is(#projects, #in-progress, #partners) .page-scroll { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; overflow: visible; }
+  html body #main :is(#projects, #in-progress, #partners, #division) { box-sizing: border-box; height: 100svh; display: flex; flex-direction: column; padding-bottom: 14px; }
+  html body #main :is(#projects, #in-progress, #partners, #division) .container { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; max-width: none; width: 100%; padding-inline: 20px; }
+  html body #main :is(#projects, #in-progress, #partners, #division) .page-scroll { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; overflow: visible; }
   .pj-stage { flex: 1 1 0; min-height: 0; position: relative; margin-block: 10px; }
   .pj-stage.pj-abs > .pj-ads { position: absolute; margin: 0; aspect-ratio: auto; }
   .pj-stage.pj-abs > .pj-right { position: absolute; justify-content: flex-start; }
@@ -9508,8 +9508,8 @@ html[dir] body #main#main #partners .pj-right .badge-chip { padding: 4px 12px; f
   html[dir] body #main#main #partners .pj-right .badges-row { gap: 6px; flex-wrap: wrap; }
   html[dir] body #main#main #partners .pj-right .badge-chip { padding: 3px 8px; gap: 5px; font-size: .7rem; }
 }
-html[dir] body #main#main #partners .pj-wheel-box { margin-top: 6px; flex: none; align-items: flex-start; }
-.pj-stage[data-pt] .pj-name { -webkit-line-clamp: 4; line-clamp: 4; -webkit-hyphens: auto; hyphens: auto; overflow-wrap: anywhere; }   /* שם הקטגוריה תמיד מלא, בלי "…" */
+html[dir] body #main#main :is(#partners, #division) .pj-wheel-box { margin-top: 6px; flex: none; align-items: flex-start; }
+.pj-stage:is([data-pt], [data-div]) .pj-name { -webkit-line-clamp: 4; line-clamp: 4; -webkit-hyphens: auto; hyphens: auto; overflow-wrap: anywhere; }   /* שם הקטגוריה תמיד מלא, בלי "…" */
 .pj-node.is-away { visibility: hidden; }
 .pj-pop { display: flex; flex-direction: column; align-items: center; transform-origin: 50% calc(var(--d, 60px) / 2); transition: opacity .26s ease, transform .32s cubic-bezier(.3, 1.5, .5, 1); transition-delay: calc(var(--i, 0) * 55ms); }
 .pj-node.is-out { pointer-events: none; }
@@ -9531,5 +9531,15 @@ html[dir] body #main#main #partners .pj-wheel-box { margin-top: 6px; flex: none;
 @media (prefers-reduced-motion: reduce) { .pj-pop { transition: none; } }
 html.a11y-no-motion .pj-pop { transition: none; }
 
-/* real-estate: the long name of the new card gets up to four lines (en/ru/fr) instead of being cut */
-html[dir] body #main#main#main#main#main#main#main .gm-item.gm-item--long .gm-title { -webkit-line-clamp: 4; line-clamp: 4; }
+/* עמודי חטיבה (planning / construction / real-estate / special) — אותו מבנה וגלגל; כאן רק כותרת + סלוגן קומפקטיים והכפתורים שמתחת לגלגל */
+.pj-head { flex: none; display: flex; flex-direction: column; align-items: center; width: 100%; text-align: center; }
+html[dir] body #main#main#main#main#main .pj-head :is(.division-slogan, .division-extra) { margin: 2px 0 0 !important; font-size: .95rem !important; line-height: 1.35 !important; text-align: center !important; text-wrap: balance; }
+html[dir] body #main#main#main#main#main .pj-head .division-extra { font-size: .82rem !important; }
+a.pj-node { text-decoration: none; }
+div.pj-node { cursor: default; }
+.pj-actions.division-actions { flex: none; flex-wrap: wrap; gap: 10px; margin: 0; }
+.pj-actions .btn { display: inline-flex; align-items: center; justify-content: center; padding: 10px 24px; min-height: 44px; font-size: .95rem; white-space: nowrap; }
+@media (min-width: 1024px) {
+  .pj-actions .btn { box-sizing: border-box; height: 38px; min-height: 38px; padding: 0 clamp(10px, .9vw, 18px); font-size: clamp(.7rem, .46rem + .38vw, .9rem); font-weight: 500; line-height: 1; border-radius: 999px; }
+}
+@media (max-width: 1023px) { .pj-actions.division-actions { margin-top: 6px; } }

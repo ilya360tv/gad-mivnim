@@ -4,6 +4,7 @@
    ימין: כותרת וגלגל של קטגוריות הפרויקטים סביב הלוגו. העיגולים והתוויות נשארים זקופים (סיבוב נגדי).
    לחיצה על קטגוריה פותחת חלון זכוכית עם הפרויקטים שלה → project.html?client=<slug>.
    partners.html (data-pt): אותו גלגל; כל עיגול = קטגוריית שותפים, 2 קבוצות שוות (עד 10 בקבוצה), מתחלף כל 7 שניות; לחיצה פותחת את חלון השותף.
+   עמודי חטיבה (data-div): אותו גלגל; כל עיגול = שירות (קישור אם יש עמוד), עד 10 בטבעת אחת, יותר — 2 קבוצות מתחלפות.
    הנתונים: window.PROJECTS_DATA (שדה category) + window.PROJECT_CATEGORIES — js/projects-data.js.
    ========================================================================== */
 (function () {
@@ -16,15 +17,21 @@
   var panel = stage && stage.querySelector('.pj-panel');
   var IP = !!(stage && stage.hasAttribute('data-ip'));        // in-progress.html: כל עיגול = פרויקט בביצוע (אותו גלגל, אותם גדלים)
   var PT = !!(stage && stage.hasAttribute('data-pt'));        // partners.html: קטגוריות שותפים בקבוצות
+  var DIV = !!(stage && stage.hasAttribute('data-div'));       // עמודי חטיבה: עיגולי השירותים
+  var GRP = PT || DIV;                                         // המקור = כרטיסים מוסתרים בעמוד; קבוצות מתחלפות
+  var SRC = PT ? '#partners .partners-grid .pt-item' : '#division .pj-legacy .gm-item';
   var MAXN = 9, moreBtn = stage && stage.querySelector('.pj-more');
   var DATA = window.PROJECTS_DATA || {}, CATS = window.PROJECT_CATEGORIES || [], CAT_OF = window.PROJECT_CATEGORY_OF || {};
   if (IP) { DATA = window.IN_PROGRESS_DATA || {}; CATS = ipList(); }
-  if (PT) { CATS = ptList(); }
+  if (GRP) { CATS = ptList(); }
   if (!stage || !right || !wheel || !box || !CATS.length) { return; }
 
   function ptList() {                                          // הכרטיסים המוסתרים בעמוד (שם / תמונה / תרגום / CMS)
-    return Array.prototype.filter.call(document.querySelectorAll('#partners .partners-grid .pt-item'), function (c) { return !c.hidden; })
-      .map(function (c) { return { id: c.getAttribute('data-slug'), card: c }; });
+    return Array.prototype.filter.call(document.querySelectorAll(SRC), function (c) { return !c.hidden; })
+      .map(function (c) {
+        var t = c.querySelector('[data-i18n]');
+        return { id: c.getAttribute('data-slug') || (t && t.getAttribute('data-i18n')), card: c, href: c.getAttribute('href') };
+      });
   }
 
   function ipList() { return Object.keys(window.IN_PROGRESS_DATA || {}).map(function (k) { return { id: k }; }); }
@@ -38,7 +45,7 @@
 
   var lang = function () { return document.documentElement.getAttribute('lang') || 'he'; };
   var catName = function (c) {
-    if (PT) { var s = c.card.querySelector('strong'); return s ? s.textContent : c.id; }
+    if (GRP) { var s = c.card.querySelector('strong, .gm-title'); return s ? s.textContent : c.id; }
     return IP ? projName(c.id) : (c[lang()] || c.he);
   };
   function projName(slug) {
@@ -72,23 +79,26 @@
   hub.appendChild(hubImg);
   var orbit = el('div', 'pj-orbit');
   /* partners: חלוקה שווה ל-2 קבוצות; קבוצה שלישית רק כשיש יותר מ-10 בקבוצה (17 → 9 + 8; 21 → 7 + 7 + 7). פחות מ-6 — קבוצה אחת */
-  function groupCount(n) { return n < 6 ? 1 : Math.max(2, Math.ceil(n / 10)); }
+  function groupCount(n) { return n < (DIV ? 11 : 6) ? 1 : Math.max(2, Math.ceil(n / 10)); }   // בעמודי חטיבה: עד 10 — טבעת אחת
   function slot(i, n) {                                        // לקטגוריה ה-i: באיזו קבוצה (g), מיקום בטבעת (pos) וגודל הקבוצה (size)
     var G = groupCount(n), base = Math.floor(n / G), extra = n % G, g = 0, start = 0, size = base + (extra ? 1 : 0);
     while (g < G - 1 && i >= start + size) { start += size; g++; size = base + (g < extra ? 1 : 0); }
     return { g: g, pos: i - start, size: size };
   }
   function makeNode(c, i) {
-    var b = el('button', 'pj-node' + (IP ? ' ip-node' : '')); b.type = 'button'; b.setAttribute(IP ? 'data-client' : 'data-cat', c.id);
+    // בעמוד חטיבה: שירות עם עמוד משלו = קישור; בלי — לא לחיץ (כמו הכרטיס שהיה)
+    var tag = DIV ? (c.href ? 'a' : 'div') : 'button';
+    var b = el(tag, 'pj-node' + (IP ? ' ip-node' : '')); b.setAttribute(IP ? 'data-client' : 'data-cat', c.id);
+    if (tag === 'button') { b.type = 'button'; } else if (tag === 'a') { b.href = c.href; }
     if (IP || PT) { b.setAttribute('aria-haspopup', 'dialog'); }
-    var at = PT ? slot(i, CATS.length) : null;
-    b.style.setProperty('--a', (PT ? 360 / at.size * at.pos : 360 / N * i) + 'deg');
-    var inn = el('span', 'pj-in'), circ = el('span', 'gm-circle'), ph = PT ? ptPhoto(c) : IP ? photoOf(c.id) : catPhoto(c.id);
+    var at = GRP ? slot(i, CATS.length) : null;
+    b.style.setProperty('--a', (GRP ? 360 / at.size * at.pos + (at.size === 2 ? 90 : 0) : 360 / N * i) + 'deg');   // 2 עיגולים: מתחילים מימין ומשמאל
+    var inn = el('span', 'pj-in'), circ = el('span', 'gm-circle'), ph = GRP ? ptPhoto(c) : IP ? photoOf(c.id) : catPhoto(c.id);
     if (ph.logo) { circ.classList.add('gm-logo'); }
-    var img = document.createElement('img'); img.src = ph.src; img.alt = ''; img.decoding = 'async'; img.loading = PT ? 'eager' : 'lazy';
+    var img = document.createElement('img'); img.src = ph.src; img.alt = ''; img.decoding = 'async'; img.loading = GRP ? 'eager' : 'lazy';
     circ.appendChild(img);
     var host = inn;
-    if (PT) { host = el('span', 'pj-pop'); host.style.setProperty('--i', at.pos); inn.appendChild(host); b.classList.add('is-away'); }
+    if (GRP) { host = el('span', 'pj-pop'); host.style.setProperty('--i', at.pos); inn.appendChild(host); b.classList.add('is-away'); }
     host.appendChild(circ); host.appendChild(el('span', 'pj-name'));
     b.appendChild(inn); orbit.appendChild(b);
     return b;
@@ -116,11 +126,15 @@
       var c = CATS[i], nm = catName(c);
       b.querySelector('.pj-name').textContent = nm;
       if (PT) { b.title = nm; }
+      if (DIV) {                                                  // כמו בכרטיס שהיה: ריחוף מציג את הסלוגן המלא
+        b.title = Array.prototype.map.call(c.card.querySelectorAll('.gm-sub'), function (e) { return e.textContent.replace(/\s+/g, ' ').trim(); }).filter(Boolean).join(' · ') || nm;
+        if (b.tagName === 'DIV') { return; }
+      }
       b.setAttribute('aria-label', nm);
     });
   }
   function tooltips() {
-    if (PT) { return; }
+    if (GRP) { return; }
     nodes.forEach(function (b, i) { b.title = catName(CATS[i]) + ' (' + slugsOf(CATS[i].id).length + ')'; });
   }
 
@@ -168,7 +182,7 @@
   /* גודל הבסיס = גודל עיגולי החטיבות / הלוגו ב-services.html (dSvc). אם הגלגל (עיגולים + תוויות, בכל זווית סיבוב) לא נכנס בקופסה —
      מקטינים את הכל ביחד (עיגול, לוגו, תווית, רדיוס) ביחס אחיד k עד שנכנס. 9 עיגולים במרווחי 40° בדיוק על טבעת אחת. */
   function measureAt(k, base) {
-    if (PT) { NM = slot(0, CATS.length).size; }   // partners: הטבעת לפי הקבוצה הגדולה — אותו גודל לכל הקבוצות
+    if (GRP) { NM = slot(0, CATS.length).size; }   // partners: הטבעת לפי הקבוצה הגדולה — אותו גודל לכל הקבוצות
     var d = base.d * k, fs = base.fs * k, gap = base.gap * k;
     wheel.style.setProperty('--d', d + 'px'); wheel.style.setProperty('--fs', fs + 'px'); wheel.style.setProperty('--tg', gap + 'px'); wheel.style.setProperty('--lwem', base.em);
     var mx = function (p) { return Math.max.apply(null, nodes.map(function (b) { return b.querySelector('.pj-name'); }).concat(ghosts).map(function (n) { return n[p]; })); };
@@ -193,7 +207,7 @@
     HUBK = big ? 130 / 84 : 112 / 66;
     var fits = function (x) { return x.ww <= availW && (!isFinite(availH) || x.wh <= availH); };
     var best = null;
-    (PT ? [8, 9, 11] : [5, 7, 9]).forEach(function (em) {   // partners: שמות ארוכים — תוויות רחבות יותר, בלי "…"
+    (GRP ? [8, 9, 11] : [5, 7, 9]).forEach(function (em) {   // partners: שמות ארוכים — תוויות רחבות יותר, בלי "…"
       var base = { d: d0, fs: f0, gap: Math.max(3, d0 * 0.075), em: em }, lo = 0.3, hi = 1;
       if (fits(measureAt(1, base))) { lo = 1; } else { for (var i = 0; i < 14; i++) { var mid = (lo + hi) / 2; if (fits(measureAt(mid, base))) { lo = mid; } else { hi = mid; } } }
       if (!best || lo > best.lo + 0.002) { best = { lo: lo, base: base }; }
@@ -222,7 +236,6 @@
     var t = right.querySelector('.section-title');
     if (t) { t.style.removeProperty('font-size'); t.style.removeProperty('width'); }
   }
-  function outerH(e) { return e ? e.offsetHeight : 0; }
   function layout() {
     reset();
     var title = right.querySelector('.section-title');
@@ -260,7 +273,10 @@
     var titleH = title ? title.getBoundingClientRect().height : 0;
     // projects: הגלגל 24px מתחת לכותרת; in-progress: אותה חלוקת שטח כמו קודם (30px + רווחים)
     var availH = IP ? H - titleH - 30 - 2 * gapY - moreH - 14 : H - titleH - 24;
-    if (PT) { availH = H - outerH(right.querySelector('.badges-row')) - outerH(right.querySelector('.pj-groups')) - 3 * gapY; }   // גלולות למעלה, פקדים למטה
+    if (GRP) {                                                  // מורידים את כל מה שמעל ומתחת לגלגל (גלולות / כותרת, פקדים, כפתורים)
+      var others = Array.prototype.filter.call(right.children, function (c) { return c !== box && !c.hidden && c !== panel; });
+      availH = H - others.reduce(function (s, c) { return s + c.offsetHeight; }, 0) - (others.length + 1) * gapY;
+    }
     var dSvc = 0.177 * (H - (title ? title.getBoundingClientRect().height : 0) - 12);   // = עיגול החטיבה ב-services.html במסך הזה
     fitWheel(W, availH, dSvc, Math.max(11, Math.min(22, dSvc * 0.1583)));
   }
@@ -315,8 +331,9 @@
   function bindNode(b) {
     b.addEventListener('mouseenter', function () { if (hoverBlock) { return; } hovering = true; syncPaused(); });
     b.addEventListener('mouseleave', function () { hovering = false; syncPaused(); });
-    b.addEventListener('focus', function () { if (skipFocus) { return; } if (IP || PT) { var fv = false; try { fv = b.matches(':focus-visible'); } catch (e) {} if (!fv) { return; } } hovering = true; syncPaused(); });
+    b.addEventListener('focus', function () { if (skipFocus) { return; } if (IP || GRP) { var fv = false; try { fv = b.matches(':focus-visible'); } catch (e) {} if (!fv) { return; } } hovering = true; syncPaused(); });
     b.addEventListener('blur', function () { hovering = false; syncPaused(); });
+    if (DIV) { return; }                                          // קישור רגיל / עיגול לא לחיץ
     if (PT) {
       b.addEventListener('click', function () {
         var c = CATS[nodes.indexOf(b)];
@@ -340,7 +357,7 @@
 
   /* תוכן ממערכת התוכן (cms-data.js) מחליף את window.PROJECTS_DATA אחרי הטעינה — מרעננים תמונות / ספירות / חלון */
   function refreshData() {
-    if (PT) { return; }
+    if (GRP) { return; }
     var src = IP ? window.IN_PROGRESS_DATA : window.PROJECTS_DATA;
     if (src === DATA || !src) { return; }
     DATA = src;
@@ -365,7 +382,7 @@
   }
 
   /* ---------- partners: קבוצות — החלפה כל 7 שניות, חצים / נקודות / מונה, החלקה במגע ומקלדת ---------- */
-  if (PT) {
+  if (GRP) {
     var ctrls = right.querySelector('.pj-groups'), dots = ctrls.querySelector('.pj-dots'), count = ctrls.querySelector('.pj-count');
     var EVERY = 7000, STEP = 55, OUT = 260;
     var group = 0, elapsed = 0, swapT = 0;
@@ -410,7 +427,7 @@
     });
     var rtl = function () { return document.documentElement.getAttribute('dir') !== 'ltr'; };
     document.addEventListener('keydown', function (e) {
-      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') { return; }
+      if ((e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') || groups() < 2) { return; }
       if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || document.documentElement.classList.contains('modal-open')) { return; }
       var t = e.target;
       if (t && t.closest && t.closest('input, textarea, select, .pj-ads, .gmpr-root, .a11y-panel, .lang-switch')) { return; }
@@ -448,14 +465,14 @@
       }
       labels(); queue();
     };
-    var grid = document.querySelector('#partners .partners-grid');
+    var grid = CATS[0].card.parentElement;
     if (grid && window.MutationObserver) {
       new MutationObserver(sync).observe(grid, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['src', 'hidden'] });
     }
     buildDots(); mark(); enter(!calm());
   }
 
-  if ((IP || PT) && window.MutationObserver) {   // אחרי סגירת חלון (פרויקט / שותף) — איפוס ריחוף
+  if ((IP || GRP) && window.MutationObserver) {   // אחרי סגירת חלון (פרויקט / שותף) — איפוס ריחוף
     new MutationObserver(function () { if (!document.documentElement.classList.contains('modal-open')) { hovering = false; hoverBlock = true; } syncPaused(); })
       .observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
   }
