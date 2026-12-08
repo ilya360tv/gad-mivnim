@@ -18,7 +18,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Gveret+Levin&family=Rubik:wght@300;400;500;700;900&display=swap" rel="stylesheet">
 
   <!-- העיצוב שלנו -->
-  <link rel="stylesheet" href="css/style.css?v=20261207pj7">
+  <link rel="stylesheet" href="css/style.css?v=20261208pj">
   <link rel="stylesheet" href="css/field-select.css?v=2">
   <meta name="theme-color" content="#0b0d10">
   <link rel="icon" href="/favicon.ico" sizes="any">
@@ -134,16 +134,10 @@
   <section id="projects" class="section projects">
     <div class="container">
       <h2 class="section-eyebrow page-eyebrow reveal" data-i18n="proj_eyebrow">הפרויקטים שלנו</h2>
-      <!-- שני חצאים (כמו services.html): שמאל — נגן הפרסומות; ימין — כותרת, גלולות המגזר וגלגל הקטגוריות (js/projects-wheel.js) -->
+      <!-- שני חצאים (כמו services.html): שמאל — נגן הפרסומות; ימין — כותרת וגלגל הקטגוריות (js/projects-wheel.js) -->
       <div class="pj-stage">
         <div class="pj-right">
           <h1 class="section-title reveal reveal-d1" data-i18n="proj_h2">מהמגזר הפרטי ועד המגזר הציבורי</h1>
-          <div class="sector-tabs" role="tablist" data-i18n-aria="nav_projects" aria-label="הפרויקטים שלנו">
-            <button type="button" class="sector-tab is-active" role="tab" id="tabAll" data-sector="all" aria-selected="true" tabindex="0" data-i18n="sector_all">כל המגזרים</button>
-            <button type="button" class="sector-tab" role="tab" id="tabPrivate" data-sector="private" aria-selected="false" tabindex="-1" data-i18n="sector_private">מגזר פרטי</button>
-            <button type="button" class="sector-tab" role="tab" id="tabBizPrivate" data-sector="business-private" aria-selected="false" tabindex="-1" data-i18n="sector_biz_private">מגזר עסקי פרטי</button>
-            <button type="button" class="sector-tab" role="tab" id="tabBizPublic" data-sector="business-public" aria-selected="false" tabindex="-1" data-i18n="sector_biz_public">מגזר עסקי ציבורי</button>
-          </div>
           <div class="pj-wheel-box">
             <div class="pj-wheel" role="group" data-i18n-aria="pj_wheel" aria-label="קטגוריות הפרויקטים"></div>
           </div>
@@ -157,7 +151,7 @@
 
       <!-- התוכן המלא של הפרויקטים (טקסטים ל-SEO, נתונים וקישורים) — מוסתר חזותית; הגלגל והחלון בונים את התצוגה מאותם נתונים (js/projects-data.js) -->
       <div class="pj-legacy" inert aria-hidden="true">
-        <div class="projects-stage" role="tabpanel" aria-labelledby="tabAll">
+        <div class="projects-stage">
         <div class="marquee" role="region" data-i18n-aria="nav_projects" aria-label="הפרויקטים שלנו" hidden>
           <div class="marquee-track"></div>
         </div>
@@ -262,7 +256,6 @@
             <span class="gm-sub"></span>
           </button>
         </div>
-          <p class="projects-empty" data-i18n="proj_sector_soon" hidden>פרויקטים במגזר זה יתווספו בקרוב</p>
         </div>
       </div>
     </div>
@@ -379,8 +372,8 @@
   <script src="js/premium.js?v=20261119ps1"></script>
   <script src="js/projects-data.js?v=2"></script>
   <script src="js/cms-data.js?v=4"></script>
-  <script src="js/script.js?v=20261129c"></script>
-  <script src="js/projects-wheel.js?v=14"></script>
+  <script src="js/script.js?v=20261208pj"></script>
+  <script src="js/projects-wheel.js?v=16"></script>
   <script src="js/a11y.js?v=20261118fab1"></script>
   <script src="js/nav-3d.js?v=3"></script>
 </body>

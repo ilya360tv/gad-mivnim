@@ -6,36 +6,23 @@
 document.addEventListener('DOMContentLoaded', function () {
 
   /* ---------------------------------------------------------------
-     1) סינון פרויקטים — מגזר פרטי / עסקי / הכל
+     1) כרטיסי הפרויקטים
      --------------------------------------------------------------- */
   var projectItems  = document.querySelectorAll('#projects .projects-grid .pj-item');
 
   /* ---------------------------------------------------------------
-     1ב) פרויקטים — לשוניות מגזר (הכל / עסקי / פרטי) + פס נע אינסופי (marquee) הנגרר בעכבר ובמגע.
-         הפס נבנה מהכרטיסים הקיימים לפי שדה sector ב-js/projects-data.js;
-         בהחלפת לשונית או שפה הוא נבנה מחדש. עם prefers-reduced-motion נשארת רשת סטטית.
+     1ב) פרויקטים — פס נע אינסופי (marquee) הנגרר בעכבר ובמגע.
+         הפס נבנה מהכרטיסים הקיימים;
+         בהחלפת שפה הוא נבנה מחדש. עם prefers-reduced-motion נשארת רשת סטטית.
      --------------------------------------------------------------- */
   var projSection = document.getElementById('projects');
   var marquee = projSection ? projSection.querySelector('.marquee') : null;
   var mqTrack = marquee ? marquee.querySelector('.marquee-track') : null;
   var stage   = projSection ? projSection.querySelector('.projects-stage') : null;
-  var emptyMsg = projSection ? projSection.querySelector('.projects-empty') : null;
-  var tabs    = projSection ? Array.prototype.slice.call(projSection.querySelectorAll('.sector-tab')) : [];
   var reduceMq = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var PDATA = window.PROJECTS_DATA || {};
   var IPDATA = window.IN_PROGRESS_DATA || {};     // כרטיסי #in-progress — אותו חלון (#projModal)
-  var currentSector = 'all';
-
-  function sectorOf(el) {
-    var slug = el.getAttribute('data-client') || '';
-    return (PDATA[slug] && PDATA[slug].sector) || 'business-private';
-  }
-
   var sources = Array.prototype.slice.call(projectItems);
-
-  function matching() {
-    return sources.filter(function (c) { return currentSector === 'all' || sectorOf(c) === currentSector; });
-  }
 
   /* ----- עיגולי תוכן (.gm-item): רוחב צעד בפס נע, ו-tooltip עם הסלוגן המלא ----- */
   function gmStep(track, sample) {
@@ -219,7 +206,7 @@ document.addEventListener('DOMContentLoaded', function () {
   var mq = mqE ? mqE.state : {};
 
   function buildMarquee() {
-    var cards = matching();
+    var cards = sources;
     if (!marquee || !mqTrack || !cards.length) { return; }
     var two = !!(marquee2 && mqTrack2 && mqE2) && cards.length > 3;     // ≤3 כרטיסים: שורה אחת סטטית וממורכזת
 
@@ -279,52 +266,9 @@ document.addEventListener('DOMContentLoaded', function () {
       var im = c.querySelector('img');
       if (im && name) { im.alt = name; }
     });
-    var cards = matching();
-    var empty = !cards.length;
-    if (stage) { stage.classList.toggle('is-empty', empty); }
-    if (emptyMsg) { emptyMsg.hidden = !empty; }
-    sources.forEach(function (c) { c.classList.toggle('is-hidden', !(currentSector === 'all' || sectorOf(c) === currentSector)); });
-    if (!empty && marquee && mqTrack) { buildMarquee(); }
+    if (sources.length && marquee && mqTrack) { buildMarquee(); }
   }
   window.rebuildMarquee = function () { renderSector(); };
-
-  function selectTab(tab, focus) {
-    var sector = tab.getAttribute('data-sector');
-    tabs.forEach(function (t) {
-      var on = t === tab;
-      t.classList.toggle('is-active', on);
-      t.setAttribute('aria-selected', on ? 'true' : 'false');
-      t.setAttribute('tabindex', on ? '0' : '-1');
-    });
-    if (focus) { tab.focus(); }
-    if (sector === currentSector) { return; }
-    currentSector = sector;
-    if (stage) {
-      stage.setAttribute('aria-labelledby', tab.id);
-      stage.classList.add('is-fading');                 // דהייה החוצה, החלפה, דהייה פנימה — בלי קפיצת פריסה
-      setTimeout(function () {
-        renderSector();
-        stage.classList.remove('is-fading');
-      }, reduceMq ? 0 : 180);
-    } else {
-      renderSector();
-    }
-  }
-
-  tabs.forEach(function (tab, i) {
-    tab.addEventListener('click', function () { selectTab(tab, false); });
-    tab.addEventListener('keydown', function (e) {
-      var rtl = document.documentElement.getAttribute('dir') === 'rtl';
-      var next = -1;
-      if (e.key === 'ArrowRight') { next = rtl ? i - 1 : i + 1; }
-      else if (e.key === 'ArrowLeft') { next = rtl ? i + 1 : i - 1; }
-      else if (e.key === 'Home') { next = 0; }
-      else if (e.key === 'End') { next = tabs.length - 1; }
-      if (next < 0 || next >= tabs.length) { return; }
-      e.preventDefault();
-      selectTab(tabs[next], true);
-    });
-  });
 
   if (marquee && mqTrack && projectItems.length) {
     if ('MutationObserver' in window) {
@@ -2892,37 +2836,6 @@ document.addEventListener('DOMContentLoaded', function () {
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(gmAlignHeads);
   var alW = window.innerWidth;
   window.addEventListener('resize', function () { if (window.innerWidth !== alW) { alW = window.innerWidth; gmAlignHeads(); } });
-
-
-  /* ---------------------------------------------------------------
-     11b) #projects — לשוניות המגזר (4 גלולות) בשורה אחת, ממורכזות על ציר ה-H1 (מסך ≥769; ה-CSS ממרכז).
-          אם השורה רחבה מהמקום: מקטינים רק את הרווח בין הגלולות (עד 4px); אם עדיין לא נכנס — גלילה אופקית
-          (קלאס is-scroll). גודל, ריפוד וצבעי הגלולות לא משתנים. מובייל ≤768 — בלי שינוי.
-     --------------------------------------------------------------- */
-  var secTabs = document.querySelector('#projects .sector-tabs');
-  if (secTabs) {
-    var fitSecTabs = function () {
-      secTabs.style.removeProperty('column-gap');
-      secTabs.classList.remove('is-scroll');
-      if (window.innerWidth <= 768) { return; }
-      var n = secTabs.children.length;
-      var over = secTabs.scrollWidth - secTabs.clientWidth;
-      if (over <= 0 || n < 2) { return; }
-      var gap = parseFloat(getComputedStyle(secTabs).columnGap) || 0;
-      var next = Math.floor((gap - over / (n - 1)) * 10) / 10;
-      if (next >= 4) { secTabs.style.columnGap = next + 'px'; }
-      else { secTabs.style.columnGap = '4px'; secTabs.classList.add('is-scroll'); }
-    };
-    fitSecTabs();
-    window.addEventListener('load', fitSecTabs);
-    if (document.fonts && document.fonts.ready) { document.fonts.ready.then(fitSecTabs); }
-    var stW = window.innerWidth;
-    window.addEventListener('resize', function () { if (window.innerWidth !== stW) { stW = window.innerWidth; fitSecTabs(); } });
-    if ('MutationObserver' in window) {                                   // החלפת שפה משנה את טקסט הגלולות
-      new MutationObserver(function () { setTimeout(fitSecTabs, 30); })
-        .observe(secTabs, { childList: true, characterData: true, subtree: true });
-    }
-  }
 
 
   /* ---------------------------------------------------------------

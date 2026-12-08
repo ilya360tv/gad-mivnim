@@ -4257,27 +4257,6 @@ a.project-item:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
           mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 
-/* ----- #projects: לשוניות מגזר (עסקי / פרטי) — גלולות בסגנון תפריט הראשי ----- */
-.sector-tabs { display: flex; flex-wrap: wrap; gap: 10px; margin: 6px 0 16px; }
-.sector-tab {
-  font-family: inherit;
-  font-size: .9rem;
-  font-weight: 500;
-  line-height: 1.4;
-  min-height: 36px;
-  padding: 7px 18px;
-  color: var(--logo-g);
-  background: transparent;
-  border: 0;
-  border-radius: 999px;
-  cursor: pointer;
-  box-shadow: 0 0 0 2px rgba(22, 163, 74, .55), 0 0 16px rgba(22, 163, 74, .35);
-  transition: background .2s ease, box-shadow .2s ease, color .2s ease;
-}
-.sector-tab:hover { box-shadow: 0 0 0 2px rgba(22, 163, 74, .9), 0 0 22px rgba(22, 163, 74, .55); }
-.sector-tab.is-active { background: var(--green); color: #fff; box-shadow: 0 0 0 2px rgba(22, 163, 74, .9), 0 0 18px rgba(22, 163, 74, .45); }
-.sector-tab:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
-
 .projects-stage { min-height: 200px; transition: opacity .18s ease; }
 .projects-stage.is-fading { opacity: 0; }
 .projects-empty {
@@ -4813,11 +4792,6 @@ html.modal-open body { overflow: hidden; }
 body .badge-chip { border-color: var(--lb); color: var(--lb); background: var(--lb-bg); }
 body .badge-chip::before { background-color: var(--lb); }
 
-/* 2. לשוניות מגזר ב-#projects */
-body .sector-tab { color: var(--lb); box-shadow: 0 0 0 2px var(--lb), 0 0 16px var(--lb-glow); }
-body .sector-tab:hover { box-shadow: 0 0 0 2px var(--lb), 0 0 22px var(--lb-glow); }
-body .sector-tab.is-active { background: var(--lb); color: #0a0c0e; box-shadow: 0 0 0 2px var(--lb), 0 0 18px var(--lb-glow); }
-
 /* 3. דרושים: כרטיסים, עיגול אייקון, כפתורי "שלחו קורות חיים" */
 body .role-card { box-shadow: 0 0 0 1px rgba(56, 189, 248, .35), 0 0 22px rgba(56, 189, 248, .12), 0 14px 34px rgba(0, 0, 0, .45); }
 body .role-card:hover { box-shadow: 0 0 0 1px rgba(56, 189, 248, .8), 0 0 26px var(--lb-glow), 0 18px 40px rgba(0, 0, 0, .5); }
@@ -5022,12 +4996,6 @@ body .site-header .main-nav.is-open ul li a { color: var(--lb); }
 @media (max-width: 767.98px) {
   #about .about-text > p:not(.about-quote),
   #about .about-text .about-list li { font-size: .92rem; }
-}
-
-/* ----- #projects: 4 לשוניות מגזר — בשורה אחת בדסקטופ; במובייל 2×2 ממורכז, אותו גודל גלולה ----- */
-@media (max-width: 767.98px) {
-  .sector-tabs { justify-content: center; }
-  .sector-tab { flex: 0 0 calc(50% - 5px); padding-inline: 8px; text-align: center; }
 }
 
 /* ----- #about: שורת הסיום — GAD MIVNIM למעלה, "משנים את הדרך לבניה נכונה !" מתחת, הכל ממורכז ----- */
@@ -8018,14 +7986,6 @@ html[dir] body #main .section-eyebrow.page-eyebrow::after {
   html[dir] body #main #tenders.is-members > .container > .page-eyebrow { margin-bottom: var(--pe-top) !important; }
 }
 
-/* #projects — לשוניות המגזר: שורה אחת ממורכזת על ציר ה-H1 (מסך ≥769; מובייל — 2×2 כמו קודם).
-   אם לא נכנס: js/script.js (סעיף 11b) מקטין רק את הרווח, ובמקרה קיצון מוסיף is-scroll (גלילה אופקית). */
-@media (min-width: 769px) {
-  .sector-tabs { flex-wrap: nowrap; justify-content: center; }
-  .sector-tab { flex-shrink: 0; }
-  .sector-tabs.is-scroll { justify-content: flex-start; overflow-x: auto; padding: 18px 18px; margin-block: -12px 4px; }
-}
-
 /* ==========================================================================
    אשף ההצטרפות "קבלן בית" (js/contractor-wizard.js) + הודעות שגיאה בטפסים (js/form-errors.js)
    הכל תחת .cwz / .fe-* — לא משנה עיצוב קיים באתר
@@ -9465,7 +9425,7 @@ html.a11y-no-motion .svc-ring .svc-flow { opacity: 0 !important; }
 
 
 /* ==========================================================================
-   projects.html — שני חצאים שווים (כמו services.html): שמאל נגן הפרסומות, ימין כותרת + גלולות המגזר + גלגל קטגוריות מסתובב סביב הלוגו
+   projects.html — שני חצאים שווים (כמו services.html): שמאל נגן הפרסומות, ימין כותרת + גלגל קטגוריות מסתובב סביב הלוגו
    (js/projects-wheel.js). העיגולים והתוויות זקופים תמיד (סיבוב נגדי). לחיצה על קטגוריה — חלון זכוכית עם הפרויקטים שלה.
    ========================================================================== */
 .pj-legacy { position: absolute; width: 1000px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; pointer-events: none; }
@@ -9475,7 +9435,6 @@ html[lang][dir] body #main#main :is(#projects, #in-progress) .pj-right .section-
   font-family: 'Rubik', 'Segoe UI', Arial, sans-serif !important; font-weight: 700 !important;
   font-size: max(14.72px, 1.343vw) !important; letter-spacing: .14em !important; line-height: 1.4 !important; text-wrap: balance;
 }
-.pj-right .sector-tabs { margin: 0; justify-content: center; }
 .pj-ads { width: min(100vw - 32px, 640px); margin: 18px auto 0; aspect-ratio: 16 / 9; }
 .pj-ads[hidden] { display: none; }
 
@@ -9529,12 +9488,13 @@ html.a11y-no-motion .pj-orbit, html.a11y-no-motion .pj-in { animation: none !imp
   .pj-stage.pj-abs > .pj-right { position: absolute; justify-content: flex-start; }
   .pj-wheel-box { flex: 1 1 0; min-height: 0; }
   .pj-wheel { --spin: 60s; }
-  .pj-right .sector-tab { padding: 4px 12px; font-size: .8rem; min-height: 30px; }
-  .pj-right .sector-tabs { flex-wrap: wrap; overflow: visible; padding: 0; margin: 0; gap: 8px; }
   .pj-ads .gmpr-card.gmpr-yt[data-state="inline"] { height: 100%; }
   .pj-ads .gmpr-yt[data-state="inline"] .gmpr-player { height: 100%; aspect-ratio: auto; }
   .pj-ads .gmpr-card[data-state="inline"] .gmpr-slide video:not(.gmpr-bg),
   .pj-ads .gmpr-card[data-state="inline"] .gmpr-slide img:not(.gmpr-bg) { object-fit: cover; }
+}
+@media (min-width: 1024px) {
+  #projects .pj-wheel-box { margin-top: 18px; align-items: flex-start; }   /* 6px (רווח) + 18px = 24px מתחת לכותרת */
 }
 @media (min-width: 1280px) {
   .pj-wheel-box { margin-top: 14px; }   /* 6px (רווח) + 14px = 20px מתחת לגלולות המגזר */
