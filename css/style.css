@@ -9436,7 +9436,7 @@ body .pj-sectors .sector-tab:focus-visible { outline: 3px solid #fff; outline-of
 @media (max-width: 767.98px) { body .pj-sectors .sector-tab { flex: 0 0 calc(50% - 6px); padding-inline: 8px; text-align: center; } }
 @media (min-width: 1024px) {
   html[dir] body #main #projects .pj-sectors .pj-wheel-box { flex: none; }
-  .pj-sectors .sector-tabs { margin-top: 18px; }   /* 6px (רווח) + 18px = 24px */
+  .pj-sectors.pj-abs .sector-tabs { position: absolute; left: 0; margin: 0; }   /* מתחת לתחתית הנגן; top נקבע ב-js/projects-wheel.js */
   .pj-sectors .sector-tabs.is-tight { gap: 6px; }
   body .pj-sectors .sector-tabs.is-tight .sector-tab { font-size: .68rem; padding: 3px 7px; }
 }

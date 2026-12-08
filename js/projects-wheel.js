@@ -215,6 +215,7 @@
     var desk = !big && window.innerWidth >= 1280 && isFinite(availH);   /* in-progress: 66px / 14px / לוגו 112px */
     var d0 = big ? 84 : desk ? 66 : dSvc, f0 = big ? 15 : desk ? 14 : fsSvc, g;   // מקטינים ביחס אחיד רק אם לא נכנס
     HUBK = big ? 130 / 84 : 112 / 66;
+    if (big && secTabs) { d0 = 80; f0 = 14; HUBK = 125 / 80; }   // עם גלולות המגזר מתחת לנגן: 80px / 14px / לוגו 125px
     var fits = function (x) { return x.ww <= availW && (!isFinite(availH) || x.wh <= availH); };
     var best = null;
     (GRP ? [8, 9, 11] : [5, 7, 9]).forEach(function (em) {   // partners: שמות ארוכים — תוויות רחבות יותר, בלי "…"
@@ -379,10 +380,11 @@
       var others = Array.prototype.filter.call(right.children, function (c) { return c !== box && !c.hidden && c !== panel; });
       availH = H - others.reduce(function (s, c) { return s + c.offsetHeight; }, 0) - (others.length + 1) * gapY;
     }
-    if (secTabs) {                                              // הגלולות: 24px מתחת לתווית התחתונה; נשברו לשתי שורות — מצופפים
+    if (secTabs) {   // הגלולות: 60px מתחת לתחתית הנגן (פחות — אם אין גובה במסך); לא תופסות מקום מהגלגל. נשברו לשתי שורות — מצופפים
       secTabs.classList.remove('is-tight');
       if (secTabs.offsetHeight > 40) { secTabs.classList.add('is-tight'); }
-      availH -= 24 + secTabs.offsetHeight;
+      var under = Math.max(8, Math.min(60, window.innerHeight - (top + H) - secTabs.offsetHeight - 8));
+      secTabs.style.setProperty('top', (H + under) + 'px');
     }
     var dSvc = 0.177 * (H - (title ? title.getBoundingClientRect().height : 0) - 12);   // = עיגול החטיבה ב-services.html במסך הזה
     fitWheel(W, availH, dSvc, Math.max(11, Math.min(22, dSvc * 0.1583)));
