@@ -6,6 +6,80 @@
    3. 4 החצים (נגד כיוון השעון: תכנון → בינוי → אחזקה → שותפויות → תכנון): כל חץ מתחיל ונגמר בדיוק GAP פיקסלים
       מהעיגול ומקופסת התווית של החטיבה שלידה — אותו רווח בכל ארבעת החצים, לפי המדידה האמיתית של האלמנטים.
    ========================================================================== */
+/* ---------- החצים המעוגלים (משותף: מעגל החטיבות כאן + גלגל השירותים בעמודי החטיבה, js/projects-wheel.js) ----------
+   shapes[i] = { c: {x, y, r}, r: {l, t, r, b} } (עיגול + קופסת תווית); ang[i] = זווית מרכז העיגול על הטבעת (מעלות, y למטה),
+   בסדר שבו הזוויות יורדות (נגד כיוון השעון). כל חץ מתחיל ונגמר GAP פיקסלים מהעיגול ומהתווית.
+   Rx (לא חובה) = טבעת אליפטית; R הוא אז הרדיוס האנכי. svg = null: רק מדידה. מחזיר את אורכי החצים (0 = אין מקום). */
+(function () {
+  'use strict';
+  var GAP = 16;            // רווח מינימלי (px) בין קצה החץ לעיגול ולקופסת התווית (הדרישה: ≥ 14)
+  var HEAD = 9;            // גודל ראש החץ (px)
+  var TAIL = 5;            // הקו נעצר כך הרחק לפני הקצה, שלא יציץ מעבר לראש
+  var NS = 'http://www.w3.org/2000/svg';
+
+  // מרחק מנקודה לעיגול / למלבן (שלילי = בפנים)
+  function dCircle(x, y, c) { return Math.hypot(x - c.x, y - c.y) - c.r; }
+  function dRect(x, y, r) {
+    var dx = Math.max(r.l - x, 0, x - r.r), dy = Math.max(r.t - y, 0, y - r.b);
+    return Math.hypot(dx, dy);
+  }
+  function dShape(x, y, sh) { return Math.min(dCircle(x, y, sh.c), dRect(x, y, sh.r)); }
+
+  function mk(cls, d) {
+    var p = document.createElementNS(NS, 'path');
+    p.setAttribute('class', cls);
+    p.setAttribute('d', d);
+    p.setAttribute('pathLength', '1');
+    return p;
+  }
+  var f = function (n) { return (+n.toFixed(2)).toString(); };
+
+  window.GMSvcArcs = function (svg, shapes, cx, cy, R, ang, Rx) {
+    var n = shapes.length, A = Rx || R, lens = [];
+    var rad = function (d) { return d * Math.PI / 180; };
+    var P = function (a) { return [cx + A * Math.cos(rad(a)), cy + R * Math.sin(rad(a))]; };
+    while (svg && svg.firstChild) { svg.removeChild(svg.firstChild); }
+    for (var k = 0; k < n; k++) {
+      var from = shapes[k], to = shapes[(k + 1) % n];
+      var a0 = ang[k];
+      var span = ((a0 - ang[(k + 1) % n]) % 360 + 360) % 360 || 360;   // כל חץ משתרע עד העיגול הבא: מ-a0 יורדים span מעלות
+      var start = a0, tip = a0 - span, st = 0.1;
+      // התחלה: הנקודה הראשונה על הקשת שמרחקה מצורת המקור ≥ GAP
+      var t1 = 0;
+      while (t1 < span && dShape.apply(null, P(a0 - t1).concat([from])) < GAP) { t1 += st; }
+      start = a0 - t1;
+      // קצה (קודקוד ראש החץ): ההתקרבות מהצד השני — הנקודה האחרונה שמרחקה מצורת היעד ≥ GAP
+      var t2 = 0;
+      while (t2 < span && dShape.apply(null, P(a0 - span + t2).concat([to])) < GAP) { t2 += st; }
+      tip = a0 - span + t2;
+      // ראש החץ: הכנפיים גם הן חייבות לשמור על GAP (מקצרים את הקשת אם צריך)
+      var guard = 0, tp, tn, w1, w2;
+      do {
+        var tipP = P(tip), th = rad(tip);
+        var sp = Math.hypot(A * Math.sin(th), R * Math.cos(th));
+        tp = [A * Math.sin(th) / sp, -R * Math.cos(th) / sp];   // כיוון התנועה (זווית יורדת)
+        tn = [-tp[1], tp[0]];                                     // נורמל החוצה
+        w1 = [tipP[0] - tp[0] * HEAD + tn[0] * HEAD * .75, tipP[1] - tp[1] * HEAD + tn[1] * HEAD * .75];
+        w2 = [tipP[0] - tp[0] * HEAD - tn[0] * HEAD * .75, tipP[1] - tp[1] * HEAD - tn[1] * HEAD * .75];
+        if (dShape(w1[0], w1[1], to) >= GAP && dShape(w2[0], w2[1], to) >= GAP) { break; }
+        tip += st;                                     // מרחיקים מעט מהיעד
+      } while (++guard < 600);
+      var tipPt = P(tip);
+      var endA = tip + (TAIL / Math.hypot(A * Math.sin(rad(tip)), R * Math.cos(rad(tip)))) * 180 / Math.PI;      // הקו נגמר TAIL לפני הקודקוד
+      if (endA >= start) { lens.push(0); continue; }   // אין מקום לחץ
+      var len = 0, prev = P(start);
+      for (var q = 1; q <= 24; q++) { var cur = P(start + (endA - start) * q / 24); len += Math.hypot(cur[0] - prev[0], cur[1] - prev[1]); prev = cur; }
+      lens.push(len);
+      if (!svg) { continue; }
+      var p1 = P(start), p2 = P(endA);
+      var d = 'M' + f(p1[0]) + ' ' + f(p1[1]) + ' A' + f(A) + ' ' + f(R) + ' 0 ' + (start - endA > 180 ? 1 : 0) + ' 0 ' + f(p2[0]) + ' ' + f(p2[1]);
+      var pa = mk('svc-arc', d), pf = mk('svc-flow', d), ph = mk('svc-head', 'M' + f(w1[0]) + ' ' + f(w1[1]) + ' L' + f(tipPt[0]) + ' ' + f(tipPt[1]) + ' L' + f(w2[0]) + ' ' + f(w2[1]));
+      [pa, pf, ph].forEach(function (e) { e.style.setProperty('--i', k); e.setAttribute('data-k', k); svg.appendChild(e); });
+    }
+    return lens;
+  };
+})();
+
 (function () {
   'use strict';
   var ring = document.querySelector('.svc-ring');
@@ -14,10 +88,6 @@
   var svg = ring && ring.querySelector('.svc-arcs');
   if (!ring || !stage || !svg) { return; }
 
-  var GAP = 16;            // רווח מינימלי (px) בין קצה החץ לעיגול ולקופסת התווית (הדרישה: ≥ 14)
-  var HEAD = 9;            // גודל ראש החץ (px)
-  var TAIL = 5;            // הקו נעצר כך הרחק לפני הקצה, שלא יציץ מעבר לראש
-  var NS = 'http://www.w3.org/2000/svg';
   var wide = window.matchMedia('(min-width: 1024px)');
   var NAMES = ['n1', 'n2', 'n3', 'n4'];          // למעלה, שמאל, למטה, ימין — נגד כיוון השעון
 
@@ -86,28 +156,10 @@
   function sizeRing() { layoutDesktop(); }
   function placeAds() { /* בתוך layoutDesktop */ }
 
-  // מרחק מנקודה לעיגול / למלבן (שלילי = בפנים)
-  function dCircle(x, y, c) { return Math.hypot(x - c.x, y - c.y) - c.r; }
-  function dRect(x, y, r) {
-    var dx = Math.max(r.l - x, 0, x - r.r), dy = Math.max(r.t - y, 0, y - r.b);
-    return Math.hypot(dx, dy);
-  }
-  function dShape(x, y, sh) { return Math.min(dCircle(x, y, sh.c), dRect(x, y, sh.r)); }
-
-  function mk(cls, d) {
-    var p = document.createElementNS(NS, 'path');
-    p.setAttribute('class', cls);
-    p.setAttribute('d', d);
-    p.setAttribute('pathLength', '1');
-    return p;
-  }
-  var f = function (n) { return (+n.toFixed(2)).toString(); };
-
   function drawArcs() {
     // מודדים לפי הפריסה (offset*) ולא לפי getBoundingClientRect — כך האנימציות (הופעה, הגדלה) לא משנות את החישוב
     var S = ring.offsetWidth;
-    svg.setAttribute('viewBox', '0 0 ' + f(S) + ' ' + f(ring.offsetHeight));
-    while (svg.firstChild) { svg.removeChild(svg.firstChild); }
+    svg.setAttribute('viewBox', '0 0 ' + (+S.toFixed(2)) + ' ' + (+ring.offsetHeight.toFixed(2)));
     var shapes = NAMES.map(function (n) {
       var node = ring.querySelector('.svc-' + n);
       var circ = node.querySelector('.gm-circle'), lab = node.querySelector('.svc-name');
@@ -119,42 +171,8 @@
     // מרכז וקוטר הטבעת: דרך מרכזי העיגולים (למעלה / למטה / שמאל / ימין)
     var cx = (shapes[1].c.x + shapes[3].c.x) / 2, cy = (shapes[0].c.y + shapes[2].c.y) / 2;
     var R = (shapes[2].c.y - shapes[0].c.y) / 2;
-    var ang = [-90, 180, 90, 0];                       // זוויות המרכזים (מעלות, y למטה) — כל חץ הולך בכיוון ירידת הזווית
-    var rad = function (d) { return d * Math.PI / 180; };
-    var P = function (a) { return [cx + R * Math.cos(rad(a)), cy + R * Math.sin(rad(a))]; };
-
-    for (var k = 0; k < 4; k++) {
-      var from = shapes[k], to = shapes[(k + 1) % 4];
-      var a0 = ang[k];
-      var span = 90;                                   // כל חץ משתרע על רבע טבעת: מ-a0 יורדים 90°
-      var start = a0, tip = a0 - span, st = 0.1;
-      // התחלה: הנקודה הראשונה על הקשת שמרחקה מצורת המקור ≥ GAP
-      var t1 = 0;
-      while (t1 < span && dShape.apply(null, P(a0 - t1).concat([from])) < GAP) { t1 += st; }
-      start = a0 - t1;
-      // קצה (קודקוד ראש החץ): ההתקרבות מהצד השני — הנקודה האחרונה שמרחקה מצורת היעד ≥ GAP
-      var t2 = 0;
-      while (t2 < span && dShape.apply(null, P(a0 - span + t2).concat([to])) < GAP) { t2 += st; }
-      tip = a0 - span + t2;
-      // ראש החץ: הכנפיים גם הן חייבות לשמור על GAP (מקצרים את הקשת אם צריך)
-      var guard = 0, tp, tn, w1, w2;
-      do {
-        var tipP = P(tip), th = rad(tip);
-        tp = [Math.sin(th), -Math.cos(th)];            // כיוון התנועה (זווית יורדת)
-        tn = [Math.cos(th), Math.sin(th)];             // נורמל החוצה
-        w1 = [tipP[0] - tp[0] * HEAD + tn[0] * HEAD * .75, tipP[1] - tp[1] * HEAD + tn[1] * HEAD * .75];
-        w2 = [tipP[0] - tp[0] * HEAD - tn[0] * HEAD * .75, tipP[1] - tp[1] * HEAD - tn[1] * HEAD * .75];
-        if (dShape(w1[0], w1[1], to) >= GAP && dShape(w2[0], w2[1], to) >= GAP) { break; }
-        tip += st;                                     // מרחיקים מעט מהיעד
-      } while (++guard < 600);
-      var tipPt = P(tip);
-      var endA = tip + (TAIL / R) * 180 / Math.PI;      // הקו נגמר TAIL לפני הקודקוד
-      if (endA >= start) { continue; }                 // אין מקום לחץ (לא אמור לקרות)
-      var p1 = P(start), p2 = P(endA);
-      var d = 'M' + f(p1[0]) + ' ' + f(p1[1]) + ' A' + f(R) + ' ' + f(R) + ' 0 0 0 ' + f(p2[0]) + ' ' + f(p2[1]);
-      var pa = mk('svc-arc', d), pf = mk('svc-flow', d), ph = mk('svc-head', 'M' + f(w1[0]) + ' ' + f(w1[1]) + ' L' + f(tipPt[0]) + ' ' + f(tipPt[1]) + ' L' + f(w2[0]) + ' ' + f(w2[1]));
-      [pa, pf, ph].forEach(function (e) { e.style.setProperty('--i', k); e.setAttribute('data-k', k); svg.appendChild(e); });
-    }
+    // זוויות המרכזים (מעלות, y למטה) — כל חץ הולך בכיוון ירידת הזווית
+    window.GMSvcArcs(svg, shapes, cx, cy, R, [-90, 180, 90, 0]);
     applyActive();
   }
 

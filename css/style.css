@@ -9535,6 +9535,37 @@ html.a11y-no-motion .pj-pop { transition: none; }
 .pj-head { flex: none; display: flex; flex-direction: column; align-items: center; width: 100%; text-align: center; }
 html[dir] body #main#main#main#main#main .pj-head :is(.division-slogan, .division-extra) { margin: 2px 0 0 !important; font-size: .95rem !important; line-height: 1.35 !important; text-align: center !important; text-wrap: balance; }
 html[dir] body #main#main#main#main#main .pj-head .division-extra { font-size: .82rem !important; }
+/* טבעת קבועה + חצים ואנימציה שקטה — אותם צבעים / עובי / keyframes כמו מעגל החטיבות ב-services.html */
+.pj-stage[data-div] :is(.pj-orbit, .pj-in) { animation: none; }
+.pj-stage[data-div] .pj-node { transform: translate(var(--px, 0px), var(--py, 0px)); }   /* מקום קבוע (js/projects-wheel.js → staticRing) */
+.pj-stage[data-div] .pj-in { rotate: none; }
+.pj-stage[data-div] .svc-flow { fill: none; stroke: #bfeaff; stroke-width: 2.4; stroke-linecap: round; opacity: 0; stroke-dasharray: .2 2; stroke-dashoffset: .2; }
+.pj-stage[data-div] .svc-flow.is-hot { opacity: 1; animation: svcSweep 1.7s cubic-bezier(.45, 0, .55, 1) forwards; }
+.pj-stage[data-div] :is(.svc-arc, .svc-head) { transition: opacity .6s ease; }
+.pj-stage[data-div] :is(.svc-arc, .svc-head).is-hot { opacity: 1; }
+.pj-stage[data-div] .svc-arcs { transition: opacity .25s ease; }
+.pj-stage[data-div] .svc-arcs.is-out { opacity: 0; }
+.pj-stage[data-div] .pj-pop { position: relative; isolation: isolate; }
+.pj-stage[data-div] .pj-pop::before { content: ""; position: absolute; left: 50%; top: calc(var(--d, 60px) / 2); width: calc(var(--d, 60px) * 1.75); height: calc(var(--d, 60px) * 1.75); margin: calc(var(--d, 60px) * -.875) 0 0 calc(var(--d, 60px) * -.875); border-radius: 50%; background: radial-gradient(circle, rgba(125, 211, 252, .42) 0, rgba(56, 189, 248, .16) 42%, rgba(56, 189, 248, 0) 68%); opacity: 0; transition: opacity .7s ease; pointer-events: none; z-index: -1; }
+html[dir] body #main .pj-stage[data-div] .pj-node .gm-circle { transition: transform .18s ease, box-shadow .18s ease, background-color .18s ease, scale .7s ease; }
+html[dir] body #main .pj-stage[data-div] .pj-node.is-active .gm-circle { scale: 1.06; }
+.pj-stage[data-div] .pj-node.is-active .pj-pop::before { opacity: 1; }
+.pj-stage[data-div] .pj-node .pj-name { transition: color .7s ease; }
+.pj-stage[data-div] .pj-node.is-active .pj-name { color: #fff; }
+.pj-stage[data-div] .pj-hub::after { content: ""; position: absolute; inset: 0; border-radius: 50%; pointer-events: none; box-shadow: inset 0 0 0 3px rgba(125, 211, 252, .75), inset 0 0 22px rgba(56, 189, 248, .4); opacity: .6; animation: svcBreath 4s ease-in-out infinite; }
+.pj-wheel.is-intro .pj-hub { animation: svcLogoIn .6s ease-out backwards; }
+.pj-wheel.is-intro .pj-pop { animation: svcRise .4s ease-out backwards; animation-delay: calc(.6s + var(--i) * .15s); }
+.pj-wheel.is-intro { --arc0: max(1.5s, calc(.7s + var(--n, 4) * .15s)); }
+.pj-wheel.is-redraw { --arc0: .45s; }
+.pj-wheel:is(.is-intro, .is-redraw) .svc-arc { stroke-dasharray: 1; animation: svcDraw .5s ease-in-out backwards; animation-delay: calc(var(--arc0) + var(--i) * 1.5s / var(--n, 4)); }
+.pj-wheel:is(.is-intro, .is-redraw) .svc-head { animation: svcHeadIn .2s ease-out backwards; animation-delay: calc(var(--arc0) + var(--i) * 1.5s / var(--n, 4) + .4s); }
+.pj-wheel.is-offscreen *, .pj-wheel.is-offscreen *::before, .pj-wheel.is-offscreen *::after { animation-play-state: paused !important; }
+@media (prefers-reduced-motion: reduce) {
+  .pj-stage[data-div] .pj-wheel *, .pj-stage[data-div] .pj-wheel *::before, .pj-stage[data-div] .pj-wheel *::after { animation: none !important; transition: none !important; }
+  .pj-stage[data-div] .svc-flow { opacity: 0 !important; }
+}
+html.a11y-no-motion .pj-stage[data-div] .pj-wheel *, html.a11y-no-motion .pj-stage[data-div] .pj-wheel *::before, html.a11y-no-motion .pj-stage[data-div] .pj-wheel *::after { animation: none !important; transition: none !important; }
+html.a11y-no-motion .pj-stage[data-div] .svc-flow { opacity: 0 !important; }
 a.pj-node { text-decoration: none; }
 div.pj-node { cursor: default; }
 .pj-actions.division-actions { flex: none; flex-wrap: wrap; gap: 10px; margin: 0; }
