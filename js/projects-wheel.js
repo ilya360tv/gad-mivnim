@@ -3,7 +3,7 @@
    שמאל: נגן הפרסומות (למעלה/למטה = גלולות "מידע לאזרח ולבונה" / "שירות לקוחות", לא חוצה את מרכז העמוד).
    ימין: כותרת וגלגל של קטגוריות הפרויקטים סביב הלוגו. העיגולים והתוויות נשארים זקופים (סיבוב נגדי).
    לחיצה על קטגוריה פותחת חלון זכוכית עם הפרויקטים שלה → project.html?client=<slug>.
-   partners.html (data-pt): אותו גלגל; כל עיגול = קטגוריית שותפים, 8 בטבעת, מתחלף כל 7 שניות; לחיצה פותחת את חלון השותף.
+   partners.html (data-pt): אותו גלגל; כל עיגול = קטגוריית שותפים, 2 קבוצות שוות (עד 10 בקבוצה), מתחלף כל 7 שניות; לחיצה פותחת את חלון השותף.
    הנתונים: window.PROJECTS_DATA (שדה category) + window.PROJECT_CATEGORIES — js/projects-data.js.
    ========================================================================== */
 (function () {
@@ -15,7 +15,7 @@
   var ads = stage && stage.querySelector('.pj-ads');
   var panel = stage && stage.querySelector('.pj-panel');
   var IP = !!(stage && stage.hasAttribute('data-ip'));        // in-progress.html: כל עיגול = פרויקט בביצוע (אותו גלגל, אותם גדלים)
-  var PT = !!(stage && stage.hasAttribute('data-pt'));        // partners.html: קבוצות של 8 קטגוריות שותפים
+  var PT = !!(stage && stage.hasAttribute('data-pt'));        // partners.html: קטגוריות שותפים בקבוצות
   var MAXN = 9, moreBtn = stage && stage.querySelector('.pj-more');
   var DATA = window.PROJECTS_DATA || {}, CATS = window.PROJECT_CATEGORIES || [], CAT_OF = window.PROJECT_CATEGORY_OF || {};
   if (IP) { DATA = window.IN_PROGRESS_DATA || {}; CATS = ipList(); }
@@ -71,17 +71,24 @@
   hubImg.src = 'images/gad_mivnim_logo.svg'; hubImg.alt = 'GAD MIVNIM'; hubImg.decoding = 'async';
   hub.appendChild(hubImg);
   var orbit = el('div', 'pj-orbit');
-  var PER = 8;                                                 // partners: עיגולים בטבעת אחת (45°)
+  /* partners: חלוקה שווה ל-2 קבוצות; קבוצה שלישית רק כשיש יותר מ-10 בקבוצה (17 → 9 + 8; 21 → 7 + 7 + 7). פחות מ-6 — קבוצה אחת */
+  function groupCount(n) { return n < 6 ? 1 : Math.max(2, Math.ceil(n / 10)); }
+  function slot(i, n) {                                        // לקטגוריה ה-i: באיזו קבוצה (g), מיקום בטבעת (pos) וגודל הקבוצה (size)
+    var G = groupCount(n), base = Math.floor(n / G), extra = n % G, g = 0, start = 0, size = base + (extra ? 1 : 0);
+    while (g < G - 1 && i >= start + size) { start += size; g++; size = base + (g < extra ? 1 : 0); }
+    return { g: g, pos: i - start, size: size };
+  }
   function makeNode(c, i) {
     var b = el('button', 'pj-node' + (IP ? ' ip-node' : '')); b.type = 'button'; b.setAttribute(IP ? 'data-client' : 'data-cat', c.id);
     if (IP || PT) { b.setAttribute('aria-haspopup', 'dialog'); }
-    b.style.setProperty('--a', (PT ? 360 / PER * (i % PER) : 360 / N * i) + 'deg');
+    var at = PT ? slot(i, CATS.length) : null;
+    b.style.setProperty('--a', (PT ? 360 / at.size * at.pos : 360 / N * i) + 'deg');
     var inn = el('span', 'pj-in'), circ = el('span', 'gm-circle'), ph = PT ? ptPhoto(c) : IP ? photoOf(c.id) : catPhoto(c.id);
     if (ph.logo) { circ.classList.add('gm-logo'); }
     var img = document.createElement('img'); img.src = ph.src; img.alt = ''; img.decoding = 'async'; img.loading = PT ? 'eager' : 'lazy';
     circ.appendChild(img);
     var host = inn;
-    if (PT) { host = el('span', 'pj-pop'); host.style.setProperty('--i', i % PER); inn.appendChild(host); b.classList.add('is-away'); }
+    if (PT) { host = el('span', 'pj-pop'); host.style.setProperty('--i', at.pos); inn.appendChild(host); b.classList.add('is-away'); }
     host.appendChild(circ); host.appendChild(el('span', 'pj-name'));
     b.appendChild(inn); orbit.appendChild(b);
     return b;
@@ -156,11 +163,12 @@
   /* ---------- גודל הגלגל: הכי גדול שנכנס, בלי חפיפה בין עיגולים / תוויות / הלוגו בכל זווית ---------- */
   /* גודל העיגולים = גודל עיגולי החטיבות ב-services.html באותו מסך (dSvc; התווית fsSvc). אם 9 עיגולים עם תוויות לא נכנסים בשטח שנשאר
      בלי חפיפה (בשום זווית סיבוב) — מקטינים רק את העיגול (בחיפוש בינארי); הלוגו = 1.6 × עיגול; כל 9 מרווחים בדיוק 40° על טבעת אחת. */
-  var NM = PT ? 8 : 9;   // partners: 8 מקומות; אחרת הגיאומטריה תמיד של 9 מקומות (גם כשיש פחות פרויקטים) — כך העיגולים, התוויות והטבעת זהים ל-projects.html
+  var NM = 9;            // הגיאומטריה תמיד של 9 מקומות (גם כשיש פחות פרויקטים) — כך העיגולים, התוויות והטבעת זהים ל-projects.html
   var HUBK = 112 / 66;   // לוגו / עיגול קטגוריה (in-progress ומובייל); בדסקטופ של projects.html: 130 / 84
   /* גודל הבסיס = גודל עיגולי החטיבות / הלוגו ב-services.html (dSvc). אם הגלגל (עיגולים + תוויות, בכל זווית סיבוב) לא נכנס בקופסה —
      מקטינים את הכל ביחד (עיגול, לוגו, תווית, רדיוס) ביחס אחיד k עד שנכנס. 9 עיגולים במרווחי 40° בדיוק על טבעת אחת. */
   function measureAt(k, base) {
+    if (PT) { NM = slot(0, CATS.length).size; }   // partners: הטבעת לפי הקבוצה הגדולה — אותו גודל לכל הקבוצות
     var d = base.d * k, fs = base.fs * k, gap = base.gap * k;
     wheel.style.setProperty('--d', d + 'px'); wheel.style.setProperty('--fs', fs + 'px'); wheel.style.setProperty('--tg', gap + 'px'); wheel.style.setProperty('--lwem', base.em);
     var mx = function (p) { return Math.max.apply(null, nodes.map(function (b) { return b.querySelector('.pj-name'); }).concat(ghosts).map(function (n) { return n[p]; })); };
@@ -356,14 +364,14 @@
     }
   }
 
-  /* ---------- partners: קבוצות של 8 — החלפה כל 7 שניות, חצים / נקודות / מונה, החלקה במגע ומקלדת ---------- */
+  /* ---------- partners: קבוצות — החלפה כל 7 שניות, חצים / נקודות / מונה, החלקה במגע ומקלדת ---------- */
   if (PT) {
     var ctrls = right.querySelector('.pj-groups'), dots = ctrls.querySelector('.pj-dots'), count = ctrls.querySelector('.pj-count');
     var EVERY = 7000, STEP = 55, OUT = 260;
     var group = 0, elapsed = 0, swapT = 0;
-    var groups = function () { return Math.ceil(nodes.length / PER); };
+    var groups = function () { return groupCount(nodes.length); };
     var calm = function () { return mqReduce.matches || document.documentElement.classList.contains('a11y-no-motion'); };
-    var inGroup = function (i) { return Math.floor(i / PER) === group; };
+    var inGroup = function (i) { return slot(i, nodes.length).g === group; };
     var mark = function () {
       Array.prototype.forEach.call(dots.children, function (d, i) { d.classList.toggle('is-on', i === group); d.setAttribute('aria-current', i === group ? 'true' : 'false'); });
       count.textContent = (group + 1) + ' / ' + groups();
