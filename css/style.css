@@ -9644,3 +9644,19 @@ html.a11y-no-motion .svc-ring .svc-head.is-hot, html.a11y-no-motion .pj-stage[da
   .sd-ads .gmpr-card[data-state="inline"] .gmpr-slide video:not(.gmpr-bg),
   .sd-ads .gmpr-card[data-state="inline"] .gmpr-slide img:not(.gmpr-bg) { object-fit: cover; }
 }
+
+/* עמודי עמודת הניווט השמאלית, חצי ימני צר (html.sd-split מוגדר ע"י js/side-split.js): הפסים הנעים מוחלפים בגרסה הסטטית
+   (אותה גרסה של "עצירת אנימציות"), כדי שדבר לא ייחתך — כרטיסים / תמונות עוברים לשורות נוספות, והכותרת בשורה אחת מלאה */
+/* לא display:none — מנועי הפסים מודדים רוחב ומשכפלים עד שהוא מלא; ברוחב 0 הם היו נתקעים. מסתירים בלי להקטין את הרוחב */
+html.sd-split #info .info-mq,
+html.sd-split #info .ic-marquee.is-on,
+html.sd-split #gallery .gal-marquee.is-on,
+html.sd-split #podcast .pod-marquee.is-on { position: absolute !important; left: 0; right: 0; width: auto; max-height: 0 !important; margin: 0 !important; padding: 0 !important; overflow: hidden !important; visibility: hidden !important; pointer-events: none; }
+html.sd-split #info .info-mq__src { position: static !important; width: auto; height: auto; overflow: visible; clip: auto; clip-path: none; white-space: inherit; }
+html.sd-split #info .info-title { overflow: visible; text-align: center; }
+html.sd-split #info .info-cards.is-replaced,
+html.sd-split #podcast .pod-eps.is-replaced { display: flex; }
+html.sd-split[dir] body #main#main#main #gallery .gm-row.is-replaced { display: flex !important; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: var(--gm-gap) !important; width: 100%; max-width: none !important; margin: 12px auto 0 !important; padding: 12px 0; }
+html.sd-split #info .info-cards { --ic-w: calc((100cqw - 2 * var(--ic-gap) - .1px) / 3); }
+html.sd-split #info .info-mq__src { white-space: nowrap; }
+html.sd-split #careers .careers-row { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 14px; overflow: visible; }
