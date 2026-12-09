@@ -9633,3 +9633,14 @@ div.pj-node { cursor: default; }
 }
 @media (prefers-reduced-motion: reduce) { .svc-ring .svc-head.is-hot, .pj-stage[data-div] .svc-head.is-hot { animation: none; } }
 html.a11y-no-motion .svc-ring .svc-head.is-hot, html.a11y-no-motion .pj-stage[data-div] .svc-head.is-hot { animation: none; }
+
+/* עמודי עמודת הניווט השמאלית — נגן הפרסומות מימין (js/side-split.js); אותם כללי נגן inline כמו .svc-ads / .pj-ads */
+.sd-ads { width: min(100vw - 32px, 640px); margin: 18px auto 0; aspect-ratio: 16 / 9; }
+.sd-ads[hidden] { display: none; }
+@media (min-width: 1280px) {
+  .sd-ads.sd-fixed { position: fixed; z-index: 3; margin: 0; aspect-ratio: auto; }
+  .sd-ads .gmpr-card.gmpr-yt[data-state="inline"] { height: 100%; }
+  .sd-ads .gmpr-yt[data-state="inline"] .gmpr-player { height: 100%; aspect-ratio: auto; }
+  .sd-ads .gmpr-card[data-state="inline"] .gmpr-slide video:not(.gmpr-bg),
+  .sd-ads .gmpr-card[data-state="inline"] .gmpr-slide img:not(.gmpr-bg) { object-fit: cover; }
+}
