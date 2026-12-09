@@ -188,6 +188,7 @@
   /* גודל העיגולים = גודל עיגולי החטיבות ב-services.html באותו מסך (dSvc; התווית fsSvc). אם 9 עיגולים עם תוויות לא נכנסים בשטח שנשאר
      בלי חפיפה (בשום זווית סיבוב) — מקטינים רק את העיגול (בחיפוש בינארי); הלוגו = 1.6 × עיגול; כל 9 מרווחים בדיוק 40° על טבעת אחת. */
   var NM = 9;            // הגיאומטריה תמיד של 9 מקומות (גם כשיש פחות פרויקטים) — כך העיגולים, התוויות והטבעת זהים ל-projects.html
+  var HUBFIX = 0;        // עמודי חטיבה (דסקטופ): הלוגו קבוע (130px) — רק העיגולים והתוויות מתכווצים אם צריך
   var HUBK = 112 / 66;   // לוגו / עיגול קטגוריה (in-progress ומובייל); בדסקטופ של projects.html: 130 / 84
   /* גודל הבסיס = גודל עיגולי החטיבות / הלוגו ב-services.html (dSvc). אם הגלגל (עיגולים + תוויות, בכל זווית סיבוב) לא נכנס בקופסה —
      מקטינים את הכל ביחד (עיגול, לוגו, תווית, רדיוס) ביחס אחיד k עד שנכנס. 9 עיגולים במרווחי 40° בדיוק על טבעת אחת. */
@@ -196,7 +197,7 @@
     var d = base.d * k, fs = base.fs * k, gap = base.gap * k;
     wheel.style.setProperty('--d', d + 'px'); wheel.style.setProperty('--fs', fs + 'px'); wheel.style.setProperty('--tg', gap + 'px'); wheel.style.setProperty('--lwem', base.em);
     var mx = function (p) { return Math.max.apply(null, nodes.map(function (b) { return b.querySelector('.pj-name'); }).concat(ghosts).map(function (n) { return n[p]; })); };
-    var lw = mx('offsetWidth'), lh = mx('offsetHeight'), pad = 6 * k, hub = d * HUBK;
+    var lw = mx('offsetWidth'), lh = mx('offsetHeight'), pad = 6 * k, hub = HUBFIX || d * HUBK;
     var below = d / 2 + gap + lh, corner = Math.sqrt(Math.max(d, lw) * Math.max(d, lw) / 4 + below * below);
     var R = Math.max(chordNeeded(d, gap, lw, lh, pad) / (2 * Math.sin(Math.PI / NM)), hub / 2 + corner + 8 * k);
     var x0 = 0, x1 = 0, y0 = 0, y1 = 0;   // גבולות כל העיגולים והתוויות על פני סיבוב שלם
@@ -213,23 +214,48 @@
   /* עמוד חטיבה: הרדיוס הקטן ביותר (בקפיצות של 2px) שבו אף עיגול / תווית לא נוגע בלוגו או בשכנים (רווח SEP), ושהגלגל נכנס ב-availW × availH; null = לא נכנס */
   function dRect(x, y, r) { return Math.hypot(Math.max(r.l - x, 0, x - r.r), Math.max(r.t - y, 0, y - r.b)); }
   function staticMin(k, base, availW, availH) {
-    var m = measureAt(k, base), gap = base.gap * k, d = m.d, hubR = m.hub / 2, SEP = 10, lists = groupLists();
-    for (var R = hubR + d / 2 + SEP; R < 2000; R += 2) {
-      var c = ringAt(d, gap, m.hub, R, R), ok = true;
-      if (c.ww > availW || c.wh > availH) { return null; }       // הגדלת הרדיוס רק מגדילה את הגלגל
+    var m = measureAt(k, base), gap = base.gap * k, d = m.d, hubR = m.hub / 2, rr = d / 2 * 1.06, lists = groupLists();
+    var SEP = 10, LOGO = 10, ARW = 14, GAPA = 16;                // רווחים: בין עיגולים / מהלוגו / בין חץ לתווית / בין חץ לעיגול (כמו GAP ב-GMSvcArcs)
+    var sz = lists.map(function (l) { return l.map(function (b) { var n = b.querySelector('.pj-name'); return { w: n.offsetWidth, h: n.offsetHeight }; }); });
+    var valid = function (R) {                                   // מחזיר מערך E (הרחקת תחילת/סוף החץ מהעיגול, לכל קבוצה) או null
+      var good = true, Es = [];
       lists.forEach(function (list, gi) {
-        var it = list.map(function (b, i) {
-          var a = c.angs[gi][i] * Math.PI / 180, x = R * Math.sin(a), y = -R * Math.cos(a), n = b.querySelector('.pj-name'), t = y + d / 2 + gap, w = n.offsetWidth;
-          return { x: x, y: y, r: { l: x - w / 2, t: t, r: x + w / 2, b: t + n.offsetHeight } };
+        var n = list.length, step = 2 * Math.PI / n, P = list.map(function (b, i) {
+          var a = -step * i, x = R * Math.sin(a), y = -R * Math.cos(a), t = y + d / 2 + gap, w = sz[gi][i].w;
+          return { x: x, y: y, r: { l: x - w / 2, t: t, r: x + w / 2, b: t + sz[gi][i].h } };
         });
-        it.forEach(function (p, i) {
-          if (Math.hypot(p.x, p.y) < hubR + d / 2 + SEP || dRect(0, 0, p.r) < hubR + SEP) { ok = false; }
-          it.forEach(function (q, j) { if (i !== j && (Math.hypot(p.x - q.x, p.y - q.y) < d + SEP || dRect(q.x, q.y, p.r) < d / 2 + SEP)) { ok = false; } });
+        P.forEach(function (p, i) {
+          if (Math.hypot(p.x, p.y) - hubR - d / 2 < LOGO || dRect(0, 0, p.r) - hubR < LOGO) { good = false; }
+          P.forEach(function (q, j) {
+            if (i === j) { return; }
+            if (Math.hypot(p.x - q.x, p.y - q.y) < d + SEP || dRect(q.x, q.y, p.r) < d / 2 + SEP) { good = false; }
+            if (p.r.l < q.r.r + 4 && q.r.l < p.r.r + 4 && p.r.t < q.r.b + 4 && q.r.t < p.r.b + 4) { good = false; }
+          });
         });
+        if (!good) { return; }
+        if (n < 2) { Es.push(0); return; }
+        for (var E = 0; E <= 80; E += 2) {                       // הרחקה אחידה לכל החצים בקבוצה, עד שאף חץ לא נוגע בתווית
+          var del = 2 * Math.asin(Math.min(1, (rr + E + GAPA) / (2 * R))), clear = (step - 2 * del) * R >= 40;
+          for (var i = 0; clear && i < n; i++) {
+            for (var t = 0; clear && t <= 24; t++) {
+              var a = -step * i - del - (step - 2 * del) * t / 24, x = R * Math.sin(a), y = -R * Math.cos(a);
+              for (var j = 0; j < n; j++) { if (dRect(x, y, P[j].r) < ARW) { clear = false; break; } }
+            }
+          }
+          if (clear) { Es.push(E); return; }
+        }
+        good = false;
       });
-      if (ok) { return { R: R }; }
+      return good ? Es : null;
+    };
+    var best = null;
+    for (var R = hubR + d / 2 + LOGO; R < 2000; R += 2) {
+      var c = ringAt(d, gap, m.hub, R, R);
+      if (c.ww > availW || c.wh > availH) { break; }
+      var Es = valid(R);
+      if (Es) { best = { R: R, E: Es }; }
     }
-    return null;
+    return best;
   }
   function staticBest(d0, f0, availW, availH) {
     var best = null;
@@ -240,7 +266,7 @@
         if (!r) { return; }
         for (var i = 0; i < 14; i++) { var mid = (lo + hi) / 2, rm = staticMin(mid, base, availW, availH); if (rm) { lo = mid; r = rm; } else { hi = mid; } }
       }
-      if (!best || lo > best.lo + 0.002) { best = { lo: lo, base: base, R: r.R }; }
+      if (!best || lo > best.lo + 0.002) { best = { lo: lo, base: base, R: r.R, E: r.E }; }
     });
     return best;
   }
@@ -249,7 +275,8 @@
     var desk = !big && window.innerWidth >= 1280 && isFinite(availH);   /* in-progress: 66px / 14px / לוגו 112px */
     var d0 = big ? 84 : desk ? 66 : dSvc, f0 = big ? 15 : desk ? 14 : fsSvc, g;   // מקטינים ביחס אחיד רק אם לא נכנס
     HUBK = big ? 130 / 84 : 112 / 66;
-    if (big && DIV) { d0 = 92; f0 = 15; HUBK = 130 / 92; }       /* עמודי חטיבה (דסקטופ): עיגול 92px / תווית 15px / לוגו 130px */
+    HUBFIX = 0;
+    if (big && DIV) { d0 = 92; f0 = 15; HUBK = 130 / 92; HUBFIX = 130; }       /* עמודי חטיבה (דסקטופ): עיגול 92px / תווית 15px / לוגו 130px */
     if (big && secTabs) { d0 = 80; f0 = 14; HUBK = 125 / 80; }   // עם גלולות המגזר מתחת לנגן: 80px / 14px / לוגו 125px
     var fits = function (x) { return x.ww <= availW && (!isFinite(availH) || x.wh <= availH); };
     var best = null;
@@ -260,11 +287,11 @@
     });
     var lo = best.lo;
     g = measureAt(lo, best.base);
-    if (DIV && isFinite(availH)) {                               // טבעת קבועה (לא מסתובבת): הגדול ביותר שנכנס, לפי הגיאומטריה הקבועה
+    if (DIV) {                                                   // טבעת קבועה (לא מסתובבת): הגדול ביותר שנכנס, לפי הגיאומטריה הקבועה
       var sb = staticBest(d0, f0, availW, availH);
-      if (sb) { lo = sb.lo; g = measureAt(lo, sb.base); g.R = sb.R; }
+      if (sb) { lo = sb.lo; g = measureAt(lo, sb.base); g.R = sb.R; g.E = sb.E; }
     }
-    if (DIV) { g = staticRing(g, availW, availH); }
+    if (DIV) { g = staticRing(g); }
     wheel.style.setProperty('--ratio', 1);
     wheel.style.setProperty('--R', g.R + 'px');
     wheel.style.setProperty('--ww', g.ww + 'px');
@@ -285,10 +312,9 @@
   // אותם גדלים (עיגול / תווית / לוגו); הטבעת לא מסתובבת, אז נמדד המצב הקבוע. עגולה כשיש מקום לכל החצים,
   // ואם לא (7 שירותים) — הופכת לאליפסה עדינה (דסקטופ: לרוחב; מובייל: לגובה), והעיגולים במרווחי קשת שווים.
   var MINARC = 26;                                           // אורך מינימלי (px) לחץ שנראה כמו חץ
-  function ringAngles(n, A, B) {                             // זוויות (מעלות מלמעלה, נגד כיוון השעון) במרווחי קשת שווים
-    var a0 = n === 2 ? 90 : 0, steps = 1440, cum = [0], s = 0, out = [], i, p;
-    for (i = 0; i < steps; i++) { var t = (a0 - (i + 0.5) * 360 / steps) * Math.PI / 180; s += Math.hypot(A * Math.cos(t), B * Math.sin(t)); cum.push(s); }
-    for (p = 0, i = 0; p < n; p++) { while (cum[i] < s * p / n - 1e-6) { i++; } out.push(a0 - i * 360 / steps); }
+  function ringAngles(n) {                                   // זוויות (מעלות מלמעלה, נגד כיוון השעון): הראשון ב-12, צעד 360/n — מעגל מושלם
+    var out = [];
+    for (var i = 0; i < n; i++) { out.push(-360 / n * i); }
     return out;
   }
   function groupLists() {
@@ -296,11 +322,10 @@
     nodes.forEach(function (b, i) { var g = slot(i, nodes.length).g; (out[g] = out[g] || []).push(b); });
     return out;
   }
-  function shapesOf(list, angs, g) {
+  function shapesOf(list, angs, g, E) {                           // החצים נגזרים מהעיגולים בלבד (סימטריה מלאה); התוויות נבדקות ב-staticMin
     return list.map(function (b, i) {
-      var n = b.querySelector('.pj-name'), a = angs[i] * Math.PI / 180, x = g.ww / 2 + g.Rx * Math.sin(a), y = g.cy - g.R * Math.cos(a);
-      var t = y + g.d / 2 + g.gap, w = n.offsetWidth;
-      return { c: { x: x, y: y, r: g.d / 2 * 1.06 }, r: { l: x - w / 2, t: t, r: x + w / 2, b: t + n.offsetHeight } };
+      var a = angs[i] * Math.PI / 180, x = g.ww / 2 + g.Rx * Math.sin(a), y = g.cy - g.R * Math.cos(a);
+      return { c: { x: x, y: y, r: g.d / 2 * 1.06 + (E || 0) }, r: { l: -1e6, t: -1e6, r: -1e6 + 1, b: -1e6 + 1 } };
     });
   }
   function ringAt(d, gap, hub, A, B) {
@@ -314,29 +339,15 @@
     });
     return { d: d, R: B, Rx: A, hub: hub, ww: 2 * x + 2, wh: y1 - y0 + 2, cy: -y0 + 1, gap: gap, angs: angs };
   }
-  function staticRing(g, availW, availH) {
-    var d = g.d, gap = parseFloat(wheel.style.getPropertyValue('--tg')) || 4;
-    var R = Math.max(g.R, d * (slot(0, CATS.length).size <= 4 ? 2.3 : 3)), s = ringAt(d, gap, g.hub, R, R);
-    while (R > g.R && (s.ww > availW || (isFinite(availH) && s.wh > availH))) { R = Math.max(g.R, R - 2); s = ringAt(d, gap, g.hub, R, R); }
-    var best = null, bestMin = -1;
-    for (var e = 1; e <= 2.001 && window.GMSvcArcs; e += 0.05) {
-      var tall = !isFinite(availH), A = tall ? R : R * e, B = tall ? R * e : R, c = ringAt(d, gap, g.hub, A, B);
-      while (!tall && c.wh > availH && B > R * 0.85) { B -= 1; c = ringAt(d, gap, g.hub, A, B); }
-      while (tall && c.ww > availW && A > R * 0.85) { A -= 1; c = ringAt(d, gap, g.hub, A, B); }
-      if (e > 1 && (c.ww > availW || (!tall && c.wh > availH))) { break; }
-      var min = Math.min.apply(null, groupLists().map(function (list, k) {
-        return Math.min.apply(null, window.GMSvcArcs(null, shapesOf(list, c.angs[k], c), c.ww / 2, c.cy, c.R, c.angs[k].map(function (a) { return a - 90; }), c.Rx));
-      }));
-      if (min > bestMin + 0.5) { best = c; bestMin = min; }
-      if (min >= MINARC) { break; }
-    }
-    best = best || s;
+  function staticRing(g) {                                   // מעגל מושלם: R מ-staticBest; כל מרכזי העיגולים על מעגל אחד סביב מרכז הלוגו
+    var gap = parseFloat(wheel.style.getPropertyValue('--tg')) || 4, R = g.R, best = ringAt(g.d, gap, g.hub, R, R);
+    best.E = g.E || [];
     groupLists().forEach(function (list, k) {
       list.forEach(function (b, i) {
         var a = best.angs[k][i] * Math.PI / 180;
         b.gmAng = best.angs[k][i];
-        b.style.setProperty('--px', (best.Rx * Math.sin(a)).toFixed(2) + 'px');
-        b.style.setProperty('--py', (-best.R * Math.cos(a)).toFixed(2) + 'px');
+        b.style.setProperty('--px', (R * Math.sin(a)).toFixed(2) + 'px');
+        b.style.setProperty('--py', (-R * Math.cos(a)).toFixed(2) + 'px');
       });
     });
     return best;
@@ -344,7 +355,7 @@
   function drawArcs() {
     if (!DIV || !geo || !window.GMSvcArcs) { return; }
     var list = groupLists()[shown] || [];
-    var angs = list.map(function (b) { return b.gmAng; }), shapes = shapesOf(list, angs, geo);
+    var angs = list.map(function (b) { return b.gmAng; }), shapes = shapesOf(list, angs, geo, (geo.E || [])[shown]);
     var key = JSON.stringify([geo.ww, geo.wh, geo.R, geo.Rx, shapes]);
     if (key === arcKey) { return; }                             // אותה גיאומטריה — לא בונים מחדש (שלא יקטע אנימציה)
     arcKey = key;
