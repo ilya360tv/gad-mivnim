@@ -9588,3 +9588,12 @@ div.pj-node { cursor: default; }
   .pj-actions .btn { box-sizing: border-box; height: 38px; min-height: 38px; padding: 0 clamp(10px, .9vw, 18px); font-size: clamp(.7rem, .46rem + .38vw, .9rem); font-weight: 500; line-height: 1; border-radius: 999px; }
 }
 @media (max-width: 1023px) { .pj-actions.division-actions { margin-top: 6px; } }
+
+/* עמודי חטיבה — כותרת בשורה אחת ("שם החטיבה – סלוגן"), הכפתורים מתחת לנגן (js/projects-wheel.js), גלגל מוגדל */
+@media (min-width: 1024px) {
+  .pj-stage[data-div] .pj-head { flex-direction: row; flex-wrap: wrap; justify-content: center; align-items: baseline; column-gap: .4em; }
+  .pj-stage[data-div] .pj-head > :is(.section-title, .division-slogan) { flex: none; width: auto !important; white-space: nowrap; }
+  html[dir] body #main#main#main#main#main .pj-stage[data-div] .pj-head .division-slogan::before { content: "\2013\00a0"; }
+  .pj-stage[data-div] .pj-head > .division-extra { flex: 0 0 100%; }
+  .pj-stage.pj-abs > .pj-actions { position: absolute; margin: 0; justify-content: center; }
+}
