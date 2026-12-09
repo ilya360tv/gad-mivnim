@@ -113,7 +113,7 @@
     ring.style.removeProperty('--s'); resetSpread();
     stage.classList.remove('svc-abs');
     [ads, right].forEach(function (e) { if (e) { ['left', 'top', 'width', 'height'].forEach(function (p) { e.style.removeProperty(p); }); } });
-    if (title) { title.style.removeProperty('font-size'); title.style.removeProperty('width'); }
+    if (title) { ['font-size', 'width', 'translate', 'height', 'line-height'].forEach(function (p) { title.style.removeProperty(p); }); }
     if (!wide.matches || !ads || ads.hidden || !right) { return; }
     var a = document.querySelector('nav a[href="info.html"]');
     var b = document.querySelector('nav a[href="contact.html"]');
@@ -153,9 +153,31 @@
       ring.style.setProperty('--s', s.toFixed(1) + 'px');
     }
     spreadRing(right, title);
+    placeTitle(title);
   }
   // הגדלת רדיוס הטבעת (בלי לשנות עיגול / תווית / לוגו): כל עיגול וכל תווית ≥ HUBGAP פיקסלים מטבעת הלוגו.
   // הטבעת גדלה כלפי מטה עד 30px מעל פס הגלולות הנע; אם אין מקום — העמודה (והכותרת) עולות עד 16px מתחת לגלולת "השירותים שלנו".
+  // הכותרת h2 (שורה אחת): מרכזה האנכי = מרכז הגלולה "השירותים שלנו"; מרכזה האופקי = מרכז העיגול העליון של הטבעת.
+  // ההזזה ב-translate (לא משנה את הפריסה — הטבעת נשארת במקומה). אם היא נוגעת (רווח < 16px) בגלולה / בלוגו / בגלולות הניווט — מקטינים רק את הגופן.
+  var TGAP = 16;
+  function placeTitle(title) {
+    var eb = document.querySelector('#services .page-eyebrow'), n1 = ring.querySelector('.svc-n1');
+    if (!title || !eb || !n1) { return; }
+    var h = title.getBoundingClientRect().height;
+    title.style.setProperty('height', h + 'px'); title.style.setProperty('width', 'max-content');
+    var pr = eb.getBoundingClientRect(), cyT = (pr.top + pr.bottom) / 2, cxT = ring.getBoundingClientRect().left + n1.offsetLeft;
+    var obs = [eb, document.querySelector('.site-header .logo'), document.querySelector('.site-header .lang-switch')].concat([].slice.call(document.querySelectorAll('.main-nav a')))
+      .filter(Boolean).map(function (e) { return e.getBoundingClientRect(); })
+      .filter(function (o) { return o.width && o.bottom > cyT - h / 2 - TGAP && o.top < cyT + h / 2 + TGAP; });
+    var lo = -1e9, hi = 1e9;
+    obs.forEach(function (o) { if ((o.left + o.right) / 2 < cxT) { lo = Math.max(lo, o.right + TGAP); } else { hi = Math.min(hi, o.left - TGAP); } });
+    var half = Math.min(cxT - lo, hi - cxT), fs = parseFloat(getComputedStyle(title).fontSize);
+    for (var i = 0; i < 120 && title.getBoundingClientRect().width / 2 > half && fs > 9; i++) {
+      fs -= 0.25; title.style.setProperty('font-size', fs + 'px', 'important'); title.style.setProperty('line-height', h + 'px', 'important');
+    }
+    var r = title.getBoundingClientRect();
+    title.style.setProperty('translate', (cxT - (r.left + r.right) / 2) + 'px ' + (cyT - (r.top + r.bottom) / 2) + 'px');
+  }
   var HUBGAP = 22;   // הדרישה ≥ 20; 2px מרווח ביטחון לעיגול (גם כשהוא מוגדל 6% בריחוף) ולעיגול מדידה
   function resetSpread() {
     ring.style.removeProperty('height');
@@ -294,7 +316,8 @@
   var lastKey = '';
   function watch(until) {
     var pa = document.querySelector('nav a[href="info.html"]'), pb = document.querySelector('nav a[href="contact.html"]');
-    var key = [stage.getBoundingClientRect().top, pa && pa.getBoundingClientRect().top, pb && pb.getBoundingClientRect().bottom].map(function (n) { return Math.round((n || 0) * 10); }).join('|');
+    var tt = document.querySelector('.svc-right .section-title'), eb0 = document.querySelector('#services .page-eyebrow');
+    var key = [stage.getBoundingClientRect().top, pa && pa.getBoundingClientRect().top, pb && pb.getBoundingClientRect().bottom, eb0 && eb0.getBoundingClientRect().top, tt && tt.getBoundingClientRect().top].map(function (n) { return Math.round((n || 0) * 10); }).join('|');
     if (key !== lastKey) { lastKey = key; queue(); }
     if (performance.now() < until) { requestAnimationFrame(function () { watch(until); }); }
   }
