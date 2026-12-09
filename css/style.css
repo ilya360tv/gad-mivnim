@@ -9668,7 +9668,7 @@ html.sd-split #careers .careers-row { grid-template-columns: repeat(auto-fill, m
 :root {
   --wheel-k: 1;   /* מקדם הקטנה (JS, לפי גודל הקופסה האמיתית; מינימום .875) */
   --wheel-circle: calc(96px * var(--wheel-k));
-  --wheel-logo: calc(150px * var(--wheel-k));
+  --wheel-logo: calc(135px * var(--wheel-k));
   --wheel-label: calc(15px * var(--wheel-k));
   --wheel-r: 0px;   /* 0 = הרדיוס התקין הקטן ביותר; מוגדר למטה לדסקטופ */
 }
