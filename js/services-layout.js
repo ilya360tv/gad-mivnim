@@ -267,19 +267,20 @@
     document.body.removeChild(pr);
     return out;
   }
+  var svcGapA = 18;
   function wheelPlace() {
     ring.classList.add('svc-wheel');
     var pills = document.querySelector('.svc-pills');
     if (pills) { pills.style.removeProperty('translate'); }
     ring.style.setProperty('width', ring.parentNode.clientWidth + 'px');   // התוויות מחוץ לטבעת — הקופסה ברוחב כל העמודה הימנית
-    var KMIN = 0.875;
+    var KMIN = 0.7;
     for (var K = 1; ; K = Math.max(KMIN, K - 0.01)) {   // לא נכנס בקופסה — מקטינים יחד עיגול / לוגו / תווית / R (לא מתחת ל-.875)
     document.documentElement.style.setProperty('--wheel-k', K);
-    var V = wheelVars(), d = V.circle, hr = V.logo / 2, cx = ring.offsetWidth / 2, dirs = [[0, -1], [-1, 0], [0, 1], [1, 0]], GAPARR = 18, ARW = 14, lg = Math.max(3, d * 0.075);
+    var V = wheelVars(), d = V.circle, hr = V.logo / 2, cx = ring.offsetWidth / 2, dirs = [[0, -1], [-1, 0], [0, 1], [1, 0]], GAPARR = 18, ARW = 14, lg = 6;
     // תוויות רדיאליות: מחוץ לטבעת — מעל העיגול העליון, מתחת לתחתון, ומשמאל / מימין לצדדים (רחוק מהחצים שצמודים לטבעת)
     var info = NAMES.map(function (n, i) {
       var nd = ring.querySelector('.svc-' + n), lab = nd.querySelector('.svc-name'), w = lab.offsetWidth, h = lab.offsetHeight;
-      var lx = dirs[i][0] * (d / 2 + lg + w / 2), ly = dirs[i][1] * (d / 2 + lg + h / 2);
+      var lx = 0, ly = -(d / 2 + lg + h / 2);   // התווית תמיד מעל העיגול, ממורכזת, 6px מעל הקצה
       lab.style.setProperty('--lx', lx + 'px'); lab.style.setProperty('--ly', ly + 'px');
       return { nd: nd, w: w, h: h, lx: lx, ly: ly };
     });
@@ -287,26 +288,40 @@
     var ok = function (R) {
       if (R - hr - d / 2 < HUBGAP) { return false; }
       var rects = info.map(function (it, i) { var x = dirs[i][0] * R + it.lx, y = dirs[i][1] * R + it.ly; return { l: x - it.w / 2, t: y - it.h / 2, r: x + it.w / 2, b: y + it.h / 2 }; });
-      var g = window.GMUniformArrows(null, 0, 0, R, [-90, 180, 90, 0], { r: d / 2, gap: GAPARR });
-      if (!(g.endA < g.start)) { return false; }
-      for (var k = 0; k < 4; k++) {
-        for (var t = 0; t <= 40; t++) {
-          var a = (g.start + (g.endA - g.start) * t / 40 + k * 90) * Math.PI / 180, x = R * Math.cos(a), y = R * Math.sin(a);
-          for (var q = 0; q < 4; q++) { if (rectD(x, y, rects[q]) < ARW) { return false; } }
+      for (var i = 0; i < 4; i++) {                                 // תווית: ≥ 10 מהלוגו, ≥ 6 מעיגול אחר, בלי חפיפה בין תוויות
+        if (rectD(0, 0, rects[i]) - hr < 10) { return false; }
+        for (var j = 0; j < 4; j++) {
+          if (j === i) { continue; }
+          if (rectD(dirs[j][0] * R, dirs[j][1] * R, rects[i]) < d / 2 + 6) { return false; }
+          if (rects[i].l < rects[j].r + 4 && rects[j].l < rects[i].r + 4 && rects[i].t < rects[j].b + 4 && rects[j].t < rects[i].b + 4) { return false; }
         }
       }
-      return true;
+      var okG = 0;                                                  // החץ מגיע לעיגול מלמעלה — מרחיקים את קצוות החצים (אותו רווח בכל החצים) עד שהם ≥ ARW מהתוויות
+      [18, 26, 34, 42, 50, 60, 70, 82].some(function (GA) {
+        var g = window.GMUniformArrows(null, 0, 0, R, [-90, 180, 90, 0], { r: d / 2, gap: GA });
+        if (!(g.endA < g.start) || g.len < 26) { return false; }
+        for (var k = 0; k < 4; k++) {
+          for (var t = 0; t <= 40; t++) {
+            var a = (g.start + (g.endA - g.start) * t / 40 + k * 90) * Math.PI / 180, x = R * Math.cos(a), y = R * Math.sin(a);
+            for (var q = 0; q < 4; q++) { if (rectD(x, y, rects[q]) < ARW) { return false; } }
+          }
+        }
+        okG = GA; return true;
+      });
+      if (okG) { svcGapA = okG; }
+      return !!okG;
     };
     var Rmin = Math.max(V.r || 0, hr + d / 2);
     while (Rmin < 1000 && !ok(Rmin)) { Rmin++; }
     // R הגדול ביותר שנכנס: למטה עד 20px מעל פס הגלולות הנע, לרוחב — בתוך הטבעת
     var rt = ring.getBoundingClientRect().top, pt = pills ? pills.getBoundingClientRect().top : window.innerHeight;
-    var fixedH = 2 * (d / 2 + lg) + info[0].h + info[2].h;
-    var nb = document.querySelector('nav a[href="contact.html"]'), lim = Math.min(pt - 20, nb && nb.getBoundingClientRect().height ? nb.getBoundingClientRect().bottom - 6 : 1e9);
+    var fixedH = d + lg + info[0].h;
+    var nb = document.querySelector('nav a[href="contact.html"]'), lim = window.innerHeight - 24 - (pills ? pills.offsetHeight + 20 : 0);
     var Rh = Math.floor((lim - rt - fixedH) / 2);
-    var Rw = Math.floor(cx - 6 - (d / 2 + lg + Math.max(info[1].w, info[3].w)));
+    var Rw = Math.floor(cx - 6 - Math.max(d / 2, info[1].w / 2, info[3].w / 2));
     var R = Math.max(Rmin, Math.min(Rh, Rw));
     while (R > Rmin && !ok(R)) { R--; }
+    ok(R);
     if (Rmin <= Math.min(Rh, Rw) || K <= KMIN) { break; }
     }
     var cy = R + d / 2 + lg + info[0].h;
@@ -315,7 +330,7 @@
       it.nd.style.setProperty('top', (cy + dirs[i][1] * R) + 'px');
     });
     ring.querySelector('.svc-hub').style.setProperty('top', cy + 'px');
-    var total = cy + R + d / 2 + lg + info[2].h;
+    var total = cy + R + d / 2;
     ring.style.setProperty('height', Math.ceil(total + 2) + 'px');
     var over = rt + total + 20 - pt;                            // R התקין הקטן ביותר גבוה מהמקום: פס הגלולות יורד (עד 20px מתחת לטבעת)
     if (pills && over > 0) { pills.style.setProperty('translate', '0 ' + Math.ceil(over) + 'px'); }
@@ -380,7 +395,7 @@
     var cx = (shapes[1].c.x + shapes[3].c.x) / 2, cy = (shapes[0].c.y + shapes[2].c.y) / 2;
     var R = (shapes[2].c.y - shapes[0].c.y) / 2;
     // זוויות המרכזים (מעלות, y למטה) — כל חץ הולך בכיוון ירידת הזווית
-    window.GMSvcArcs(svg, shapes, cx, cy, R, [-90, 180, 90, 0], 0, ring.classList.contains('svc-wheel') ? { r: ring.querySelector('.svc-n1 .gm-circle').offsetWidth / 2, gap: 18 } : null);
+    window.GMSvcArcs(svg, shapes, cx, cy, R, [-90, 180, 90, 0], 0, ring.classList.contains('svc-wheel') ? { r: ring.querySelector('.svc-n1 .gm-circle').offsetWidth / 2, gap: svcGapA } : null);
     applyActive();
   }
 
