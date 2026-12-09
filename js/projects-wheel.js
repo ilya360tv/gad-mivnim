@@ -188,6 +188,7 @@
   /* גודל העיגולים = גודל עיגולי החטיבות ב-services.html באותו מסך (dSvc; התווית fsSvc). אם 9 עיגולים עם תוויות לא נכנסים בשטח שנשאר
      בלי חפיפה (בשום זווית סיבוב) — מקטינים רק את העיגול (בחיפוש בינארי); הלוגו = 1.6 × עיגול; כל 9 מרווחים בדיוק 40° על טבעת אחת. */
   var NM = 9;            // הגיאומטריה תמיד של 9 מקומות (גם כשיש פחות פרויקטים) — כך העיגולים, התוויות והטבעת זהים ל-projects.html
+  var FIXEDS = false;    // דסקטופ ≥1280: חצים זהים בסיבוב (GMUniformArrows), רווח 18px מקצה העיגול
   var HUBFIX = 0;        // עמודי חטיבה (דסקטופ): הלוגו קבוע (130px) — רק העיגולים והתוויות מתכווצים אם צריך
   var HUBK = 112 / 66;   // לוגו / עיגול קטגוריה (in-progress ומובייל); בדסקטופ של projects.html: 130 / 84
   /* גודל הבסיס = גודל עיגולי החטיבות / הלוגו ב-services.html (dSvc). אם הגלגל (עיגולים + תוויות, בכל זווית סיבוב) לא נכנס בקופסה —
@@ -213,14 +214,22 @@
   }
   /* עמוד חטיבה: הרדיוס הקטן ביותר (בקפיצות של 2px) שבו אף עיגול / תווית לא נוגע בלוגו או בשכנים (רווח SEP), ושהגלגל נכנס ב-availW × availH; null = לא נכנס */
   function dRect(x, y, r) { return Math.hypot(Math.max(r.l - x, 0, x - r.r), Math.max(r.t - y, 0, y - r.b)); }
-  function staticMin(k, base, availW, availH, Rfix) {
-    var m = measureAt(k, base), gap = base.gap * k, d = m.d, hubR = m.hub / 2, rr = d / 2 * 1.06, lists = groupLists();
-    var SEP = 10, LOGO = 10, ARW = 14, GAPA = 16;                // רווחים: בין עיגולים / מהלוגו / בין חץ לתווית / בין חץ לעיגול (כמו GAP ב-GMSvcArcs)
+  /* תווית רדיאלית (דסקטופ ≥1280, FIXEDS): התווית מחוץ לטבעת, על הקו מהלוגו דרך מרכז העיגול (למעלה / למטה / הצד / באלכסון) — רחוק מהחצים שצמודים לטבעת.
+     a = זווית מסך (מעלות מלמעלה, נגד כיוון השעון), מחזיר את מרכז העיגול ואת קופסת התווית ביחס למרכז הלוגו. */
+  function radialBox(a, R, d, gap, w, h) {
+    var t = a * Math.PI / 180, ux = Math.sin(t), uy = -Math.cos(t), px = R * ux, py = -R * Math.cos(t), off = d / 2 + gap;
+    var cx = px + ux * off + ux * w / 2, cy = py + uy * off + uy * h / 2;
+    return { x: px, y: py, lx: cx - px, ly: cy - py, r: { l: cx - w / 2, t: cy - h / 2, r: cx + w / 2, b: cy + h / 2 } };
+  }
+  function staticMin(k, base, availW, availH, Rfix, firstOnly) {
+    var m = measureAt(k, base), gap = base.gap * k, d = m.d, hubR = m.hub / 2, rr = FIXEDS ? d / 2 : d / 2 * 1.06, lists = groupLists();
+    var SEP = 10, LOGO = 10, ARW = 14, GAPA = FIXEDS ? 18 : 16;                // רווחים: בין עיגולים / מהלוגו / בין חץ לתווית / בין חץ לעיגול (כמו GAP ב-GMSvcArcs)
     var sz = lists.map(function (l) { return l.map(function (b) { var n = b.querySelector('.pj-name'); return { w: n.offsetWidth, h: n.offsetHeight }; }); });
     var valid = function (R) {                                   // מחזיר מערך E (הרחקת תחילת/סוף החץ מהעיגול, לכל קבוצה) או null
       var good = true, Es = [];
       lists.forEach(function (list, gi) {
         var n = list.length, step = 2 * Math.PI / n, P = list.map(function (b, i) {
+          if (FIXEDS) { var rb = radialBox(-360 / n * i, R, d, gap, sz[gi][i].w, sz[gi][i].h); return { x: rb.x, y: rb.y, r: rb.r }; }
           var a = -step * i, x = R * Math.sin(a), y = -R * Math.cos(a), t = y + d / 2 + gap, w = sz[gi][i].w;
           return { x: x, y: y, r: { l: x - w / 2, t: t, r: x + w / 2, b: t + sz[gi][i].h } };
         });
@@ -234,7 +243,19 @@
         });
         if (!good) { return; }
         if (n < 2) { Es.push(0); return; }
-        for (var E = 0; E <= 80; E += 2) {                       // הרחקה אחידה לכל החצים בקבוצה, עד שאף חץ לא נוגע בתווית
+        if (FIXEDS) {                                            // חץ אחד זהה בסיבוב: ≥ ARW מכל תווית (בכל n העותקים); אורך מינימלי MINARC
+          var angs = []; for (var q0 = 0; q0 < n; q0++) { angs.push(-90 - 360 / n * q0); }
+          var ug = window.GMUniformArrows(null, 0, 0, R, angs, { r: d / 2, gap: GAPA });
+          if (!(ug.endA < ug.start) || ug.len < MINARC) { good = false; return; }
+          for (var k2 = 0; k2 < n && good; k2++) {
+            for (var t2 = 0; t2 <= 30 && good; t2++) {
+              var an = (ug.start + (ug.endA - ug.start) * t2 / 30 - 360 / n * k2) * Math.PI / 180, ax = R * Math.cos(an), ay = R * Math.sin(an);
+              for (var j2 = 0; j2 < n; j2++) { if (dRect(ax, ay, P[j2].r) < ARW) { good = false; break; } }
+            }
+          }
+          Es.push(0); return;
+        }
+        for (var E = 0; E <= (FIXEDS ? 0 : 80); E += 2) {                       // הרחקה אחידה לכל החצים בקבוצה, עד שאף חץ לא נוגע בתווית
           var del = 2 * Math.asin(Math.min(1, (rr + E + GAPA) / (2 * R))), clear = (step - 2 * del) * R >= 40;
           for (var i = 0; clear && i < n; i++) {
             for (var t = 0; clear && t <= 24; t++) {
@@ -257,7 +278,7 @@
       var c = ringAt(d, gap, m.hub, R, R);
       if (c.ww > availW || c.wh > availH) { break; }
       var Es = valid(R);
-      if (Es) { best = { R: R, E: Es }; }
+      if (Es) { best = { R: R, E: Es }; if (firstOnly) { break; } }
     }
     return best;
   }
@@ -290,8 +311,9 @@
     var d0 = big ? 84 : desk ? 66 : dSvc, f0 = big ? 15 : desk ? 14 : fsSvc, g;   // מקטינים ביחס אחיד רק אם לא נכנס
     HUBK = big ? 130 / 84 : 112 / 66;
     HUBFIX = 0;
-    var WV = null;
-    if (big && DIV) { WV = wheelVars(); d0 = WV.circle; f0 = WV.label; HUBK = WV.logo / WV.circle; HUBFIX = WV.logo; }       /* עמודי חטיבה (דסקטופ): הגדלים האחידים מ-css/style.css (1920×1080: עיגול 92 / תווית 15 / לוגו 130 / R 229) */
+    var WV = null, FIXED = false;
+    if (big && DIV) { WV = wheelVars(); d0 = WV.circle; f0 = WV.label; HUBK = WV.logo / WV.circle; HUBFIX = WV.logo; FIXED = window.innerWidth >= 1280; }
+    FIXEDS = FIXED;       /* עמודי חטיבה (דסקטופ): הגדלים האחידים מ-css/style.css (1920×1080: עיגול 92 / תווית 15 / לוגו 130 / R 229) */
     if (big && secTabs) { d0 = 80; f0 = 14; HUBK = 125 / 80; }   // עם גלולות המגזר מתחת לנגן: 80px / 14px / לוגו 125px
     var fits = function (x) { return x.ww <= availW && (!isFinite(availH) || x.wh <= availH); };
     var best = null;
@@ -304,7 +326,15 @@
     g = measureAt(lo, best.base);
     if (DIV) {                                                   // טבעת קבועה (לא מסתובבת): הגדול ביותר שנכנס, לפי הגיאומטריה הקבועה
       var sb = null;
-      if (WV && WV.r > 0) {                                      // רדיוס אחיד: אותו R בכל העמודים; אם הוא לא תקין (חפיפה) — נופלים לחיפוש הישן
+      if (FIXED) {                                               // דסקטופ ≥1280: גדלים קבועים (104 / 16 / 170) — רק R משתנה: הגדול ביותר שנכנס בקופסה; אם אפילו התקין הקטן ביותר לא נכנס — הוא (והפקדים יורדים מתחתיו)
+        [8, 9, 11].some(function (em) {
+          var base = { d: d0, fs: f0, gap: Math.max(3, d0 * 0.075), em: em }, r = staticMin(1, base, availW, availH) || staticMin(1, base, Infinity, Infinity, 0, true);
+          if (!r) { return false; }
+          sb = { lo: 1, base: base, R: r.R, E: r.E };
+          return true;
+        });
+      }
+      if (!sb && WV && WV.r > 0) {                                      // רדיוס אחיד: אותו R בכל העמודים; אם הוא לא תקין (חפיפה) — נופלים לחיפוש הישן
         [8, 9, 11].some(function (em) {
           var base = { d: d0, fs: f0, gap: Math.max(3, d0 * 0.075), em: em }, r = staticMin(1, base, availW, availH, WV.r);
           if (r) { sb = { lo: 1, base: base, R: r.R, E: r.E }; return true; }
@@ -360,6 +390,15 @@
         y0 = Math.min(y0, py - d * 0.53); y1 = Math.max(y1, py + d / 2 + gap + n.offsetHeight);
       });
     });
+    if (FIXEDS) {                                              // תוויות רדיאליות: הקופסה כוללת אותן (מעל / מתחת / בצדדים)
+      lists.forEach(function (list, k) {
+        list.forEach(function (b, i) {
+          var nm = b.querySelector('.pj-name'), rb = radialBox(angs[k][i], B, d, gap, nm.offsetWidth, nm.offsetHeight);
+          x = Math.max(x, Math.abs(rb.r.l), Math.abs(rb.r.r), Math.abs(rb.x) + d * 0.53);
+          y0 = Math.min(y0, rb.r.t, rb.y - d * 0.53); y1 = Math.max(y1, rb.r.b, rb.y + d * 0.53);
+        });
+      });
+    }
     return { d: d, R: B, Rx: A, hub: hub, ww: 2 * x + 2, wh: y1 - y0 + 2, cy: -y0 + 1, gap: gap, angs: angs };
   }
   function staticRing(g) {                                   // מעגל מושלם: R מ-staticBest; כל מרכזי העיגולים על מעגל אחד סביב מרכז הלוגו
@@ -371,20 +410,25 @@
         b.gmAng = best.angs[k][i];
         b.style.setProperty('--px', (R * Math.sin(a)).toFixed(2) + 'px');
         b.style.setProperty('--py', (-R * Math.cos(a)).toFixed(2) + 'px');
+        if (FIXEDS) {
+          var nm = b.querySelector('.pj-name'), rb = radialBox(best.angs[k][i], R, g.d, gap, nm.offsetWidth, nm.offsetHeight);
+          b.style.setProperty('--lx', rb.lx.toFixed(2) + 'px'); b.style.setProperty('--ly', rb.ly.toFixed(2) + 'px');
+        } else { b.style.removeProperty('--lx'); b.style.removeProperty('--ly'); }
       });
     });
+    wheel.classList.toggle('pj-radial', !!FIXEDS);
     return best;
   }
   function drawArcs() {
     if (!DIV || !geo || !window.GMSvcArcs) { return; }
     var list = groupLists()[shown] || [];
     var angs = list.map(function (b) { return b.gmAng; }), shapes = shapesOf(list, angs, geo, (geo.E || [])[shown]);
-    var key = JSON.stringify([geo.ww, geo.wh, geo.R, geo.Rx, shapes]);
+    var key = JSON.stringify([geo.ww, geo.wh, geo.R, geo.Rx, shapes, FIXEDS]);
     if (key === arcKey) { return; }                             // אותה גיאומטריה — לא בונים מחדש (שלא יקטע אנימציה)
     arcKey = key;
     arcs.setAttribute('viewBox', '0 0 ' + geo.ww + ' ' + geo.wh);
     wheel.style.setProperty('--n', shapes.length);
-    window.GMSvcArcs(arcs, shapes, geo.ww / 2, geo.cy, geo.R, angs.map(function (a) { return a - 90; }), geo.Rx);
+    window.GMSvcArcs(arcs, shapes, geo.ww / 2, geo.cy, geo.R, angs.map(function (a) { return a - 90; }), geo.Rx, FIXEDS ? { r: geo.d / 2, gap: 18 } : null);
     markActive();
   }
   var shown = 0, active = -1, started = false, tick = 0;
@@ -493,6 +537,10 @@
     }
     var dSvc = 0.177 * (H - (title ? title.getBoundingClientRect().height : 0) - 12);   // = עיגול החטיבה ב-services.html במסך הזה
     fitWheel(W, availH, dSvc, Math.max(11, Math.min(22, dSvc * 0.1583)));
+    if (ctl && !ctl.hidden && FIXEDS) {                         // הגלגל גבוה (גדלים קבועים): שורת הפקדים יורדת עד 20px מתחתיו
+      var wb = wheel.getBoundingClientRect().bottom, cr = ctl.getBoundingClientRect(), op = ctl.offsetParent ? ctl.offsetParent.getBoundingClientRect() : { top: 0 };
+      if (cr.top < wb + 20) { ctl.style.setProperty('top', (wb + 20 - op.top) + 'px'); }
+    }
   }
 
   /* ---------- חלון הפרויקטים של קטגוריה ---------- */

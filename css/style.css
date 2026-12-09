@@ -207,7 +207,7 @@ a {
   font-size: .95rem;
   color: #33383f;
   cursor: pointer;
-  transition: background .12s ease, color .12s ease;
+  transition: background .12s ease;
 }
 
 .lang-menu button:hover {
@@ -2655,7 +2655,7 @@ a, button { transition: color .18s ease, background-color .18s ease, border-colo
   height: 100%;
   object-fit: cover;
   z-index: 0;
-  background: url('../images/hero-bg.jpg') center / cover no-repeat; /* רשת ביטחון נוספת */
+  background: url('../images/hero-poster-m.webp') center / cover no-repeat; /* רשת ביטחון נוספת */
 }
 
 /* ==========================================================================
@@ -2755,7 +2755,8 @@ html[dir="ltr"] .hero .hero-title { text-align: center; }
    ========================================================================== */
 
 /* הפוסטר כרקע הסקשן — נראה מיידית; הסרטון נחשף מעליו בפייד */
-.hero { background: url('../images/hero-poster.jpg') center / cover no-repeat; }
+.hero { background: url('../images/hero-poster-m.webp') center / cover no-repeat; }
+@media (min-width: 768px) { .hero { background-image: url('../images/hero-poster.webp'); } }
 
 .hero-video {
   opacity: 0;
@@ -3411,10 +3412,11 @@ html.nav-open body { overflow: hidden; }
   position: absolute;
   inset: 0;
   z-index: 0;
-  background: url('../images/hero-poster.jpg') center / cover no-repeat;
+  background: url('../images/hero-poster-m.webp') center / cover no-repeat;
   filter: brightness(1.15) saturate(1.05);
   pointer-events: none;
 }
+@media (min-width: 768px) { .hero::before { background-image: url('../images/hero-poster.webp'); } }
 
 /* טקסט קריא על רקע בהיר: צל רך מאחורי כל הטקסטים */
 .hero .hero-title,
@@ -9664,12 +9666,17 @@ html.sd-split #careers .careers-row { grid-template-columns: repeat(auto-fill, m
 /* ===== גודל גלגל אחיד בכל הדפים (services / planning / construction / real-estate / special) =====
    הייחוס: real-estate.html ב-1920×1080. כל הערכים תלויים רק בגודל החלון: בגדלים קטנים מ-1920×1080 הכול מתכווץ באותו יחס. ===== */
 :root {
-  --wheel-circle: min(92px, calc(100vw * 92 / 1920), calc(100vh * 92 / 1080));
-  --wheel-logo: min(130px, calc(100vw * 130 / 1920), calc(100vh * 130 / 1080));
-  --wheel-label: min(15px, calc(100vw * 15 / 1920), calc(100vh * 15 / 1080));
-  --wheel-r: min(229px, calc(100vw * 229 / 1920), calc(100vh * 229 / 1080));
+  --wheel-circle: 104px;
+  --wheel-logo: 170px;
+  --wheel-label: 16px;
+  --wheel-r: 0px;   /* 0 = הרדיוס התקין הקטן ביותר; מוגדר למטה לדסקטופ */
 }
 
 /* services.html (דסקטופ): מעגל החטיבות באותם גדלים כמו גלגלי עמודי החטיבה — js/services-layout.js מוסיף .svc-wheel ומציב את העיגולים ברדיוס --wheel-r */
 .svc-ring.svc-wheel { --gm-circle: var(--wheel-circle); }
 .svc-ring.svc-wheel .svc-name { font-size: var(--wheel-label); margin-top: max(3px, calc(var(--wheel-circle) * .075)); }
+
+/* תוויות רדיאליות (דסקטופ ≥1280): התווית מחוץ לטבעת, מרכזה בהיסט (--lx, --ly) ממרכז העיגול — js/projects-wheel.js (עמודי חטיבה), js/services-layout.js (services) */
+.pj-wheel.pj-radial .pj-in { top: calc(var(--d, 60px) / -2); }
+.pj-wheel.pj-radial .pj-name { position: absolute; left: 50%; top: calc(var(--d, 60px) / 2); margin: 0; translate: calc(-50% + var(--lx, 0px)) calc(-50% + var(--ly, 0px)); }
+.svc-ring.svc-wheel .svc-name { position: absolute; left: 50%; top: calc(var(--wheel-circle) / 2); margin: 0; translate: calc(-50% + var(--lx, 0px)) calc(-50% + var(--ly, 0px)); }
