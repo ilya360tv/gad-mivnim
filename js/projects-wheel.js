@@ -195,7 +195,7 @@
      מקטינים את הכל ביחד (עיגול, לוגו, תווית, רדיוס) ביחס אחיד k עד שנכנס. 9 עיגולים במרווחי 40° בדיוק על טבעת אחת. */
   function measureAt(k, base) {
     if (GRP) { NM = slot(0, CATS.length).size; }   // partners: הטבעת לפי הקבוצה הגדולה — אותו גודל לכל הקבוצות
-    var d = base.d * k, fs = base.fs * k, gap = base.gap * k;
+    var d = base.d * k, fs = base.fs * k, gap = FIXEDS ? base.gap : base.gap * k;
     wheel.style.setProperty('--d', d + 'px'); wheel.style.setProperty('--fs', fs + 'px'); wheel.style.setProperty('--tg', gap + 'px'); wheel.style.setProperty('--lwem', base.em);
     var mx = function (p) { return Math.max.apply(null, nodes.map(function (b) { return b.querySelector('.pj-name'); }).concat(ghosts).map(function (n) { return n[p]; })); };
     var lw = mx('offsetWidth'), lh = mx('offsetHeight'), pad = 6 * k, hub = HUBFIX ? HUBFIX * k : d * HUBK;
@@ -216,13 +216,12 @@
   function dRect(x, y, r) { return Math.hypot(Math.max(r.l - x, 0, x - r.r), Math.max(r.t - y, 0, y - r.b)); }
   /* תווית רדיאלית (דסקטופ ≥1280, FIXEDS): התווית מחוץ לטבעת, על הקו מהלוגו דרך מרכז העיגול (למעלה / למטה / הצד / באלכסון) — רחוק מהחצים שצמודים לטבעת.
      a = זווית מסך (מעלות מלמעלה, נגד כיוון השעון), מחזיר את מרכז העיגול ואת קופסת התווית ביחס למרכז הלוגו. */
-  function radialBox(a, R, d, gap, w, h) {
-    var t = a * Math.PI / 180, ux = Math.sin(t), uy = -Math.cos(t), px = R * ux, py = -R * Math.cos(t), off = d / 2 + gap;
-    var cx = px + ux * off + ux * w / 2, cy = py + uy * off + uy * h / 2;
-    return { x: px, y: py, lx: cx - px, ly: cy - py, r: { l: cx - w / 2, t: cy - h / 2, r: cx + w / 2, b: cy + h / 2 } };
+  function radialBox(a, R, d, gap, w, h) {   // התווית תמיד מתחת לעיגול, ממורכזת, gap (6px) מתחתיו
+    var t = a * Math.PI / 180, px = R * Math.sin(t), py = -R * Math.cos(t), off = d / 2 + gap, cy = py + off + h / 2;
+    return { x: px, y: py, lx: 0, ly: cy - py, r: { l: px - w / 2, t: cy - h / 2, r: px + w / 2, b: cy + h / 2 } };
   }
   function staticMin(k, base, availW, availH, Rfix, firstOnly) {
-    var m = measureAt(k, base), gap = base.gap * k, d = m.d, hubR = m.hub / 2, rr = FIXEDS ? d / 2 : d / 2 * 1.06, lists = groupLists();
+    var m = measureAt(k, base), gap = FIXEDS ? base.gap : base.gap * k, d = m.d, hubR = m.hub / 2, rr = FIXEDS ? d / 2 : d / 2 * 1.06, lists = groupLists();
     var SEP = 10, LOGO = 10, ARW = 14, GAPA = FIXEDS ? 18 : 16;                // רווחים: בין עיגולים / מהלוגו / בין חץ לתווית / בין חץ לעיגול (כמו GAP ב-GMSvcArcs)
     var sz = lists.map(function (l) { return l.map(function (b) { var n = b.querySelector('.pj-name'); return { w: n.offsetWidth, h: n.offsetHeight }; }); });
     var valid = function (R) {                                   // מחזיר מערך E (הרחקת תחילת/סוף החץ מהעיגול, לכל קבוצה) או null
@@ -327,20 +326,23 @@
     if (DIV) {                                                   // טבעת קבועה (לא מסתובבת): הגדול ביותר שנכנס, לפי הגיאומטריה הקבועה
       var sb = null;
       if (FIXED) {                                               // דסקטופ ≥1280: יעד 96 / 16 / לוגו 160; אם לא נכנס בקופסה — הכול יורד יחד במקדם המינימלי הנדרש (לא מתחת ל-.875 = 84 / 14 / 140)
-        var KMIN = 0.875, bk = null;
-        [8, 9, 11].forEach(function (em) {
+        var KMIN = 14 / 15, bk = null;
+        var clipped = function () { return nodes.some(function (nb) { var n = nb.querySelector('.pj-name'); return n.scrollHeight > n.clientHeight + 1; }); };
+        [8, 9, 11, 13, 15].forEach(function (em) {
           if (bk && bk.k >= 1) { return; }
-          var base = { d: d0, fs: f0, gap: Math.max(3, d0 * 0.075), em: em }, r = staticMin(1, base, availW, availH), k = 1;
+          var base = { d: d0, fs: f0, gap: 6, em: em }, r = staticMin(1, base, availW, availH), k = 1;
           if (!r) {
             r = staticMin(KMIN, base, availW, availH);
             if (!r) { return; }
             var lo2 = KMIN, hi2 = 1; k = KMIN;
             for (var it = 0; it < 7; it++) { var md = (lo2 + hi2) / 2, rm = staticMin(md, base, availW, availH); if (rm) { lo2 = md; r = rm; k = md; } else { hi2 = md; } }
           }
+          measureAt(k, base);
+          if (clipped()) { return; }                             // שם נחתך (יותר משתי שורות) — מנסים רוחב תווית גדול יותר
           if (!bk || k > bk.k + 0.002) { bk = { k: k, base: base, R: r.R, E: r.E }; }
         });
         if (!bk) {                                               // גם במינימום לא נכנס: נשארים במינימום (הגדלים המינימליים עדיפים) — הפקדים יורדים מתחת
-          var b8 = { d: d0, fs: f0, gap: Math.max(3, d0 * 0.075), em: 8 }, rf = staticMin(KMIN, b8, Infinity, Infinity, 0, true);
+          var b8 = { d: d0, fs: f0, gap: 6, em: 11 }, rf = staticMin(KMIN, b8, Infinity, Infinity, 0, true);
           if (rf) { bk = { k: KMIN, base: b8, R: rf.R, E: rf.E }; }
         }
         if (bk) { sb = { lo: bk.k, base: bk.base, R: bk.R, E: bk.E }; }
@@ -470,13 +472,28 @@
       els.forEach(function (e, i) { e.style.setProperty('font-size', (base[i] * k).toFixed(2) + 'px', 'important'); });
     }
   }
+  function placeHead(head, W) {                                 // דסקטופ: "שם – סלוגן" בשורת הגלולה "השירותים שלנו" (כמו services), מחוץ לגלגל
+    var eb = (stage.closest('section') || document).querySelector('.page-eyebrow'), logo = document.querySelector('.site-header .logo');
+    if (!eb || !eb.getBoundingClientRect().width) { fitHead(head, W); return false; }
+    var rr = right.getBoundingClientRect(), pr = eb.getBoundingClientRect(), lr = logo && logo.getBoundingClientRect(), L = rr.left, Rr = rr.right;
+    if (pr.right > L && pr.left < Rr) { L = Math.max(L, pr.right + 16); }
+    if (lr && lr.width && lr.left < Rr && lr.right > L && lr.top < pr.bottom && lr.bottom > pr.top) { Rr = Math.min(Rr, lr.left - 16); }
+    var w = Rr - L, ps = head.style;
+    ps.setProperty('position', 'absolute'); ps.setProperty('left', (L - rr.left) + 'px'); ps.setProperty('width', w + 'px'); ps.setProperty('margin', '0');
+    fitHead(head, w);
+    var place = function () { ps.setProperty('top', ((pr.top + pr.bottom) / 2 - rr.top - head.querySelector('.section-title').getBoundingClientRect().height / 2) + 'px'); };
+    place();
+    var ex = head.querySelector('.division-extra'), fs = ex ? parseFloat(getComputedStyle(ex).fontSize) : 0;
+    for (var i = 0; ex && i < 12 && head.getBoundingClientRect().bottom > rr.top - 6 && fs > 10; i++) { fs -= 0.5; ex.style.setProperty('font-size', fs + 'px', 'important'); place(); }
+    return true;
+  }
   var actions = DIV && right.querySelector('.pj-actions'), actionsHome = actions && actions.nextSibling;
   function reset() {
     if (actions && actions.parentNode !== right) { right.insertBefore(actions, actionsHome && actionsHome.parentNode === right ? actionsHome : null); }
     if (actions) { ['left', 'top', 'width'].forEach(function (p) { actions.style.removeProperty(p); }); }
     var ctl0 = GRP && right.querySelector('.pj-groups');
     if (ctl0) { ['position', 'left', 'width', 'top'].forEach(function (p) { ctl0.style.removeProperty(p); }); }
-    if (DIV) { Array.prototype.forEach.call(right.querySelectorAll('.pj-head .section-title, .pj-head .division-slogan'), function (e) { e.style.removeProperty('font-size'); }); }
+    if (DIV) { Array.prototype.forEach.call(right.querySelectorAll('.pj-head .section-title, .pj-head .division-slogan, .pj-head .division-extra'), function (e) { e.style.removeProperty('font-size'); }); var hd = right.querySelector('.pj-head'); if (hd) { ['position', 'left', 'width', 'top', 'margin'].forEach(function (p) { hd.style.removeProperty(p); }); } }
     stage.classList.remove('pj-abs');
     [ads, right].forEach(function (e) { if (e) { ['left', 'top', 'width', 'height'].forEach(function (p) { e.style.removeProperty(p); }); } });
     box.style.removeProperty('height');
@@ -486,7 +503,7 @@
   function layout() {
     reset();
     var title = right.querySelector('.section-title');
-    var gapY = 6;
+    var gapY = 6, headUp = false;
     if (!wide.matches || !ads || ads.hidden) {
       var sSvc = Math.min(window.innerWidth - 32, 560);   // כמו .svc-ring במובייל
       fitWheel(Math.min(right.clientWidth || window.innerWidth - 32, 560), Infinity, sSvc * 0.177 * 0.9638 , Math.max(11, Math.min(22, sSvc * 0.027)));
@@ -517,7 +534,7 @@
     right.style.setProperty('height', H + 'px');
     if (DIV) {
       var head = right.querySelector('.pj-head');
-      if (head) { fitHead(head, W); }
+      if (head) { headUp = placeHead(head, W); }
       if (actions) {                                            // הכפתורים: מרכז החצי השמאלי, 20px מתחת לנגן
         stage.appendChild(actions);
         actions.style.setProperty('left', (L + SIDE - sr.left) + 'px');
@@ -547,7 +564,7 @@
       secTabs.style.setProperty('top', (H + under) + 'px');
     }
     var dSvc = 0.177 * (H - (title ? title.getBoundingClientRect().height : 0) - 12);   // = עיגול החטיבה ב-services.html במסך הזה
-    if (DIV) { availH -= 16; }                                  // 16px מתחת לכותרת + 6px זוהר החצים
+    if (DIV && headUp) { availH = H - 6; }                                  // 16px מתחת לכותרת + 6px זוהר החצים
     fitWheel(W - 12, availH, dSvc, Math.max(11, Math.min(22, dSvc * 0.1583)));
     if (ctl && !ctl.hidden && FIXEDS) {                         // הגלגל גבוה (גדלים קבועים): שורת הפקדים יורדת עד 20px מתחתיו
       var wb = wheel.getBoundingClientRect().bottom, cr = ctl.getBoundingClientRect(), op = ctl.offsetParent ? ctl.offsetParent.getBoundingClientRect() : { top: 0 };

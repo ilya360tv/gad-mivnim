@@ -9666,10 +9666,10 @@ html.sd-split #careers .careers-row { grid-template-columns: repeat(auto-fill, m
 /* ===== גודל גלגל אחיד בכל הדפים (services / planning / construction / real-estate / special) =====
    הייחוס: real-estate.html ב-1920×1080. כל הערכים תלויים רק בגודל החלון: בגדלים קטנים מ-1920×1080 הכול מתכווץ באותו יחס. ===== */
 :root {
-  --wheel-k: 1;   /* מקדם הקטנה (JS, לפי גודל הקופסה האמיתית; מינימום .875) */
-  --wheel-circle: calc(96px * var(--wheel-k));
-  --wheel-logo: calc(160px * var(--wheel-k));
-  --wheel-label: calc(16px * var(--wheel-k));
+  --wheel-k: 1;   /* מקדם הקטנה (JS, לפי גודל הקופסה האמיתית; מינימום .933) */
+  --wheel-circle: calc(88px * var(--wheel-k));
+  --wheel-logo: calc(150px * var(--wheel-k));
+  --wheel-label: calc(15px * var(--wheel-k));
   --wheel-r: 0px;   /* 0 = הרדיוס התקין הקטן ביותר; מוגדר למטה לדסקטופ */
 }
 
@@ -9679,5 +9679,5 @@ html.sd-split #careers .careers-row { grid-template-columns: repeat(auto-fill, m
 
 /* תוויות רדיאליות (דסקטופ ≥1280): התווית מחוץ לטבעת, מרכזה בהיסט (--lx, --ly) ממרכז העיגול — js/projects-wheel.js (עמודי חטיבה), js/services-layout.js (services) */
 .pj-wheel.pj-radial .pj-in { top: calc(var(--d, 60px) / -2); }
-.pj-wheel.pj-radial .pj-name { position: absolute; left: 50%; top: calc(var(--d, 60px) / 2); margin: 0; translate: calc(-50% + var(--lx, 0px)) calc(-50% + var(--ly, 0px)); }
+.pj-wheel.pj-radial .pj-name { -webkit-line-clamp: 2; line-clamp: 2; position: absolute; left: 50%; top: calc(var(--d, 60px) / 2); margin: 0; translate: calc(-50% + var(--lx, 0px)) calc(-50% + var(--ly, 0px)); }
 .svc-ring.svc-wheel .svc-name { position: absolute; left: 50%; top: calc(var(--wheel-circle) / 2); margin: 0; translate: calc(-50% + var(--lx, 0px)) calc(-50% + var(--ly, 0px)); }
