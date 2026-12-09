@@ -497,6 +497,8 @@
     f_success:{ he: 'קוד המשתמש בדרך אליכם..     תודה שבחרתם לצפות באתר הבית שלנו', ru: 'Код пользователя уже в пути.. спасибо, что выбрали наш домашний сайт', en: 'Your user code is on its way.. thank you for choosing to view our home site', fr: 'Votre code utilisateur est en route.. merci d’avoir choisi de visiter notre site maison' },
 
     /* ----- דפי חטיבות ----- */
+    back_btn:     { he: 'חזרה', ru: 'Назад', en: 'Back', fr: 'Retour' },
+    crumb_aria:   { he: 'מיקום באתר', ru: 'Где вы находитесь', en: 'Breadcrumb', fr: "Fil d'Ariane" },
     svc_back:     { he: 'חזרה לכל השירותים', ru: 'Назад ко всем услугам', en: 'Back to all services', fr: 'Retour à tous les services' },
     pg_d1: { he: 'חטיבת תכנון והנדסה | GAD MIVNIM', ru: 'Подразделение проектирования и инженерии | GAD MIVNIM', en: 'Planning & Engineering Division | GAD MIVNIM', fr: 'Division planification et ingénierie | GAD MIVNIM' },
     pg_d2: { he: 'חטיבת בינוי ותשתיות | GAD MIVNIM', ru: 'Подразделение строительства и инфраструктуры | GAD MIVNIM', en: 'Construction & Infrastructure Division | GAD MIVNIM', fr: 'Division construction et infrastructures | GAD MIVNIM' },

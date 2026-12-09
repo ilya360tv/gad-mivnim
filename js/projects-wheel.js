@@ -547,19 +547,33 @@
       els.forEach(function (e, i) { e.style.setProperty('font-size', (base[i] * k).toFixed(2) + 'px', 'important'); });
     }
   }
-  function placeHead(head, W) {                                 // דסקטופ: "שם – סלוגן" בשורת הגלולה "השירותים שלנו" (כמו services), מחוץ לגלגל — כדי שהגלגל יתחיל בקו העליון של גלולות הניווט
-    var eb = (stage.closest('section') || document).querySelector('.page-eyebrow'), logo = document.querySelector('.site-header .logo');
-    if (!eb || !eb.getBoundingClientRect().width) { fitHead(head, W); return false; }
-    var rr = right.getBoundingClientRect(), pr = eb.getBoundingClientRect(), lr = logo && logo.getBoundingClientRect(), L = rr.left, Rr = rr.right;
-    if (pr.right > L && pr.left < Rr) { L = Math.max(L, pr.right + 16); }
-    if (lr && lr.width && lr.left < Rr && lr.right > L && lr.top < pr.bottom && lr.bottom > pr.top) { Rr = Math.min(Rr, lr.left - 16); }
-    var w = Rr - L, ps = head.style;
-    ps.setProperty('position', 'absolute'); ps.setProperty('left', (L - rr.left) + 'px'); ps.setProperty('width', w + 'px'); ps.setProperty('margin', '0');
-    fitHead(head, w);
-    var place = function () { ps.setProperty('top', ((pr.top + pr.bottom) / 2 - rr.top - head.querySelector('.section-title').getBoundingClientRect().height / 2) + 'px'); };
-    place();
-    var ex = head.querySelector('.division-extra'), fs = ex ? parseFloat(getComputedStyle(ex).fontSize) : 0;
-    for (var i = 0; ex && i < 12 && head.getBoundingClientRect().bottom > rr.top - 6 && fs > 10; i++) { fs -= 0.5; ex.style.setProperty('font-size', fs + 'px', 'important'); place(); }
+  /* שורת הכותרת בעמודי חטיבה: [השירותים שלנו] ← [שם החטיבה] במרכז מעל הגלגל, וכפתור "חזרה" בקצה השמאלי של אותה שורה */
+  var crumb = null, greenBack = null, gbHome = null;
+  if (DIV && right.querySelector('.pj-actions a[href="contact.html"]')) { right.querySelector('.pj-actions a[href="contact.html"]').remove(); }   // כפתור "שירות לקוחות" מתחת לנגן הוסר
+  function ensureCrumb(eb, h1) {
+    if (crumb) { return crumb; }
+    var mk = function (tag, cls, key, html) { var e = document.createElement(tag); e.className = cls; if (key) { e.setAttribute('data-i18n', key); } e.innerHTML = html; return e; };
+    crumb = document.createElement('div'); crumb.className = 'pj-crumb'; crumb.setAttribute('role', 'navigation'); crumb.setAttribute('data-i18n-aria', 'crumb_aria'); crumb.setAttribute('aria-label', 'מיקום באתר');
+    var p1 = mk('a', 'section-eyebrow page-eyebrow pj-crumb__pill', eb.getAttribute('data-i18n'), eb.innerHTML); p1.href = 'services.html';
+    var ar = mk('span', 'pj-crumb__arrow', '', '<svg viewBox="0 0 28 24" width="34" height="28" focusable="false"><path d="M25 12H5M12 4.5L4.5 12 12 19.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'); ar.setAttribute('aria-hidden', 'true');
+    var p2 = mk('span', 'section-eyebrow page-eyebrow pj-crumb__pill is-current', h1.getAttribute('data-i18n'), h1.innerHTML); p2.setAttribute('aria-current', 'page');
+    crumb.appendChild(p1); crumb.appendChild(ar); crumb.appendChild(p2);
+    var gb = actions && actions.querySelector('a[href="services.html"]'); gbHome = gb && gb.nextSibling;
+    stage.appendChild(crumb); greenBack = gb;
+    return crumb;
+  }
+  function placeHead(head, W) {
+    var eb = (stage.closest('section') || document).querySelector('.page-eyebrow'), h1 = head.querySelector('.section-title');
+    if (!eb || !h1 || !eb.getBoundingClientRect().width) { fitHead(head, W); return false; }
+    ensureCrumb(eb, h1);
+    var sr = stage.getBoundingClientRect(), pr = eb.getBoundingClientRect(), br = box.getBoundingClientRect();
+    eb.classList.add('pj-eb-off'); head.classList.add('pj-head-sr');
+    crumb.hidden = false;
+    if (greenBack) { greenBack.classList.add('pj-crumb__back'); crumb.appendChild(greenBack); }
+    crumb.style.color = getComputedStyle(eb).color;
+    var oy = 0, oe = eb; while (oe) { oy += oe.offsetTop; oe = oe.offsetParent; }      // מיקום בלי טרנספורמים (אנימציית הופעה של הגלולה לא מזיזה את השורה)
+    var cy = oy + eb.offsetHeight / 2 - (window.pageYOffset + sr.top);
+    crumb.style.setProperty('left', ((br.left + br.right) / 2 - sr.left) + 'px'); crumb.style.setProperty('top', cy + 'px');
     return true;
   }
   var actions = DIV && right.querySelector('.pj-actions'), actionsHome = actions && actions.nextSibling;
@@ -570,6 +584,7 @@
     if (ctl0) { ['position', 'left', 'width', 'top'].forEach(function (p) { ctl0.style.removeProperty(p); }); }
     if (DIV) { Array.prototype.forEach.call(right.querySelectorAll('.pj-head .section-title, .pj-head .division-slogan, .pj-head .division-extra'), function (e) { e.style.removeProperty('font-size'); }); var hd = right.querySelector('.pj-head'); if (hd) { ['position', 'left', 'width', 'top', 'margin'].forEach(function (p) { hd.style.removeProperty(p); }); } }
     stage.classList.remove('pj-abs');
+    if (crumb) { crumb.hidden = true; if (greenBack && actions && greenBack.parentNode !== actions) { greenBack.classList.remove('pj-crumb__back'); actions.insertBefore(greenBack, gbHome && gbHome.parentNode === actions ? gbHome : null); } var eb0 = (stage.closest('section') || document).querySelector('.page-eyebrow'); if (eb0) { eb0.classList.remove('pj-eb-off'); } var hd0 = right.querySelector('.pj-head'); if (hd0) { hd0.classList.remove('pj-head-sr'); } }
     [ads, right].forEach(function (e) { if (e) { ['left', 'top', 'width', 'height'].forEach(function (p) { e.style.removeProperty(p); }); } });
     box.style.removeProperty('height');
     var t = right.querySelector('.section-title');

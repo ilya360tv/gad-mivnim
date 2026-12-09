@@ -9698,3 +9698,27 @@ html.sd-split #careers .careers-row { grid-template-columns: repeat(auto-fill, m
   html:not(.a11y-no-motion) .pj-node:hover .gm-arc text, html:not(.a11y-no-motion) .svc-node:hover .gm-arc text,
   html:not(.a11y-no-motion) .pj-node:focus-visible .gm-arc text, html:not(.a11y-no-motion) .svc-node:focus-visible .gm-arc text { fill: #4be06f; filter: drop-shadow(0 0 6px #23B147) drop-shadow(0 0 2px rgba(75, 224, 111, .6)); transition: fill .3s ease, filter .3s ease; }
 }
+
+/* ===== עמודי חטיבה: שורת "השירותים שלנו ← שם החטיבה" + כפתור חזרה (ממוקמים ע"י js/projects-wheel.js) ===== */
+.pj-crumb, .pj-back { position: absolute; z-index: 4; translate: 0 -50%; margin: 0; }
+.pj-crumb { display: flex; align-items: center; gap: 12px; translate: -50% -50%; white-space: nowrap; }
+.pj-crumb[hidden], .pj-back[hidden] { display: none !important; }
+html[dir] body #main .pj-crumb .section-eyebrow.page-eyebrow, html[dir] body #main .pj-back.section-eyebrow.page-eyebrow { margin: 0 !important; display: inline-flex !important; align-items: center; gap: 8px; text-decoration: none; color: inherit; cursor: pointer; }
+html[dir] body #main .pj-crumb .pj-crumb__pill.is-current { cursor: default; }
+html[dir] body #main .pj-back.section-eyebrow.page-eyebrow { position: absolute; translate: 0 -50%; }
+html[dir] body #main .pj-crumb .pj-crumb__pill.is-current::after { box-shadow: 0 0 0 1px rgba(125, 211, 252, .95), 0 0 14px rgba(56, 189, 248, .5) !important; }
+html[dir] body #main .pj-crumb .pj-crumb__pill.is-current { color: #fff; }
+.pj-crumb a.page-eyebrow:focus-visible, .pj-back:focus-visible { outline: 2px solid #7dd3fc; outline-offset: 6px; border-radius: 999px; }
+.pj-crumb__arrow { margin-inline: 9px; display: inline-flex; color: #38bdf8; filter: drop-shadow(0 0 5px rgba(56, 189, 248, .75)); }
+html[dir="ltr"] .pj-crumb__arrow svg { transform: scaleX(-1); }
+html[dir] body #main .page-eyebrow.pj-eb-off { visibility: hidden !important; pointer-events: none; }
+.pj-head.pj-head-sr { position: absolute !important; width: 1px !important; height: 1px !important; overflow: hidden !important; clip: rect(0 0 0 0) !important; white-space: nowrap; margin: 0 !important; }
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.a11y-no-motion) .pj-crumb__arrow { animation: pjCrumbArrow .9s cubic-bezier(.2, .8, .2, 1) .25s both; }
+  html:not(.a11y-no-motion) .pj-crumb__pill.is-current { animation: pjCrumbIn .7s ease .55s both; }
+  html[dir="ltr"] .pj-crumb__arrow { --sx: -1; }
+}
+@keyframes pjCrumbArrow { from { opacity: 0; translate: calc(18px * var(--sx, 1)) 0; } to { opacity: 1; translate: 0 0; } }
+@keyframes pjCrumbIn { from { opacity: 0; } to { opacity: 1; } }
+
+.pj-crumb .pj-crumb__back { display: inline-flex; align-items: center; justify-content: center; height: 34px; min-height: 0; margin: 0; margin-inline-start: var(--pe-frame-x, 16px); padding: 0 18px; font-size: 14px; line-height: 1; white-space: nowrap; }
