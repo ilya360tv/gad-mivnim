@@ -385,6 +385,8 @@
   function reset() {
     if (actions && actions.parentNode !== right) { right.insertBefore(actions, actionsHome && actionsHome.parentNode === right ? actionsHome : null); }
     if (actions) { ['left', 'top', 'width'].forEach(function (p) { actions.style.removeProperty(p); }); }
+    var ctl0 = GRP && right.querySelector('.pj-groups');
+    if (ctl0) { ['position', 'left', 'width', 'top'].forEach(function (p) { ctl0.style.removeProperty(p); }); }
     if (DIV) { Array.prototype.forEach.call(right.querySelectorAll('.pj-head .section-title, .pj-head .division-slogan'), function (e) { e.style.removeProperty('font-size'); }); }
     stage.classList.remove('pj-abs');
     [ads, right].forEach(function (e) { if (e) { ['left', 'top', 'width', 'height'].forEach(function (p) { e.style.removeProperty(p); }); } });
@@ -438,8 +440,15 @@
     var titleH = DIV ? (right.querySelector('.pj-head') || title).getBoundingClientRect().height : title ? title.getBoundingClientRect().height : 0;
     // projects: הגלגל 24px מתחת לכותרת; in-progress: אותה חלוקת שטח כמו קודם (30px + רווחים)
     var availH = IP ? H - titleH - 30 - 2 * gapY - moreH - 14 : H - titleH - 24;
+    var ctl = GRP ? right.querySelector('.pj-groups') : null;
+    if (ctl && !ctl.hidden) {                                   // שורת הפקדים: מרכזה על קו מרכז הכפתורים (או 20px מתחת לנגן, בגובה כפתור 38px)
+      var ar = actions && actions.parentNode === stage ? actions.getBoundingClientRect() : null;
+      var cy = ar && ar.height ? ar.top + ar.height / 2 : top + H + 20 + 19;
+      ctl.style.setProperty('position', 'absolute'); ctl.style.setProperty('left', '0'); ctl.style.setProperty('width', '100%');
+      ctl.style.setProperty('top', (cy - top - ctl.offsetHeight / 2) + 'px');
+    }
     if (GRP) {                                                  // מורידים את כל מה שמעל ומתחת לגלגל (גלולות / כותרת, פקדים, כפתורים)
-      var others = Array.prototype.filter.call(right.children, function (c) { return c !== box && !c.hidden && c !== panel && !(DIV && c.classList.contains('pj-groups')); });   // עמוד חטיבה: שורת הפקדים יושבת מתחת לגלגל (בגובה הכפתורים שמשמאל), הגלגל באותו גודל כמו בעמוד בלי קבוצות
+      var others = Array.prototype.filter.call(right.children, function (c) { return c !== box && !c.hidden && c !== panel && !c.classList.contains('pj-groups'); });   // עמוד חטיבה: שורת הפקדים (‹ › / נקודות / מונה) יושבת מתחת לנגן, מרכזה על קו מרכז הכפתורים הירוקים (או 20px מתחת לנגן); הגלגל לא מקטין בגללה
       availH = H - others.reduce(function (s, c) { return s + c.offsetHeight; }, 0) - (others.length + 1) * gapY;
     }
     if (secTabs) {   // הגלולות: 60px מתחת לתחתית הנגן (פחות — אם אין גובה במסך); לא תופסות מקום מהגלגל. נשברו לשתי שורות — מצופפים
