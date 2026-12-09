@@ -9597,3 +9597,9 @@ div.pj-node { cursor: default; }
   .pj-stage[data-div] .pj-head > .division-extra { flex: 0 0 100%; }
   .pj-stage.pj-abs > .pj-actions { position: absolute; margin: 0; justify-content: center; }
 }
+
+/* לוגו מרכזי אחיד: מעגל החטיבות ב-services.html = הלוגו בגלגל עמודי החטיבה (דסקטופ; js/projects-wheel.js: 130px) */
+:root { --gm-hub: 130px; }
+@media (min-width: 1024px) {
+  html[dir] body #main .svc-ring .svc-hub.gm-circle { width: var(--gm-hub); height: var(--gm-hub); }
+}
