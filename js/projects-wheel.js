@@ -193,6 +193,7 @@
   var HUBK = 112 / 66;   // לוגו / עיגול קטגוריה (in-progress ומובייל); בדסקטופ של projects.html: 130 / 84
   /* גודל הבסיס = גודל עיגולי החטיבות / הלוגו ב-services.html (dSvc). אם הגלגל (עיגולים + תוויות, בכל זווית סיבוב) לא נכנס בקופסה —
      מקטינים את הכל ביחד (עיגול, לוגו, תווית, רדיוס) ביחס אחיד k עד שנכנס. 9 עיגולים במרווחי 40° בדיוק על טבעת אחת. */
+  function allNames() { return nodes.map(function (b) { return b.querySelector('.pj-name').textContent.trim(); }); }
   function measureAt(k, base) {
     if (GRP) { NM = slot(0, CATS.length).size; }   // partners: הטבעת לפי הקבוצה הגדולה — אותו גודל לכל הקבוצות
     var d = base.d * k, fs = base.fs * k, gap = FIXEDS ? base.gap : base.gap * k;
@@ -200,7 +201,7 @@
     nodes.forEach(function (b) {                                 // דסקטופ: תווית מעוגלת על קשת מעל העיגול; מובייל: תווית רגילה
       var nm = b.querySelector('.pj-name');
       if (FIXEDS && window.GMArcLabel) {
-        b.gmArc = window.GMArcLabel(nm.parentNode, nm.textContent.trim(), d, Math.max(12, fs), 'gm-lbl');
+        b.gmArc = window.GMArcLabel(nm.parentNode, nm.textContent.trim(), d, 16, 'gm-lbl', allNames());
         nm.style.setProperty('width', b.gmArc.w + 'px', 'important'); nm.style.setProperty('height', b.gmArc.h + 'px', 'important');
       } else { b.gmArc = null; nm.style.removeProperty('width'); nm.style.removeProperty('height'); }
     });

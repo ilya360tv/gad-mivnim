@@ -66,24 +66,21 @@
   /* תווית מעוגלת: טקסט על קשת (SVG textPath) ממורכזת ב-12 של העיגול, 8px מחוץ למסגרת, ~150°; ארוך — גופן קטן יותר (עד 12px), ואז קשת עד ~190°, ואז שתי קשתות (שורה ראשונה למעלה). לא נחתך אף פעם.
      host = האלמנט שמכיל את העיגול והתווית (אותה עוגנה כמו התווית הרגילה). מחזיר: pts (נקודות הקשת יחסית למרכז העיגול), ro (גובה מעל המרכז), w, h, cyOff (מרכז התיבה מעל המרכז). */
   var ARCN = 0;
-  window.GMArcLabel = function (host, txt, d, fs, cls) {
-    var key = [txt, d.toFixed(1), fs.toFixed(2)].join('|');
+  window.GMArcLabel = function (host, txt, d, fs, cls, all) {
+    var key = [txt, d.toFixed(1), (all || []).join('~')].join('|');
     if (host.gmArcKey === key && host.gmArc) { return host.gmArc; }
     var NS = 'http://www.w3.org/2000/svg', svg = host.gmSvg;
     if (!svg) { svg = document.createElementNS(NS, 'svg'); svg.setAttribute('class', 'gm-arc ' + cls); svg.setAttribute('aria-hidden', 'true'); svg.setAttribute('focusable', 'false'); host.appendChild(svg); host.gmSvg = svg; host.gmArcId = 'gma' + (++ARCN); }
     var cv = window.GMArcLabel.cv || (window.GMArcLabel.cv = document.createElement('canvas').getContext('2d'));
     var meas = function (t, z) { cv.font = '700 ' + z + 'px Rubik, "Segoe UI", Arial, sans-serif'; return cv.measureText(t).width; };
-    var ra = d / 2 + 10, A1 = 140 * Math.PI / 180, A2 = 140 * Math.PI / 180, size = Math.max(12, isFinite(fs) ? fs : 15), lines, guard = 0;
-    for (;;) {
-      if (++guard > 300) { lines = [txt]; break; }
-      if (meas(txt, size) <= ra * A1) { lines = [txt]; break; }
-      if (size > 10) { size -= 0.5; continue; }
-      if (meas(txt, size) <= ra * A2) { lines = [txt]; break; }
+    var ra = d / 2 + 10, A1 = 170 * Math.PI / 180, lines, size = 15;
+    var texts = (all && all.length) ? all : [txt];            // אותו גודל גופן לכל התוויות בעמוד: 16px אם השם הארוך ביותר נכנס ב-170°, אחרת 15px לכולן
+    for (var zi = 0, zs = [16, 15]; zi < zs.length; zi++) { if (texts.every(function (t) { return meas(t, zs[zi]) <= ra * A1; })) { size = zs[zi]; break; } }
+    if (meas(txt, size) <= ra * 200 * Math.PI / 180) { lines = [txt]; }   // השם הארוך ביותר לא נכנס ב-170° גם ב-15px: קשת רחבה יותר (עד 200°), עדיין שורה אחת באותו גודל
+    else {
       var w = txt.split(' ').filter(Boolean), bi = -1, bm = 1e9;
       for (var i = 1; i < w.length; i++) { var m = Math.max(meas(w.slice(0, i).join(' '), size) / (ra + size + 3), meas(w.slice(i).join(' '), size) / ra); if (m < bm) { bm = m; bi = i; } }
-      if (bi > 0 && bm <= A1) { lines = [w.slice(0, bi).join(' '), w.slice(bi).join(' ')]; break; }
-      if (size <= 9) { lines = [txt]; break; }
-      size -= 0.5;
+      lines = bi > 0 ? [w.slice(0, bi).join(' '), w.slice(bi).join(' ')] : [txt];
     }
     var radii = lines.length === 1 ? [ra] : [ra + size + 3, ra], pts = [], minY = 1e9, maxY = -1e9, maxX = 0, D10 = 10 * Math.PI / 180;
     while (svg.firstChild) { svg.removeChild(svg.firstChild); }
@@ -328,10 +325,11 @@
     var V = wheelVars(), d = V.circle, hr = V.logo / 2, cx = ring.offsetWidth / 2, dirs = [[0, -1], [-1, 0], [0, 1], [1, 0]], GAPARR = 18, ARW = 8, lg = 6;
     // תוויות רדיאליות: מחוץ לטבעת — מעל העיגול העליון, מתחת לתחתון, ומשמאל / מימין לצדדים (רחוק מהחצים שצמודים לטבעת)
     var fz = Math.max(12, V.label);
+    var allTxt = NAMES.map(function (n) { var lb = ring.querySelector('.svc-' + n + ' .svc-name'); return [].map.call(lb.children.length ? lb.children : [lb], function (e) { return e.textContent.trim(); }).join(' '); });
     var info = NAMES.map(function (n, i) {
       var nd = ring.querySelector('.svc-' + n), lab = nd.querySelector('.svc-name');
       var txt = [].map.call(lab.children.length ? lab.children : [lab], function (e) { return e.textContent.trim(); }).join(' ');
-      var A = window.GMArcLabel(nd, txt, d, fz, 'gm-lbl');
+      var A = window.GMArcLabel(nd, txt, d, fz, 'gm-lbl', allTxt);
       lab.style.setProperty('width', A.w + 'px', 'important'); lab.style.setProperty('height', A.h + 'px', 'important');
       lab.style.setProperty('--lx', '0px'); lab.style.setProperty('--ly', A.cyOff + 'px');
       return { nd: nd, A: A, w: A.w, h: A.h };
