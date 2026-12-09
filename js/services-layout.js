@@ -272,6 +272,9 @@
     var pills = document.querySelector('.svc-pills');
     if (pills) { pills.style.removeProperty('translate'); }
     ring.style.setProperty('width', ring.parentNode.clientWidth + 'px');   // התוויות מחוץ לטבעת — הקופסה ברוחב כל העמודה הימנית
+    var KMIN = 0.875;
+    for (var K = 1; ; K = Math.max(KMIN, K - 0.01)) {   // לא נכנס בקופסה — מקטינים יחד עיגול / לוגו / תווית / R (לא מתחת ל-.875)
+    document.documentElement.style.setProperty('--wheel-k', K);
     var V = wheelVars(), d = V.circle, hr = V.logo / 2, cx = ring.offsetWidth / 2, dirs = [[0, -1], [-1, 0], [0, 1], [1, 0]], GAPARR = 18, ARW = 14, lg = Math.max(3, d * 0.075);
     // תוויות רדיאליות: מחוץ לטבעת — מעל העיגול העליון, מתחת לתחתון, ומשמאל / מימין לצדדים (רחוק מהחצים שצמודים לטבעת)
     var info = NAMES.map(function (n, i) {
@@ -299,10 +302,13 @@
     // R הגדול ביותר שנכנס: למטה עד 20px מעל פס הגלולות הנע, לרוחב — בתוך הטבעת
     var rt = ring.getBoundingClientRect().top, pt = pills ? pills.getBoundingClientRect().top : window.innerHeight;
     var fixedH = 2 * (d / 2 + lg) + info[0].h + info[2].h;
-    var Rh = Math.floor((pt - 20 - rt - fixedH) / 2);
-    var Rw = Math.floor(cx - 12 - (d / 2 + lg + Math.max(info[1].w, info[3].w)));
+    var nb = document.querySelector('nav a[href="contact.html"]'), lim = Math.min(pt - 20, nb && nb.getBoundingClientRect().height ? nb.getBoundingClientRect().bottom - 6 : 1e9);
+    var Rh = Math.floor((lim - rt - fixedH) / 2);
+    var Rw = Math.floor(cx - 6 - (d / 2 + lg + Math.max(info[1].w, info[3].w)));
     var R = Math.max(Rmin, Math.min(Rh, Rw));
     while (R > Rmin && !ok(R)) { R--; }
+    if (Rmin <= Math.min(Rh, Rw) || K <= KMIN) { break; }
+    }
     var cy = R + d / 2 + lg + info[0].h;
     info.forEach(function (it, i) {
       it.nd.style.setProperty('left', (cx + dirs[i][0] * R) + 'px');

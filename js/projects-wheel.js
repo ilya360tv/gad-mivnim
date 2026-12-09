@@ -198,7 +198,7 @@
     var d = base.d * k, fs = base.fs * k, gap = base.gap * k;
     wheel.style.setProperty('--d', d + 'px'); wheel.style.setProperty('--fs', fs + 'px'); wheel.style.setProperty('--tg', gap + 'px'); wheel.style.setProperty('--lwem', base.em);
     var mx = function (p) { return Math.max.apply(null, nodes.map(function (b) { return b.querySelector('.pj-name'); }).concat(ghosts).map(function (n) { return n[p]; })); };
-    var lw = mx('offsetWidth'), lh = mx('offsetHeight'), pad = 6 * k, hub = HUBFIX || d * HUBK;
+    var lw = mx('offsetWidth'), lh = mx('offsetHeight'), pad = 6 * k, hub = HUBFIX ? HUBFIX * k : d * HUBK;
     var below = d / 2 + gap + lh, corner = Math.sqrt(Math.max(d, lw) * Math.max(d, lw) / 4 + below * below);
     var R = Math.max(chordNeeded(d, gap, lw, lh, pad) / (2 * Math.sin(Math.PI / NM)), hub / 2 + corner + 8 * k);
     var x0 = 0, x1 = 0, y0 = 0, y1 = 0;   // גבולות כל העיגולים והתוויות על פני סיבוב שלם
@@ -326,13 +326,24 @@
     g = measureAt(lo, best.base);
     if (DIV) {                                                   // טבעת קבועה (לא מסתובבת): הגדול ביותר שנכנס, לפי הגיאומטריה הקבועה
       var sb = null;
-      if (FIXED) {                                               // דסקטופ ≥1280: גדלים קבועים (104 / 16 / 170) — רק R משתנה: הגדול ביותר שנכנס בקופסה; אם אפילו התקין הקטן ביותר לא נכנס — הוא (והפקדים יורדים מתחתיו)
-        [8, 9, 11].some(function (em) {
-          var base = { d: d0, fs: f0, gap: Math.max(3, d0 * 0.075), em: em }, r = staticMin(1, base, availW, availH) || staticMin(1, base, Infinity, Infinity, 0, true);
-          if (!r) { return false; }
-          sb = { lo: 1, base: base, R: r.R, E: r.E };
-          return true;
+      if (FIXED) {                                               // דסקטופ ≥1280: יעד 96 / 16 / לוגו 160; אם לא נכנס בקופסה — הכול יורד יחד במקדם המינימלי הנדרש (לא מתחת ל-.875 = 84 / 14 / 140)
+        var KMIN = 0.875, bk = null;
+        [8, 9, 11].forEach(function (em) {
+          if (bk && bk.k >= 1) { return; }
+          var base = { d: d0, fs: f0, gap: Math.max(3, d0 * 0.075), em: em }, r = staticMin(1, base, availW, availH), k = 1;
+          if (!r) {
+            r = staticMin(KMIN, base, availW, availH);
+            if (!r) { return; }
+            var lo2 = KMIN, hi2 = 1; k = KMIN;
+            for (var it = 0; it < 7; it++) { var md = (lo2 + hi2) / 2, rm = staticMin(md, base, availW, availH); if (rm) { lo2 = md; r = rm; k = md; } else { hi2 = md; } }
+          }
+          if (!bk || k > bk.k + 0.002) { bk = { k: k, base: base, R: r.R, E: r.E }; }
         });
+        if (!bk) {                                               // גם במינימום לא נכנס: נשארים במינימום (הגדלים המינימליים עדיפים) — הפקדים יורדים מתחת
+          var b8 = { d: d0, fs: f0, gap: Math.max(3, d0 * 0.075), em: 8 }, rf = staticMin(KMIN, b8, Infinity, Infinity, 0, true);
+          if (rf) { bk = { k: KMIN, base: b8, R: rf.R, E: rf.E }; }
+        }
+        if (bk) { sb = { lo: bk.k, base: bk.base, R: bk.R, E: bk.E }; }
       }
       if (!sb && WV && WV.r > 0) {                                      // רדיוס אחיד: אותו R בכל העמודים; אם הוא לא תקין (חפיפה) — נופלים לחיפוש הישן
         [8, 9, 11].some(function (em) {
@@ -536,7 +547,8 @@
       secTabs.style.setProperty('top', (H + under) + 'px');
     }
     var dSvc = 0.177 * (H - (title ? title.getBoundingClientRect().height : 0) - 12);   // = עיגול החטיבה ב-services.html במסך הזה
-    fitWheel(W, availH, dSvc, Math.max(11, Math.min(22, dSvc * 0.1583)));
+    if (DIV) { availH -= 16; }                                  // 16px מתחת לכותרת + 6px זוהר החצים
+    fitWheel(W - 12, availH, dSvc, Math.max(11, Math.min(22, dSvc * 0.1583)));
     if (ctl && !ctl.hidden && FIXEDS) {                         // הגלגל גבוה (גדלים קבועים): שורת הפקדים יורדת עד 20px מתחתיו
       var wb = wheel.getBoundingClientRect().bottom, cr = ctl.getBoundingClientRect(), op = ctl.offsetParent ? ctl.offsetParent.getBoundingClientRect() : { top: 0 };
       if (cr.top < wb + 20) { ctl.style.setProperty('top', (wb + 20 - op.top) + 'px'); }

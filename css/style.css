@@ -9666,9 +9666,10 @@ html.sd-split #careers .careers-row { grid-template-columns: repeat(auto-fill, m
 /* ===== גודל גלגל אחיד בכל הדפים (services / planning / construction / real-estate / special) =====
    הייחוס: real-estate.html ב-1920×1080. כל הערכים תלויים רק בגודל החלון: בגדלים קטנים מ-1920×1080 הכול מתכווץ באותו יחס. ===== */
 :root {
-  --wheel-circle: 104px;
-  --wheel-logo: 170px;
-  --wheel-label: 16px;
+  --wheel-k: 1;   /* מקדם הקטנה (JS, לפי גודל הקופסה האמיתית; מינימום .875) */
+  --wheel-circle: calc(96px * var(--wheel-k));
+  --wheel-logo: calc(160px * var(--wheel-k));
+  --wheel-label: calc(16px * var(--wheel-k));
   --wheel-r: 0px;   /* 0 = הרדיוס התקין הקטן ביותר; מוגדר למטה לדסקטופ */
 }
 
