@@ -213,7 +213,7 @@
   }
   /* עמוד חטיבה: הרדיוס הקטן ביותר (בקפיצות של 2px) שבו אף עיגול / תווית לא נוגע בלוגו או בשכנים (רווח SEP), ושהגלגל נכנס ב-availW × availH; null = לא נכנס */
   function dRect(x, y, r) { return Math.hypot(Math.max(r.l - x, 0, x - r.r), Math.max(r.t - y, 0, y - r.b)); }
-  function staticMin(k, base, availW, availH) {
+  function staticMin(k, base, availW, availH, Rfix) {
     var m = measureAt(k, base), gap = base.gap * k, d = m.d, hubR = m.hub / 2, rr = d / 2 * 1.06, lists = groupLists();
     var SEP = 10, LOGO = 10, ARW = 14, GAPA = 16;                // רווחים: בין עיגולים / מהלוגו / בין חץ לתווית / בין חץ לעיגול (כמו GAP ב-GMSvcArcs)
     var sz = lists.map(function (l) { return l.map(function (b) { var n = b.querySelector('.pj-name'); return { w: n.offsetWidth, h: n.offsetHeight }; }); });
@@ -249,6 +249,10 @@
       return good ? Es : null;
     };
     var best = null;
+    if (Rfix) {                                                  // רדיוס אחיד (--wheel-r): רק בודקים שהוא תקין — בלי חיפוש ובלי תלות בגודל הקופסה
+      var Ef = valid(Rfix);
+      return Ef ? { R: Rfix, E: Ef } : null;
+    }
     for (var R = hubR + d / 2 + LOGO; R < 2000; R += 2) {
       var c = ringAt(d, gap, m.hub, R, R);
       if (c.ww > availW || c.wh > availH) { break; }
@@ -270,13 +274,24 @@
     });
     return best;
   }
+  /* גדלים אחידים לכל הגלגלים (משתני CSS --wheel-circle / --wheel-logo / --wheel-label / --wheel-r ב-css/style.css; תלויים רק בגודל החלון) */
+  function wheelVars() {
+    var pr = document.createElement('div'), out = {};
+    pr.style.cssText = 'position:absolute;visibility:hidden;pointer-events:none;height:0;overflow:hidden';
+    ['circle', 'logo', 'label', 'r'].forEach(function (n) { var c = document.createElement('i'); c.style.cssText = 'display:block;width:var(--wheel-' + n + ')'; c.setAttribute('data-n', n); pr.appendChild(c); });
+    document.body.appendChild(pr);
+    [].forEach.call(pr.children, function (c) { out[c.getAttribute('data-n')] = c.getBoundingClientRect().width; });
+    document.body.removeChild(pr);
+    return out;
+  }
   function fitWheel(availW, availH, dSvc, fsSvc) {
     var big = !IP && isFinite(availH);                          /* projects.html דסקטופ: 84px / 15px / לוגו 130px */
     var desk = !big && window.innerWidth >= 1280 && isFinite(availH);   /* in-progress: 66px / 14px / לוגו 112px */
     var d0 = big ? 84 : desk ? 66 : dSvc, f0 = big ? 15 : desk ? 14 : fsSvc, g;   // מקטינים ביחס אחיד רק אם לא נכנס
     HUBK = big ? 130 / 84 : 112 / 66;
     HUBFIX = 0;
-    if (big && DIV) { d0 = 92; f0 = 15; HUBK = 130 / 92; HUBFIX = 130; }       /* עמודי חטיבה (דסקטופ): עיגול 92px / תווית 15px / לוגו 130px */
+    var WV = null;
+    if (big && DIV) { WV = wheelVars(); d0 = WV.circle; f0 = WV.label; HUBK = WV.logo / WV.circle; HUBFIX = WV.logo; }       /* עמודי חטיבה (דסקטופ): הגדלים האחידים מ-css/style.css (1920×1080: עיגול 92 / תווית 15 / לוגו 130 / R 229) */
     if (big && secTabs) { d0 = 80; f0 = 14; HUBK = 125 / 80; }   // עם גלולות המגזר מתחת לנגן: 80px / 14px / לוגו 125px
     var fits = function (x) { return x.ww <= availW && (!isFinite(availH) || x.wh <= availH); };
     var best = null;
@@ -288,7 +303,15 @@
     var lo = best.lo;
     g = measureAt(lo, best.base);
     if (DIV) {                                                   // טבעת קבועה (לא מסתובבת): הגדול ביותר שנכנס, לפי הגיאומטריה הקבועה
-      var sb = staticBest(d0, f0, availW, availH);
+      var sb = null;
+      if (WV && WV.r > 0) {                                      // רדיוס אחיד: אותו R בכל העמודים; אם הוא לא תקין (חפיפה) — נופלים לחיפוש הישן
+        [8, 9, 11].some(function (em) {
+          var base = { d: d0, fs: f0, gap: Math.max(3, d0 * 0.075), em: em }, r = staticMin(1, base, availW, availH, WV.r);
+          if (r) { sb = { lo: 1, base: base, R: r.R, E: r.E }; return true; }
+          return false;
+        });
+      }
+      if (!sb) { sb = staticBest(d0, f0, availW, availH); }
       if (sb) { lo = sb.lo; g = measureAt(lo, sb.base); g.R = sb.R; g.E = sb.E; }
     }
     if (DIV) { g = staticRing(g); }

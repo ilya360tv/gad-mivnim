@@ -110,7 +110,7 @@
   function layoutDesktop() {
     var title = document.querySelector('.svc-right .section-title');
     var right = document.querySelector('.svc-right');
-    ring.style.removeProperty('--s'); resetSpread();
+    ring.style.removeProperty('--s'); resetSpread(); ring.classList.remove('svc-wheel');
     stage.classList.remove('svc-abs');
     [ads, right].forEach(function (e) { if (e) { ['left', 'top', 'width', 'height'].forEach(function (p) { e.style.removeProperty(p); }); } });
     if (title) { ['font-size', 'width', 'translate', 'height', 'line-height'].forEach(function (p) { title.style.removeProperty(p); }); }
@@ -145,15 +145,7 @@
       s = Math.min(W, H - (title ? title.getBoundingClientRect().height : 0) - gap);
     }
     ring.style.setProperty('--s', Math.floor(Math.max(160, s)) + 'px');
-    // הטבעת כוללת מעט ריק מתחת לתווית התחתונה — מגדילים עד שהתווית נוגעת בקו התחתון של הנגן (באותו קו עליון ותחתון)
-    var lab = ring.querySelector('.svc-n3 .svc-name'), target = top + H;
-    for (var k = 0; k < 12 && lab; k++) {
-      var nd = lab.parentNode, off = target - (ring.getBoundingClientRect().top + nd.offsetTop - nd.querySelector('.gm-circle').offsetWidth / 2 + lab.offsetTop + lab.offsetHeight);
-      if (Math.abs(off) < 0.6) { break; }
-      s = Math.min(W, Math.max(160, s + off / 0.96));
-      ring.style.setProperty('--s', s.toFixed(1) + 'px');
-    }
-    spreadRing(right, title);
+    wheelPlace();
     keepInside(right);
     if (wideT.matches) { tickerLayout(title); } else { placeTitle(title); }
   }
@@ -235,6 +227,29 @@
     }
     var r = title.getBoundingClientRect();
     title.style.setProperty('translate', (cxT - (r.left + r.right) / 2) + 'px ' + (cyT - (r.top + r.bottom) / 2) + 'px');
+  }
+  /* גדלים אחידים (css/style.css: --wheel-circle / --wheel-logo / --wheel-label / --wheel-r — אותם ערכים כמו בעמודי החטיבה; תלויים רק בגודל החלון).
+     הטבעת כאן: 4 עיגולים על מעגל אחד ברדיוס R סביב מרכז הלוגו, הראשון ב-12; העיגול העליון נוגע בראש תיבת הטבעת. */
+  function wheelVars() {
+    var pr = document.createElement('div'), out = {};
+    pr.style.cssText = 'position:absolute;visibility:hidden;pointer-events:none;height:0;overflow:hidden';
+    ['circle', 'logo', 'label', 'r'].forEach(function (n) { var c = document.createElement('i'); c.style.cssText = 'display:block;width:var(--wheel-' + n + ')'; c.setAttribute('data-n', n); pr.appendChild(c); });
+    document.body.appendChild(pr);
+    [].forEach.call(pr.children, function (c) { out[c.getAttribute('data-n')] = c.getBoundingClientRect().width; });
+    document.body.removeChild(pr);
+    return out;
+  }
+  function wheelPlace() {
+    ring.classList.add('svc-wheel');
+    var V = wheelVars(), d = V.circle, R = V.r, cx = ring.offsetWidth / 2, cy = d / 2 * 1.06 + R, dirs = [[0, -1], [-1, 0], [0, 1], [1, 0]], bottom = 0;
+    NAMES.forEach(function (n, i) {
+      var nd = ring.querySelector('.svc-' + n), lab = nd.querySelector('.svc-name');
+      nd.style.setProperty('left', (cx + dirs[i][0] * R) + 'px');
+      nd.style.setProperty('top', (cy + dirs[i][1] * R) + 'px');
+      bottom = Math.max(bottom, cy + dirs[i][1] * R + d / 2 + lab.offsetTop + lab.offsetHeight);
+    });
+    ring.querySelector('.svc-hub').style.setProperty('top', cy + 'px');
+    ring.style.setProperty('height', Math.ceil(bottom + 2) + 'px');
   }
   var HUBGAP = 22;   // הדרישה ≥ 20; 2px מרווח ביטחון לעיגול (גם כשהוא מוגדל 6% בריחוף) ולעיגול מדידה
   function resetSpread() {

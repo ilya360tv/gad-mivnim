@@ -9599,7 +9599,7 @@ div.pj-node { cursor: default; }
 }
 
 /* לוגו מרכזי אחיד: מעגל החטיבות ב-services.html = הלוגו בגלגל עמודי החטיבה (דסקטופ; js/projects-wheel.js: 130px) */
-:root { --gm-hub: 130px; }
+:root { --gm-hub: var(--wheel-logo, 130px); }
 @media (min-width: 1024px) {
   html[dir] body #main .svc-ring .svc-hub.gm-circle { width: var(--gm-hub); height: var(--gm-hub); }
 }
@@ -9660,3 +9660,16 @@ html.sd-split[dir] body #main#main#main #gallery .gm-row.is-replaced { display: 
 html.sd-split #info .info-cards { --ic-w: calc((100cqw - 2 * var(--ic-gap) - .1px) / 3); }
 html.sd-split #info .info-mq__src { white-space: nowrap; }
 html.sd-split #careers .careers-row { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 14px; overflow: visible; }
+
+/* ===== גודל גלגל אחיד בכל הדפים (services / planning / construction / real-estate / special) =====
+   הייחוס: real-estate.html ב-1920×1080. כל הערכים תלויים רק בגודל החלון: בגדלים קטנים מ-1920×1080 הכול מתכווץ באותו יחס. ===== */
+:root {
+  --wheel-circle: min(92px, calc(100vw * 92 / 1920), calc(100vh * 92 / 1080));
+  --wheel-logo: min(130px, calc(100vw * 130 / 1920), calc(100vh * 130 / 1080));
+  --wheel-label: min(15px, calc(100vw * 15 / 1920), calc(100vh * 15 / 1080));
+  --wheel-r: min(229px, calc(100vw * 229 / 1920), calc(100vh * 229 / 1080));
+}
+
+/* services.html (דסקטופ): מעגל החטיבות באותם גדלים כמו גלגלי עמודי החטיבה — js/services-layout.js מוסיף .svc-wheel ומציב את העיגולים ברדיוס --wheel-r */
+.svc-ring.svc-wheel { --gm-circle: var(--wheel-circle); }
+.svc-ring.svc-wheel .svc-name { font-size: var(--wheel-label); margin-top: max(3px, calc(var(--wheel-circle) * .075)); }
