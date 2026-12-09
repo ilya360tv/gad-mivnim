@@ -9706,7 +9706,7 @@ html.sd-split #careers .careers-row { grid-template-columns: repeat(auto-fill, m
 html[dir] body #main .pj-crumb .section-eyebrow.page-eyebrow, html[dir] body #main .pj-back.section-eyebrow.page-eyebrow { margin: 0 !important; display: inline-flex !important; align-items: center; gap: 8px; text-decoration: none; color: inherit; cursor: pointer; }
 html[dir] body #main .pj-crumb .pj-crumb__pill.is-current { cursor: default; }
 html[dir] body #main .pj-back.section-eyebrow.page-eyebrow { position: absolute; translate: 0 -50%; }
-html[dir] body #main .pj-crumb .pj-crumb__pill.is-current::after { box-shadow: 0 0 0 1px rgba(125, 211, 252, .95), 0 0 14px rgba(56, 189, 248, .5) !important; }
+html[dir] body #main .pj-crumb .pj-crumb__pill.is-current::after { box-shadow: 0 0 0 1.5px #4be06f, 0 0 14px rgba(35, 177, 71, .55) !important; }
 html[dir] body #main .pj-crumb .pj-crumb__pill.is-current { color: #fff; }
 .pj-crumb a.page-eyebrow:focus-visible, .pj-back:focus-visible { outline: 2px solid #7dd3fc; outline-offset: 6px; border-radius: 999px; }
 .pj-crumb__arrow { margin-inline: 9px; display: inline-flex; color: #38bdf8; filter: drop-shadow(0 0 5px rgba(56, 189, 248, .75)); }
