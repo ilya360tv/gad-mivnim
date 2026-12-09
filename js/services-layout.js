@@ -114,6 +114,7 @@
     stage.classList.remove('svc-abs');
     [ads, right].forEach(function (e) { if (e) { ['left', 'top', 'width', 'height'].forEach(function (p) { e.style.removeProperty(p); }); } });
     if (title) { ['font-size', 'width', 'translate', 'height', 'line-height'].forEach(function (p) { title.style.removeProperty(p); }); }
+    tickerOff(title);
     if (!wide.matches || !ads || ads.hidden || !right) { return; }
     var a = document.querySelector('nav a[href="info.html"]');
     var b = document.querySelector('nav a[href="contact.html"]');
@@ -153,10 +154,56 @@
       ring.style.setProperty('--s', s.toFixed(1) + 'px');
     }
     spreadRing(right, title);
-    placeTitle(title);
+    if (wideT.matches) { tickerLayout(title); } else { placeTitle(title); }
   }
   // הגדלת רדיוס הטבעת (בלי לשנות עיגול / תווית / לוגו): כל עיגול וכל תווית ≥ HUBGAP פיקסלים מטבעת הלוגו.
   // הטבעת גדלה כלפי מטה עד 30px מעל פס הגלולות הנע; אם אין מקום — העמודה (והכותרת) עולות עד 16px מתחת לגלולת "השירותים שלנו".
+  // ===== סרט נע (≥1280px): הכותרת h2 נשארת בפריסה (שומרת מקום, שקופה, נקראת פעם אחת לקוראי מסך) ומעליה פס נע בין הגלולה לבין עיגול הלוגו =====
+  var wideT = window.matchMedia('(min-width: 1280px)');
+  var tick = null, tickKey = '', TICK_PAD = 24, TICK_SPEED = 40, SEPT = ' ✦ ';
+  function tickerOff(title) {
+    if (tick) { tick.hidden = true; }
+    if (title) { title.classList.remove('svc-lead-ticker'); }
+  }
+  function tickerState() {
+    if (!tick) { return; }
+    tick.classList.toggle('is-calm', reduced());
+    tick.classList.toggle('is-paused', document.hidden || !visible);
+  }
+  function tickerLayout(title) {
+    var eb = document.querySelector('#services .page-eyebrow'), logo = document.querySelector('.site-header .logo');
+    if (!title || !eb || !logo) { tickerOff(title); placeTitle(title); return; }
+    var pr = eb.getBoundingClientRect(), lr = logo.getBoundingClientRect(), L, Rr;
+    if (pr.right < lr.left) { L = pr.right + TICK_PAD; Rr = lr.left - TICK_PAD; }
+    else if (lr.right < pr.left) { L = lr.right + TICK_PAD; Rr = pr.left - TICK_PAD; }
+    else { tickerOff(title); placeTitle(title); return; }
+    if (Rr - L < 80) { tickerOff(title); placeTitle(title); return; }
+    var right = title.parentNode, rr = right.getBoundingClientRect(), cs = getComputedStyle(title), h = title.getBoundingClientRect().height, text = title.textContent.replace(/\s+/g, ' ').trim();
+    if (!tick) {
+      tick = document.createElement('div'); tick.className = 'svc-tick'; tick.setAttribute('aria-hidden', 'true');   // הכותרת עצמה (h2) היא העותק היחיד לקוראי מסך
+      tick.appendChild(document.createElement('div')).className = 'svc-tick__track';
+      right.appendChild(tick);
+    }
+    tick.hidden = false; title.classList.add('svc-lead-ticker');
+    var st = tick.style;
+    st.left = (L - rr.left) + 'px'; st.width = (Rr - L) + 'px'; st.height = h + 'px'; st.top = ((pr.top + pr.bottom) / 2 - rr.top - h / 2) + 'px';
+    st.fontFamily = cs.fontFamily; st.fontWeight = cs.fontWeight; st.fontSize = cs.fontSize; st.letterSpacing = cs.letterSpacing; st.color = cs.color; st.lineHeight = h + 'px';
+    var key = [text, cs.fontSize, cs.fontFamily, cs.letterSpacing, Math.round(Rr - L)].join('|'), track = tick.firstChild;
+    if (key !== tickKey) {
+      tickKey = key; track.textContent = '';
+      var unit = function () {
+        var f = document.createDocumentFragment(), it = document.createElement('span'), sp = document.createElement('span');
+        it.className = 'svc-tick__item'; it.textContent = text; sp.className = 'svc-tick__sep'; sp.textContent = SEPT; sp.setAttribute('aria-hidden', 'true');
+        f.appendChild(it); f.appendChild(sp); return f;
+      };
+      track.appendChild(unit());
+      var uw = track.offsetWidth || 1, n = Math.ceil((Rr - L) / uw) + 2;
+      for (var i = 1; i < n; i++) { var u = unit(); u.firstChild.setAttribute('aria-hidden', 'true'); track.appendChild(u); }
+      track.firstChild.setAttribute('aria-hidden', 'true');
+      track.style.setProperty('--tick-shift', uw + 'px'); track.style.setProperty('--tick-dur', (uw / TICK_SPEED).toFixed(2) + 's');
+    }
+    tickerState();
+  }
   // הכותרת h2 (שורה אחת): מרכזה האנכי = מרכז הגלולה "השירותים שלנו"; מרכזה האופקי = מרכז העיגול העליון של הטבעת.
   // ההזזה ב-translate (לא משנה את הפריסה — הטבעת נשארת במקומה). אם היא נוגעת (רווח < 16px) בגלולה / בלוגו / בגלולות הניווט — מקטינים רק את הגופן.
   var TGAP = 16;
@@ -260,7 +307,7 @@
     if (!running()) { return; }
     timer = setTimeout(function () { activate((active + 1) % 4); schedule(); }, period());
   }
-  function syncPaused() { ring.classList.toggle('is-paused', !visible || document.hidden); schedule(); }
+  function syncPaused() { ring.classList.toggle('is-paused', !visible || document.hidden); tickerState(); schedule(); }
   function finishIntro() {
     if (started) { return; }
     ring.classList.remove('is-intro');

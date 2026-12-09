@@ -9603,3 +9603,17 @@ div.pj-node { cursor: default; }
 @media (min-width: 1024px) {
   html[dir] body #main .svc-ring .svc-hub.gm-circle { width: var(--gm-hub); height: var(--gm-hub); }
 }
+
+/* services.html (≥1280px) — הכותרת h2 כסרט נע בין הגלולה "השירותים שלנו" ללוגו (js/services-layout.js → tickerLayout) */
+.svc-tick { position: absolute; z-index: 3; overflow: hidden; direction: ltr; white-space: nowrap; pointer-events: auto;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 24px, #000 calc(100% - 24px), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 24px, #000 calc(100% - 24px), transparent); }
+.svc-tick[hidden] { display: none; }
+.svc-tick__track { display: flex; width: max-content; will-change: transform; animation: svcTick var(--tick-dur, 30s) linear infinite; }
+.svc-tick__item, .svc-tick__sep { flex: none; direction: rtl; }
+@keyframes svcTick { to { transform: translateX(calc(var(--tick-shift, 0px) * -1)); } }
+.svc-tick:hover .svc-tick__track, .svc-tick.is-paused .svc-tick__track { animation-play-state: paused; }
+.svc-tick.is-calm .svc-tick__track { animation: none; width: 100%; justify-content: center; }
+.svc-tick.is-calm .svc-tick__item { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.svc-tick.is-calm .svc-tick__sep, .svc-tick.is-calm .svc-tick__item:not(:first-child) { display: none; }
+@media (min-width: 1280px) { html[lang][dir] body #main#main #services .svc-right .section-title.svc-lead-ticker { opacity: 0 !important; pointer-events: none; } }
