@@ -82,7 +82,7 @@
   hub.appendChild(hubImg);
   var orbit = el('div', 'pj-orbit');
   /* partners: חלוקה שווה ל-2 קבוצות; קבוצה שלישית רק כשיש יותר מ-10 בקבוצה (17 → 9 + 8; 21 → 7 + 7 + 7). פחות מ-6 — קבוצה אחת */
-  function groupCount(n) { return n < (DIV ? 11 : 6) ? 1 : Math.max(2, Math.ceil(n / 10)); }   // בעמודי חטיבה: עד 10 — טבעת אחת
+  function groupCount(n) { return DIV ? Math.max(1, Math.ceil(n / 5)) : n < 6 ? 1 : Math.max(2, Math.ceil(n / 10)); }   // בעמודי חטיבה: עד 5 בטבעת (14 → 5 + 5 + 4)
   function slot(i, n) {                                        // לקטגוריה ה-i: באיזו קבוצה (g), מיקום בטבעת (pos) וגודל הקבוצה (size)
     var G = groupCount(n), base = Math.floor(n / G), extra = n % G, g = 0, start = 0, size = base + (extra ? 1 : 0);
     while (g < G - 1 && i >= start + size) { start += size; g++; size = base + (g < extra ? 1 : 0); }
@@ -439,7 +439,7 @@
     // projects: הגלגל 24px מתחת לכותרת; in-progress: אותה חלוקת שטח כמו קודם (30px + רווחים)
     var availH = IP ? H - titleH - 30 - 2 * gapY - moreH - 14 : H - titleH - 24;
     if (GRP) {                                                  // מורידים את כל מה שמעל ומתחת לגלגל (גלולות / כותרת, פקדים, כפתורים)
-      var others = Array.prototype.filter.call(right.children, function (c) { return c !== box && !c.hidden && c !== panel; });
+      var others = Array.prototype.filter.call(right.children, function (c) { return c !== box && !c.hidden && c !== panel && !(DIV && c.classList.contains('pj-groups')); });   // עמוד חטיבה: שורת הפקדים יושבת מתחת לגלגל (בגובה הכפתורים שמשמאל), הגלגל באותו גודל כמו בעמוד בלי קבוצות
       availH = H - others.reduce(function (s, c) { return s + c.offsetHeight; }, 0) - (others.length + 1) * gapY;
     }
     if (secTabs) {   // הגלולות: 60px מתחת לתחתית הנגן (פחות — אם אין גובה במסך); לא תופסות מקום מהגלגל. נשברו לשתי שורות — מצופפים
