@@ -73,8 +73,8 @@
       if (!svg) { continue; }
       var p1 = P(start), p2 = P(endA);
       var d = 'M' + f(p1[0]) + ' ' + f(p1[1]) + ' A' + f(A) + ' ' + f(R) + ' 0 ' + (start - endA > 180 ? 1 : 0) + ' 0 ' + f(p2[0]) + ' ' + f(p2[1]);
-      var pa = mk('svc-arc', d), pf = mk('svc-flow', d), ph = mk('svc-head', 'M' + f(w1[0]) + ' ' + f(w1[1]) + ' L' + f(tipPt[0]) + ' ' + f(tipPt[1]) + ' L' + f(w2[0]) + ' ' + f(w2[1]));
-      [pa, pf, ph].forEach(function (e) { e.style.setProperty('--i', k); e.setAttribute('data-k', k); svg.appendChild(e); });
+      var pa = mk('svc-arc', d), pt = mk('svc-flow svc-flow-tail', d), pf = mk('svc-flow', d), ph = mk('svc-head', 'M' + f(w1[0]) + ' ' + f(w1[1]) + ' L' + f(tipPt[0]) + ' ' + f(tipPt[1]) + ' L' + f(w2[0]) + ' ' + f(w2[1]));
+      [pa, pt, pf, ph].forEach(function (e) { e.style.setProperty('--i', k); e.setAttribute('data-k', k); svg.appendChild(e); });
     }
     return lens;
   };
@@ -154,7 +154,18 @@
       ring.style.setProperty('--s', s.toFixed(1) + 'px');
     }
     spreadRing(right, title);
+    keepInside(right);
     if (wideT.matches) { tickerLayout(title); } else { placeTitle(title); }
+  }
+  // כל העיגולים והתוויות (ועוד 12px לזוהר) חייבים להישאר בתוך העמודה הימנית — לא נחתכים בקצה
+  function keepInside(right) {
+    var cr = right.getBoundingClientRect(), L = 1e9, Rr = -1e9, M = 12;
+    ring.querySelectorAll('.svc-node').forEach(function (n) {
+      [n.querySelector('.gm-circle'), n.querySelector('.svc-name')].forEach(function (e) { var r = e.getBoundingClientRect(); L = Math.min(L, r.left); Rr = Math.max(Rr, r.right); });
+    });
+    var dx = 0;
+    if (Rr > cr.right - M) { dx = cr.right - M - Rr; } else if (L < cr.left + M) { dx = cr.left + M - L; }
+    if (dx && Rr - L <= cr.width - 2 * M) { ring.style.setProperty('translate', dx.toFixed(1) + 'px 0'); }
   }
   // הגדלת רדיוס הטבעת (בלי לשנות עיגול / תווית / לוגו): כל עיגול וכל תווית ≥ HUBGAP פיקסלים מטבעת הלוגו.
   // הטבעת גדלה כלפי מטה עד 30px מעל פס הגלולות הנע; אם אין מקום — העמודה (והכותרת) עולות עד 16px מתחת לגלולת "השירותים שלנו".
@@ -228,6 +239,7 @@
   var HUBGAP = 22;   // הדרישה ≥ 20; 2px מרווח ביטחון לעיגול (גם כשהוא מוגדל 6% בריחוף) ולעיגול מדידה
   function resetSpread() {
     ring.style.removeProperty('height');
+    ring.style.removeProperty('translate');
     ring.querySelectorAll('.svc-node, .svc-hub').forEach(function (e) { e.style.removeProperty('left'); e.style.removeProperty('top'); });
   }
   function spreadRing(right, title) {

@@ -9617,3 +9617,19 @@ div.pj-node { cursor: default; }
 .svc-tick.is-calm .svc-tick__item { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 .svc-tick.is-calm .svc-tick__sep, .svc-tick.is-calm .svc-tick__item:not(:first-child) { display: none; }
 @media (min-width: 1280px) { html[lang][dir] body #main#main #services .svc-right .section-title.svc-lead-ticker { opacity: 0 !important; pointer-events: none; } }
+
+/* הברק לאורך החצים (services.html + עמודי החטיבה): ירוק זוהר כמו ה-D בלוגו (#23B147); ליבה בהירה (3px, ~12% מהחץ) + זנב מתמעט (~25%) + זוהר; ראש החץ מהבהב בירוק כשהברק מגיע אליו */
+.svc-ring .svc-flow, .pj-stage[data-div] .svc-flow { stroke: #4be06f; stroke-width: 3; stroke-dasharray: .12 2; stroke-dashoffset: .12; filter: drop-shadow(0 0 3px #23B147) drop-shadow(0 0 7px rgba(35, 177, 71, .85)); }
+.svc-ring .svc-flow.svc-flow-tail, .pj-stage[data-div] .svc-flow.svc-flow-tail { stroke: #23B147; stroke-width: 2.4; stroke-dasharray: .25 2; stroke-dashoffset: .25; filter: drop-shadow(0 0 5px rgba(35, 177, 71, .6)); }
+.svc-ring .svc-flow.is-hot, .pj-stage[data-div] .svc-flow.is-hot { opacity: 1; animation: svcSweepG 1.7s cubic-bezier(.45, 0, .55, 1) forwards; }
+.svc-ring .svc-flow.svc-flow-tail.is-hot, .pj-stage[data-div] .svc-flow.svc-flow-tail.is-hot { opacity: .5; animation-name: svcSweepT; }
+@keyframes svcSweepG { from { stroke-dashoffset: .12; } to { stroke-dashoffset: -1; } }
+@keyframes svcSweepT { from { stroke-dashoffset: .25; } to { stroke-dashoffset: -.87; } }
+.svc-ring .svc-head.is-hot, .pj-stage[data-div] .svc-head.is-hot { animation: svcHeadFlash 2.1s linear 1; }
+@keyframes svcHeadFlash {
+  0%, 50% { stroke: #38bdf8; filter: none; }
+  64% { stroke: #5df08a; filter: drop-shadow(0 0 5px #23B147) drop-shadow(0 0 10px rgba(35, 177, 71, .8)); }
+  86%, 100% { stroke: #38bdf8; filter: none; }
+}
+@media (prefers-reduced-motion: reduce) { .svc-ring .svc-head.is-hot, .pj-stage[data-div] .svc-head.is-hot { animation: none; } }
+html.a11y-no-motion .svc-ring .svc-head.is-hot, html.a11y-no-motion .pj-stage[data-div] .svc-head.is-hot { animation: none; }
