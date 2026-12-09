@@ -9681,3 +9681,14 @@ html.sd-split #careers .careers-row { grid-template-columns: repeat(auto-fill, m
 .pj-wheel.pj-radial .pj-in { top: calc(var(--d, 60px) / -2); }
 .pj-wheel.pj-radial .pj-name { -webkit-line-clamp: 2; line-clamp: 2; position: absolute; left: 50%; top: calc(var(--d, 60px) / 2); margin: 0; translate: calc(-50% + var(--lx, 0px)) calc(-50% + var(--ly, 0px)); }
 .svc-ring.svc-wheel .svc-name { position: absolute; left: 50%; top: calc(var(--wheel-circle) / 2); margin: 0; translate: calc(-50% + var(--lx, 0px)) calc(-50% + var(--ly, 0px)); }
+
+/* ===== תוויות מעוגלות (SVG textPath) על קשת מעל כל עיגול, 8px מחוץ למסגרת — דסקטופ ≥1280 (js/services-layout.js → GMArcLabel) ===== */
+.gm-arc { position: absolute; left: 50%; translate: -50% -50%; overflow: visible; pointer-events: none; display: none; z-index: 3; }
+.pj-wheel .gm-arc { top: calc(var(--d, 60px) / 2); }
+.svc-ring .gm-arc { top: calc(var(--wheel-circle) / 2); }
+.pj-wheel.pj-radial .gm-arc, .svc-ring.svc-wheel .gm-arc { display: block; }
+.gm-arc text { font-family: 'Rubik', 'Segoe UI', Arial, sans-serif; font-weight: 700; fill: #38bdf8; transition: fill .3s ease; }
+.pj-node:hover .gm-arc text, .svc-node:hover .gm-arc text, .pj-node:focus-visible .gm-arc text, .svc-node:focus-visible .gm-arc text { fill: #7dd3fc; }
+.pj-node.is-active .gm-arc text, .svc-node.is-active .gm-arc text { fill: #fff; }
+.pj-wheel.pj-radial .pj-name, .svc-ring.svc-wheel .svc-name { color: transparent !important; overflow: hidden !important; max-width: none !important; -webkit-line-clamp: unset !important; pointer-events: none; }
+.svc-ring.svc-wheel .svc-name *, .pj-wheel.pj-radial .pj-name * { color: transparent !important; text-shadow: none !important; }

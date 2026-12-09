@@ -38,19 +38,21 @@
      uni = { r: רדיוס העיגול, gap: הרווח מקצה העיגול (גם בתחילת החץ וגם בקצה ראש החץ) }. מחזיר גם את הגיאומטריה למדידה. */
   function uniformArrows(svg, cx, cy, R, ang, uni) {
     var n = ang.length, rad = function (d) { return d * Math.PI / 180; }, step = 360 / n;
-    var th = 2 * Math.asin(Math.min(1, (uni.r + uni.gap) / (2 * R))) * 180 / Math.PI;     // היסט זוויתי שבו המרחק מקצה העיגול = gap
+    var Ra = uni.Ra || R, th;                                                              // Ra = רדיוס קשת החצים (קטן מ-R: החצים נכנסים לעיגול מהצד הפנימי — הרחק מהתוויות שמעל העיגולים)
+    if (Ra === R) { th = 2 * Math.asin(Math.min(1, (uni.r + uni.gap) / (2 * R))) * 180 / Math.PI; }     // היסט זוויתי שבו המרחק מקצה העיגול = gap
+    else { var rho = uni.r + uni.gap, cs = (R * R + Ra * Ra - rho * rho) / (2 * R * Ra); th = (cs >= 1 || cs <= -1) ? 90 : Math.acos(cs) * 180 / Math.PI; }
     var a0 = ang[0], start = a0 - th, tip = a0 - step + th;
-    var endA = tip + (TAIL / R) * 180 / Math.PI;
-    var P = function (a) { return [cx + R * Math.cos(rad(a)), cy + R * Math.sin(rad(a))]; };
+    var endA = tip + (TAIL / Ra) * 180 / Math.PI;
+    var P = function (a) { return [cx + Ra * Math.cos(rad(a)), cy + Ra * Math.sin(rad(a))]; };
     var tipP = P(tip), tt = rad(tip), tp = [Math.sin(tt), -Math.cos(tt)], tn = [-tp[1], tp[0]];
     var w1 = [tipP[0] - tp[0] * HEAD + tn[0] * HEAD * .75, tipP[1] - tp[1] * HEAD + tn[1] * HEAD * .75];
     var w2 = [tipP[0] - tp[0] * HEAD - tn[0] * HEAD * .75, tipP[1] - tp[1] * HEAD - tn[1] * HEAD * .75];
-    var p1 = P(start), p2 = P(endA), len = R * rad(start - endA);
+    var p1 = P(start), p2 = P(endA), len = Ra * rad(start - endA);
     var geom = { start: start, tip: tip, endA: endA, len: len, th: th, startPt: p1, tipPt: tipP, wings: [w1, w2], gap: uni.gap };
     if (!svg) { return geom; }
     while (svg.firstChild) { svg.removeChild(svg.firstChild); }
     if (endA >= start) { return geom; }
-    var d = 'M' + f(p1[0]) + ' ' + f(p1[1]) + ' A' + f(R) + ' ' + f(R) + ' 0 ' + (start - endA > 180 ? 1 : 0) + ' 0 ' + f(p2[0]) + ' ' + f(p2[1]);
+    var d = 'M' + f(p1[0]) + ' ' + f(p1[1]) + ' A' + f(Ra) + ' ' + f(Ra) + ' 0 ' + (start - endA > 180 ? 1 : 0) + ' 0 ' + f(p2[0]) + ' ' + f(p2[1]);
     var dh = 'M' + f(w1[0]) + ' ' + f(w1[1]) + ' L' + f(tipP[0]) + ' ' + f(tipP[1]) + ' L' + f(w2[0]) + ' ' + f(w2[1]);
     for (var k = 0; k < n; k++) {
       var rot = 'rotate(' + f(ang[k] - a0) + ' ' + f(cx) + ' ' + f(cy) + ')';
@@ -60,6 +62,49 @@
     return geom;
   }
   window.GMUniformArrows = uniformArrows;
+
+  /* תווית מעוגלת: טקסט על קשת (SVG textPath) ממורכזת ב-12 של העיגול, 8px מחוץ למסגרת, ~150°; ארוך — גופן קטן יותר (עד 12px), ואז קשת עד ~190°, ואז שתי קשתות (שורה ראשונה למעלה). לא נחתך אף פעם.
+     host = האלמנט שמכיל את העיגול והתווית (אותה עוגנה כמו התווית הרגילה). מחזיר: pts (נקודות הקשת יחסית למרכז העיגול), ro (גובה מעל המרכז), w, h, cyOff (מרכז התיבה מעל המרכז). */
+  var ARCN = 0;
+  window.GMArcLabel = function (host, txt, d, fs, cls) {
+    var key = [txt, d.toFixed(1), fs.toFixed(2)].join('|');
+    if (host.gmArcKey === key && host.gmArc) { return host.gmArc; }
+    var NS = 'http://www.w3.org/2000/svg', svg = host.gmSvg;
+    if (!svg) { svg = document.createElementNS(NS, 'svg'); svg.setAttribute('class', 'gm-arc ' + cls); svg.setAttribute('aria-hidden', 'true'); svg.setAttribute('focusable', 'false'); host.appendChild(svg); host.gmSvg = svg; host.gmArcId = 'gma' + (++ARCN); }
+    var cv = window.GMArcLabel.cv || (window.GMArcLabel.cv = document.createElement('canvas').getContext('2d'));
+    var meas = function (t, z) { cv.font = '700 ' + z + 'px Rubik, "Segoe UI", Arial, sans-serif'; return cv.measureText(t).width; };
+    var ra = d / 2 + 8, A1 = 150 * Math.PI / 180, A2 = 190 * Math.PI / 180, size = Math.max(12, isFinite(fs) ? fs : 15), lines, guard = 0;
+    for (;;) {
+      if (++guard > 300) { lines = [txt]; break; }
+      if (meas(txt, size) <= ra * A1) { lines = [txt]; break; }
+      if (size > 12) { size -= 0.5; continue; }
+      if (meas(txt, size) <= ra * A2) { lines = [txt]; break; }
+      var w = txt.split(' ').filter(Boolean), bi = -1, bm = 1e9;
+      for (var i = 1; i < w.length; i++) { var m = Math.max(meas(w.slice(0, i).join(' '), size) / (ra + size + 3), meas(w.slice(i).join(' '), size) / ra); if (m < bm) { bm = m; bi = i; } }
+      if (bi > 0 && bm <= A1) { lines = [w.slice(0, bi).join(' '), w.slice(bi).join(' ')]; break; }
+      if (size <= 9) { lines = [txt]; break; }
+      size -= 0.5;
+    }
+    var radii = lines.length === 1 ? [ra] : [ra + size + 3, ra], pts = [], minY = 1e9, maxY = -1e9, maxX = 0, D10 = 10 * Math.PI / 180;
+    while (svg.firstChild) { svg.removeChild(svg.firstChild); }
+    var addPt = function (th, q) { var x = q * Math.sin(th), y = -q * Math.cos(th); pts.push([x, y]); minY = Math.min(minY, y); maxY = Math.max(maxY, y); maxX = Math.max(maxX, Math.abs(x)); };
+    lines.forEach(function (t, L) {
+      var r = radii[L], al = Math.min(100 * Math.PI / 180, meas(t, size) / (2 * r) + 0.03), id = host.gmArcId + '_' + L;
+      var path = document.createElementNS(NS, 'path'), sx = -r * Math.sin(100 * Math.PI / 180), sy = -r * Math.cos(100 * Math.PI / 180);
+      path.setAttribute('id', id); path.setAttribute('fill', 'none');
+      path.setAttribute('d', 'M ' + sx.toFixed(2) + ' ' + sy.toFixed(2) + ' A ' + r.toFixed(2) + ' ' + r.toFixed(2) + ' 0 1 1 ' + (-sx).toFixed(2) + ' ' + sy.toFixed(2));
+      var tx = document.createElementNS(NS, 'text'), tp = document.createElementNS(NS, 'textPath');
+      tx.setAttribute('font-size', size); tx.setAttribute('text-anchor', 'middle');
+      tp.setAttribute('href', '#' + id); tp.setAttributeNS('http://www.w3.org/1999/xlink', 'xlink:href', '#' + id); tp.setAttribute('startOffset', '50%'); tp.textContent = t;
+      tx.appendChild(tp); svg.appendChild(path); svg.appendChild(tx);
+      for (var th = -al; th <= al + 1e-6; th += D10) { addPt(th, r); addPt(th, r + size * 0.8); }
+      addPt(-al, r); addPt(-al, r + size * 0.8); addPt(al, r); addPt(al, r + size * 0.8);
+    });
+    var S = Math.ceil(-minY) + 8;
+    svg.setAttribute('width', 2 * S); svg.setAttribute('height', 2 * S); svg.style.setProperty('width', (2 * S) + 'px', 'important'); svg.style.setProperty('height', (2 * S) + 'px', 'important'); svg.style.setProperty('max-width', 'none', 'important'); svg.setAttribute('viewBox', (-S) + ' ' + (-S) + ' ' + (2 * S) + ' ' + (2 * S));
+    host.gmArcKey = key;
+    return (host.gmArc = { pts: pts, ro: -minY, w: 2 * maxX, h: maxY - minY, cyOff: (minY + maxY) / 2, size: size, lines: lines.length });
+  };
 
   window.GMSvcArcs = function (svg, shapes, cx, cy, R, ang, Rx, uni) {
     if (uni && (!Rx || Rx === R) && shapes.length >= 2) { var g = uniformArrows(svg, cx, cy, R, ang, uni); return shapes.map(function () { return g.len; }); }
@@ -267,43 +312,53 @@
     document.body.removeChild(pr);
     return out;
   }
-  var svcGapA = 18;
+
+  var svcGapA = 30;
   function wheelPlace() {
     ring.classList.add('svc-wheel');
     var pills = document.querySelector('.svc-pills');
     if (pills) { pills.style.removeProperty('translate'); }
+    ring.style.removeProperty('margin-top');
+    var svcRight = ring.closest('.svc-right'), dTop = svcRight ? ring.getBoundingClientRect().top - svcRight.getBoundingClientRect().top : 0;
+    if (dTop > 0) { ring.style.setProperty('margin-top', (-dTop) + 'px'); }   // התווית העליונה על קו הגלולות העליון (הכותרת בשורת הגלולה)
     ring.style.setProperty('width', ring.parentNode.clientWidth + 'px');   // התוויות מחוץ לטבעת — הקופסה ברוחב כל העמודה הימנית
     var KMIN = 0.7;
     for (var K = 1; ; K = Math.max(KMIN, K - 0.01)) {   // לא נכנס בקופסה — מקטינים יחד עיגול / לוגו / תווית / R (לא מתחת ל-.875)
     document.documentElement.style.setProperty('--wheel-k', K);
-    var V = wheelVars(), d = V.circle, hr = V.logo / 2, cx = ring.offsetWidth / 2, dirs = [[0, -1], [-1, 0], [0, 1], [1, 0]], GAPARR = 18, ARW = 14, lg = 6;
+    var V = wheelVars(), d = V.circle, hr = V.logo / 2, cx = ring.offsetWidth / 2, dirs = [[0, -1], [-1, 0], [0, 1], [1, 0]], GAPARR = 18, ARW = 8, lg = 6;
     // תוויות רדיאליות: מחוץ לטבעת — מעל העיגול העליון, מתחת לתחתון, ומשמאל / מימין לצדדים (רחוק מהחצים שצמודים לטבעת)
+    var fz = Math.max(12, V.label);
     var info = NAMES.map(function (n, i) {
-      var nd = ring.querySelector('.svc-' + n), lab = nd.querySelector('.svc-name'), w = lab.offsetWidth, h = lab.offsetHeight;
-      var lx = 0, ly = -(d / 2 + lg + h / 2);   // התווית תמיד מעל העיגול, ממורכזת, 6px מעל הקצה
-      lab.style.setProperty('--lx', lx + 'px'); lab.style.setProperty('--ly', ly + 'px');
-      return { nd: nd, w: w, h: h, lx: lx, ly: ly };
+      var nd = ring.querySelector('.svc-' + n), lab = nd.querySelector('.svc-name');
+      var txt = [].map.call(lab.children.length ? lab.children : [lab], function (e) { return e.textContent.trim(); }).join(' ');
+      var A = window.GMArcLabel(nd, txt, d, fz, 'gm-lbl');
+      lab.style.setProperty('width', A.w + 'px', 'important'); lab.style.setProperty('height', A.h + 'px', 'important');
+      lab.style.setProperty('--lx', '0px'); lab.style.setProperty('--ly', A.cyOff + 'px');
+      return { nd: nd, A: A, w: A.w, h: A.h };
     });
     var rectD = function (x, y, r) { return Math.hypot(Math.max(r.l - x, 0, x - r.r), Math.max(r.t - y, 0, y - r.b)); };
     var ok = function (R) {
       if (R - hr - d / 2 < HUBGAP) { return false; }
-      var rects = info.map(function (it, i) { var x = dirs[i][0] * R + it.lx, y = dirs[i][1] * R + it.ly; return { l: x - it.w / 2, t: y - it.h / 2, r: x + it.w / 2, b: y + it.h / 2 }; });
-      for (var i = 0; i < 4; i++) {                                 // תווית: ≥ 10 מהלוגו, ≥ 6 מעיגול אחר, בלי חפיפה בין תוויות
-        if (rectD(0, 0, rects[i]) - hr < 10) { return false; }
-        for (var j = 0; j < 4; j++) {
-          if (j === i) { continue; }
-          if (rectD(dirs[j][0] * R, dirs[j][1] * R, rects[i]) < d / 2 + 6) { return false; }
-          if (rects[i].l < rects[j].r + 4 && rects[j].l < rects[i].r + 4 && rects[i].t < rects[j].b + 4 && rects[j].t < rects[i].b + 4) { return false; }
+      var C = info.map(function (it, i) { var cx0 = dirs[i][0] * R, cy0 = dirs[i][1] * R; return { x: cx0, y: cy0, P: it.A.pts.map(function (q) { return [cx0 + q[0], cy0 + q[1]]; }) }; });
+      for (var i = 0; i < 4; i++) {
+        for (var a1 = 0; a1 < C[i].P.length; a1++) {
+          var p1 = C[i].P[a1];
+          if (Math.hypot(p1[0], p1[1]) - hr < 10) { return false; }
+          for (var j = 0; j < 4; j++) {
+            if (j === i) { continue; }
+            if (Math.hypot(p1[0] - C[j].x, p1[1] - C[j].y) < d / 2 + 8) { return false; }
+            for (var a2 = 0; a2 < C[j].P.length; a2++) { if (Math.hypot(p1[0] - C[j].P[a2][0], p1[1] - C[j].P[a2][1]) < 8) { return false; } }
+          }
         }
       }
-      var okG = 0;                                                  // החץ מגיע לעיגול מלמעלה — מרחיקים את קצוות החצים (אותו רווח בכל החצים) עד שהם ≥ ARW מהתוויות
-      [18, 26, 34, 42, 50, 60, 70, 82].some(function (GA) {
+      var okG = 0;                                                  // חצים ארוכים על הטבעת, זהים בסיבוב; הקצוות רחוקים מהעיגול (≥30px) כדי לא לגעת בתוויות המעוגלות
+      [30, 36, 44, 54].some(function (GA) {
         var g = window.GMUniformArrows(null, 0, 0, R, [-90, 180, 90, 0], { r: d / 2, gap: GA });
         if (!(g.endA < g.start) || g.len < 26) { return false; }
         for (var k = 0; k < 4; k++) {
           for (var t = 0; t <= 40; t++) {
             var a = (g.start + (g.endA - g.start) * t / 40 + k * 90) * Math.PI / 180, x = R * Math.cos(a), y = R * Math.sin(a);
-            for (var q = 0; q < 4; q++) { if (rectD(x, y, rects[q]) < ARW) { return false; } }
+            for (var q = 0; q < 4; q++) { for (var u = 0; u < C[q].P.length; u++) { if (Math.hypot(x - C[q].P[u][0], y - C[q].P[u][1]) < ARW) { return false; } } }
           }
         }
         okG = GA; return true;
@@ -315,7 +370,7 @@
     while (Rmin < 1000 && !ok(Rmin)) { Rmin++; }
     // R הגדול ביותר שנכנס: למטה עד 20px מעל פס הגלולות הנע, לרוחב — בתוך הטבעת
     var rt = ring.getBoundingClientRect().top, pt = pills ? pills.getBoundingClientRect().top : window.innerHeight;
-    var fixedH = d + lg + info[0].h;
+    var fixedH = info[0].A.ro + d / 2;
     var nb = document.querySelector('nav a[href="contact.html"]'), lim = window.innerHeight - 24 - (pills ? pills.offsetHeight + 20 : 0);
     var Rh = Math.floor((lim - rt - fixedH) / 2);
     var Rw = Math.floor(cx - 6 - Math.max(d / 2, info[1].w / 2, info[3].w / 2));
@@ -324,7 +379,7 @@
     ok(R);
     if (Rmin <= Math.min(Rh, Rw) || K <= KMIN) { break; }
     }
-    var cy = R + d / 2 + lg + info[0].h;
+    var cy = R + info[0].A.ro;
     info.forEach(function (it, i) {
       it.nd.style.setProperty('left', (cx + dirs[i][0] * R) + 'px');
       it.nd.style.setProperty('top', (cy + dirs[i][1] * R) + 'px');
@@ -337,7 +392,7 @@
   }
   var HUBGAP = 22;   // הדרישה ≥ 20; 2px מרווח ביטחון לעיגול (גם כשהוא מוגדל 6% בריחוף) ולעיגול מדידה
   function resetSpread() {
-    ring.style.removeProperty('height'); ring.style.removeProperty('width');
+    ring.style.removeProperty('height'); ring.style.removeProperty('width'); ring.style.removeProperty('margin-top');
     ring.style.removeProperty('translate');
     ring.querySelectorAll('.svc-node, .svc-hub').forEach(function (e) { e.style.removeProperty('left'); e.style.removeProperty('top'); });
   }
