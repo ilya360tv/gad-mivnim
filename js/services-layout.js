@@ -110,7 +110,7 @@
   function layoutDesktop() {
     var title = document.querySelector('.svc-right .section-title');
     var right = document.querySelector('.svc-right');
-    ring.style.removeProperty('--s');
+    ring.style.removeProperty('--s'); resetSpread();
     stage.classList.remove('svc-abs');
     [ads, right].forEach(function (e) { if (e) { ['left', 'top', 'width', 'height'].forEach(function (p) { e.style.removeProperty(p); }); } });
     if (title) { title.style.removeProperty('font-size'); title.style.removeProperty('width'); }
@@ -152,6 +152,49 @@
       s = Math.min(W, Math.max(160, s + off / 0.96));
       ring.style.setProperty('--s', s.toFixed(1) + 'px');
     }
+    spreadRing(right, title);
+  }
+  // הגדלת רדיוס הטבעת (בלי לשנות עיגול / תווית / לוגו): כל עיגול וכל תווית ≥ HUBGAP פיקסלים מטבעת הלוגו.
+  // הטבעת גדלה כלפי מטה עד 30px מעל פס הגלולות הנע; אם אין מקום — העמודה (והכותרת) עולות עד 16px מתחת לגלולת "השירותים שלנו".
+  var HUBGAP = 22;   // הדרישה ≥ 20; 2px מרווח ביטחון לעיגול (גם כשהוא מוגדל 6% בריחוף) ולעיגול מדידה
+  function resetSpread() {
+    ring.style.removeProperty('height');
+    ring.querySelectorAll('.svc-node, .svc-hub').forEach(function (e) { e.style.removeProperty('left'); e.style.removeProperty('top'); });
+  }
+  function spreadRing(right, title) {
+    var hub = ring.querySelector('.svc-hub'), S = ring.offsetWidth, hr = hub.offsetWidth / 2;
+    var info = NAMES.map(function (n) {
+      var nd = ring.querySelector('.svc-' + n), c = nd.querySelector('.gm-circle'), lab = nd.querySelector('.svc-name');
+      return { nd: nd, d: c.offsetWidth, y0: nd.offsetTop, lo: { l: -nd.offsetWidth / 2 + lab.offsetLeft, t: -c.offsetWidth / 2 + lab.offsetTop, w: lab.offsetWidth, h: lab.offsetHeight } };
+    });
+    var top0 = info[0].y0, R0 = (info[2].y0 - info[0].y0) / 2, cx = S / 2, dirs = [[0, -1], [-1, 0], [0, 1], [1, 0]];
+    var gapMin = function (R) {
+      var cy = top0 + R, m = 1e9;
+      info.forEach(function (it, i) {
+        var x = cx + dirs[i][0] * R, y = cy + dirs[i][1] * R, l = x + it.lo.l, t = y + it.lo.t;
+        m = Math.min(m, Math.hypot(x - cx, y - cy) - hr - it.d / 2 * 1.06);
+        m = Math.min(m, Math.hypot(Math.max(l - cx, 0, cx - (l + it.lo.w)), Math.max(t - cy, 0, cy - (t + it.lo.h))) - hr);
+      });
+      return m;
+    };
+    var R = R0;
+    while (R < R0 + 400 && gapMin(R) < HUBGAP) { R++; }
+    if (R <= R0) { return; }
+    var extra = 2 * (R - R0), rr = ring.getBoundingClientRect(), pills = document.querySelector('.svc-pills');
+    var roomDown = pills ? pills.getBoundingClientRect().top - 30 - rr.bottom : 0;
+    if (extra > roomDown) {                                    // לא מספיק מקום למטה — מעלים את העמודה (הכותרת) עד 16px מתחת לגלולת "השירותים שלנו"
+      var eb = document.querySelector('#services .page-eyebrow'), ebr = eb && eb.getBoundingClientRect(), tr = title && title.getBoundingClientRect();
+      var up = ebr && tr ? Math.max(0, tr.top - (ebr.bottom + 16)) : 0, u = Math.min(up, extra - Math.max(0, roomDown));
+      if (u > 0) { right.style.setProperty('top', (parseFloat(right.style.top) - u) + 'px'); right.style.setProperty('height', (parseFloat(right.style.height) + u) + 'px'); }
+      var room = Math.max(0, roomDown) + u;
+      if (extra > room) { R = R0 + Math.floor(room / 2); extra = 2 * (R - R0); }
+    }
+    ring.style.setProperty('height', (ring.offsetHeight + extra) + 'px');
+    info.forEach(function (it, i) {
+      it.nd.style.setProperty('left', (cx + dirs[i][0] * R) + 'px');
+      it.nd.style.setProperty('top', (top0 + R + dirs[i][1] * R) + 'px');
+    });
+    hub.style.setProperty('top', (top0 + R) + 'px');
   }
   function sizeRing() { layoutDesktop(); }
   function placeAds() { /* בתוך layoutDesktop */ }
