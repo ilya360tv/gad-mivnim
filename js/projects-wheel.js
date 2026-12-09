@@ -505,8 +505,22 @@
     markActive();
   }
   var shown = 0, active = -1, started = false, tick = 0;
+  var litT = 0, litFor = -2;
+  function setLit(t) { nodes.forEach(function (b) { b.classList.toggle('is-lit', b === t); }); }
+  function litSweep() {                                          // הסוויפ (1.7s) הגיע לעיגול הבא — התווית שלו נדלקת בירוק עד שהסוויפ מגיע לעיגול שאחריו; ריחוף: רק העיגול שמעליו
+    var hov = wheel.querySelector('.pj-node:hover, .pj-node:focus-within');
+    if (hov || active < 0) { clearTimeout(litT); litFor = -2; setLit(null); return; }
+    if (active === litFor) { return; }
+    litFor = active; clearTimeout(litT);
+    litT = setTimeout(function () {
+      if (wheel.querySelector('.pj-node:hover, .pj-node:focus-within')) { return; }
+      var list = nodes.filter(function (b, i) { return slot(i, nodes.length).g === shown; });
+      if (list.length) { setLit(list[(active + 1) % list.length]); }
+    }, 1700);
+  }
   function markActive() {
     if (!DIV) { return; }
+    litSweep();
     var k = 0;
     nodes.forEach(function (b, i) {
       var mine = slot(i, nodes.length).g === shown;

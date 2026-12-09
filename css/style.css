@@ -9667,8 +9667,8 @@ html.sd-split #careers .careers-row { grid-template-columns: repeat(auto-fill, m
    הייחוס: real-estate.html ב-1920×1080. כל הערכים תלויים רק בגודל החלון: בגדלים קטנים מ-1920×1080 הכול מתכווץ באותו יחס. ===== */
 :root {
   --wheel-k: 1;   /* מקדם הקטנה (JS, לפי גודל הקופסה האמיתית; מינימום .875) */
-  --wheel-circle: calc(96px * var(--wheel-k));
-  --wheel-logo: calc(150px * var(--wheel-k));
+  --wheel-circle: calc(104px * var(--wheel-k));
+  --wheel-logo: calc(190px * var(--wheel-k));
   --wheel-label: calc(15px * var(--wheel-k));
   --wheel-r: 0px;   /* 0 = הרדיוס התקין הקטן ביותר; מוגדר למטה לדסקטופ */
 }
@@ -9687,8 +9687,14 @@ html.sd-split #careers .careers-row { grid-template-columns: repeat(auto-fill, m
 .pj-wheel .gm-arc { top: calc(var(--d, 60px) / 2); }
 .svc-ring .gm-arc { top: calc(var(--wheel-circle) / 2); }
 .pj-wheel.pj-radial .gm-arc, .svc-ring.svc-wheel .gm-arc { display: block; }
-.gm-arc text { font-family: 'Rubik', 'Segoe UI', Arial, sans-serif; font-weight: 700; fill: #38bdf8; transition: fill .3s ease; }
+.gm-arc text { font-family: 'Rubik', 'Segoe UI', Arial, sans-serif; font-weight: 700; fill: #38bdf8; filter: drop-shadow(0 0 0 rgba(35, 177, 71, 0)); transition: fill .5s ease, filter .5s ease; }
 .pj-node:hover .gm-arc text, .svc-node:hover .gm-arc text, .pj-node:focus-visible .gm-arc text, .svc-node:focus-visible .gm-arc text { fill: #7dd3fc; }
-.pj-node.is-active .gm-arc text, .svc-node.is-active .gm-arc text { fill: #fff; }
 .pj-wheel.pj-radial .pj-name, .svc-ring.svc-wheel .svc-name { color: transparent !important; overflow: hidden !important; max-width: none !important; -webkit-line-clamp: unset !important; pointer-events: none; }
 .svc-ring.svc-wheel .svc-name *, .pj-wheel.pj-radial .pj-name * { color: transparent !important; text-shadow: none !important; }
+
+/* התווית המעוגלת נדלקת בירוק (כמו הסוויפ / ה-D בלוגו) כשהסוויפ מגיע לעיגול, וגם בריחוף; הופעה 0.3s, דהייה 0.5s. prefers-reduced-motion: בלי שינוי */
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.a11y-no-motion) .pj-node.is-lit .gm-arc text, html:not(.a11y-no-motion) .svc-node.is-lit .gm-arc text,
+  html:not(.a11y-no-motion) .pj-node:hover .gm-arc text, html:not(.a11y-no-motion) .svc-node:hover .gm-arc text,
+  html:not(.a11y-no-motion) .pj-node:focus-visible .gm-arc text, html:not(.a11y-no-motion) .svc-node:focus-visible .gm-arc text { fill: #4be06f; filter: drop-shadow(0 0 6px #23B147) drop-shadow(0 0 2px rgba(75, 224, 111, .6)); transition: fill .3s ease, filter .3s ease; }
+}

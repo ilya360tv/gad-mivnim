@@ -73,11 +73,11 @@
     if (!svg) { svg = document.createElementNS(NS, 'svg'); svg.setAttribute('class', 'gm-arc ' + cls); svg.setAttribute('aria-hidden', 'true'); svg.setAttribute('focusable', 'false'); host.appendChild(svg); host.gmSvg = svg; host.gmArcId = 'gma' + (++ARCN); }
     var cv = window.GMArcLabel.cv || (window.GMArcLabel.cv = document.createElement('canvas').getContext('2d'));
     var meas = function (t, z) { cv.font = '700 ' + z + 'px Rubik, "Segoe UI", Arial, sans-serif'; return cv.measureText(t).width; };
-    var ra = d / 2 + 8, A1 = 150 * Math.PI / 180, A2 = 190 * Math.PI / 180, size = Math.max(12, isFinite(fs) ? fs : 15), lines, guard = 0;
+    var ra = d / 2 + 10, A1 = 140 * Math.PI / 180, A2 = 140 * Math.PI / 180, size = Math.max(12, isFinite(fs) ? fs : 15), lines, guard = 0;
     for (;;) {
       if (++guard > 300) { lines = [txt]; break; }
       if (meas(txt, size) <= ra * A1) { lines = [txt]; break; }
-      if (size > 12) { size -= 0.5; continue; }
+      if (size > 10) { size -= 0.5; continue; }
       if (meas(txt, size) <= ra * A2) { lines = [txt]; break; }
       var w = txt.split(' ').filter(Boolean), bi = -1, bm = 1e9;
       for (var i = 1; i < w.length; i++) { var m = Math.max(meas(w.slice(0, i).join(' '), size) / (ra + size + 3), meas(w.slice(i).join(' '), size) / ra); if (m < bm) { bm = m; bi = i; } }
@@ -466,7 +466,13 @@
       e.classList.toggle('is-hot', +e.getAttribute('data-k') === active);
     });
   }
-  function activate(i) { active = i; applyActive(); }
+  var litT = 0;
+  function setLit(k) { nodes.forEach(function (n, j) { n.classList.toggle('is-lit', j === k); }); }
+  function activate(i) {
+    active = i; applyActive(); clearTimeout(litT);
+    if (hoverIdx >= 0 || reduced()) { setLit(-1); return; }
+    litT = setTimeout(function () { if (hoverIdx < 0 && !reduced()) { setLit((i + 1) % 4); } }, 1700);   // הסוויפ (1.7s) הגיע לעיגול הבא — התווית שלו נדלקת בירוק עד שהסוויפ מגיע לעיגול שאחריו
+  }
   function running() { return started && visible && !document.hidden && hoverIdx < 0 && !reduced(); }
   function schedule() {
     clearTimeout(timer);
