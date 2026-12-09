@@ -271,18 +271,15 @@
     ring.classList.add('svc-wheel');
     var pills = document.querySelector('.svc-pills');
     if (pills) { pills.style.removeProperty('translate'); }
-    ring.style.removeProperty('margin-top');
-    var svcRight = ring.closest('.svc-right'), dTop = svcRight ? ring.getBoundingClientRect().top - svcRight.getBoundingClientRect().top : 0;
-    if (dTop > 0) { ring.style.setProperty('margin-top', (-dTop) + 'px'); }   // העיגול העליון על קו הגלולות העליון (הכותרת בשורת הגלולה)
     ring.style.setProperty('width', ring.parentNode.clientWidth + 'px');   // התוויות מחוץ לטבעת — הקופסה ברוחב כל העמודה הימנית
-    var KMIN = 14 / 15;
-    for (var K = 1; ; K = Math.max(KMIN, K - 0.005)) {   // לא נכנס בקופסה — מקטינים יחד עיגול / לוגו / תווית / R (לא מתחת ל-.875)
+    var KMIN = 0.875;
+    for (var K = 1; ; K = Math.max(KMIN, K - 0.01)) {   // לא נכנס בקופסה — מקטינים יחד עיגול / לוגו / תווית / R (לא מתחת ל-.875)
     document.documentElement.style.setProperty('--wheel-k', K);
-    var V = wheelVars(), d = V.circle, hr = V.logo / 2, cx = ring.offsetWidth / 2, dirs = [[0, -1], [-1, 0], [0, 1], [1, 0]], GAPARR = 18, ARW = 14, lg = 6;
+    var V = wheelVars(), d = V.circle, hr = V.logo / 2, cx = ring.offsetWidth / 2, dirs = [[0, -1], [-1, 0], [0, 1], [1, 0]], GAPARR = 18, ARW = 14, lg = Math.max(3, d * 0.075);
     // תוויות רדיאליות: מחוץ לטבעת — מעל העיגול העליון, מתחת לתחתון, ומשמאל / מימין לצדדים (רחוק מהחצים שצמודים לטבעת)
     var info = NAMES.map(function (n, i) {
       var nd = ring.querySelector('.svc-' + n), lab = nd.querySelector('.svc-name'), w = lab.offsetWidth, h = lab.offsetHeight;
-      var lx = 0, ly = d / 2 + lg + h / 2;   // התווית תמיד מתחת לעיגול, ממורכזת, 6px ממנו
+      var lx = dirs[i][0] * (d / 2 + lg + w / 2), ly = dirs[i][1] * (d / 2 + lg + h / 2);
       lab.style.setProperty('--lx', lx + 'px'); lab.style.setProperty('--ly', ly + 'px');
       return { nd: nd, w: w, h: h, lx: lx, ly: ly };
     });
@@ -304,15 +301,15 @@
     while (Rmin < 1000 && !ok(Rmin)) { Rmin++; }
     // R הגדול ביותר שנכנס: למטה עד 20px מעל פס הגלולות הנע, לרוחב — בתוך הטבעת
     var rt = ring.getBoundingClientRect().top, pt = pills ? pills.getBoundingClientRect().top : window.innerHeight;
-    var fixedH = d + lg + info[2].h;
+    var fixedH = 2 * (d / 2 + lg) + info[0].h + info[2].h;
     var nb = document.querySelector('nav a[href="contact.html"]'), lim = Math.min(pt - 20, nb && nb.getBoundingClientRect().height ? nb.getBoundingClientRect().bottom - 6 : 1e9);
     var Rh = Math.floor((lim - rt - fixedH) / 2);
-    var Rw = Math.floor(cx - 6 - Math.max(d / 2, info[1].w / 2, info[3].w / 2));
+    var Rw = Math.floor(cx - 6 - (d / 2 + lg + Math.max(info[1].w, info[3].w)));
     var R = Math.max(Rmin, Math.min(Rh, Rw));
     while (R > Rmin && !ok(R)) { R--; }
     if (Rmin <= Math.min(Rh, Rw) || K <= KMIN) { break; }
     }
-    var cy = R + d / 2;
+    var cy = R + d / 2 + lg + info[0].h;
     info.forEach(function (it, i) {
       it.nd.style.setProperty('left', (cx + dirs[i][0] * R) + 'px');
       it.nd.style.setProperty('top', (cy + dirs[i][1] * R) + 'px');
@@ -325,7 +322,7 @@
   }
   var HUBGAP = 22;   // הדרישה ≥ 20; 2px מרווח ביטחון לעיגול (גם כשהוא מוגדל 6% בריחוף) ולעיגול מדידה
   function resetSpread() {
-    ring.style.removeProperty('height'); ring.style.removeProperty('width'); ring.style.removeProperty('margin-top');
+    ring.style.removeProperty('height'); ring.style.removeProperty('width');
     ring.style.removeProperty('translate');
     ring.querySelectorAll('.svc-node, .svc-hub').forEach(function (e) { e.style.removeProperty('left'); e.style.removeProperty('top'); });
   }
