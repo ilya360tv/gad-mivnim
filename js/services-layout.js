@@ -66,8 +66,8 @@
   /* תווית מעוגלת: טקסט על קשת (SVG textPath) ממורכזת ב-12 של העיגול, 8px מחוץ למסגרת, ~150°; ארוך — גופן קטן יותר (עד 12px), ואז קשת עד ~190°, ואז שתי קשתות (שורה ראשונה למעלה). לא נחתך אף פעם.
      host = האלמנט שמכיל את העיגול והתווית (אותה עוגנה כמו התווית הרגילה). מחזיר: pts (נקודות הקשת יחסית למרכז העיגול), ro (גובה מעל המרכז), w, h, cyOff (מרכז התיבה מעל המרכז). */
   var ARCN = 0;
-  window.GMArcLabel = function (host, txt, d, fs, cls, all) {
-    var key = [txt, d.toFixed(1), (all || []).join('~')].join('|');
+  window.GMArcLabel = function (host, txt, d, fs, cls, all, fixed) {   // fixed: גודל גופן קבוע (projects.html = 15px כמו ב-services)
+    var key = [txt, d.toFixed(1), (all || []).join('~'), fixed || ''].join('|');
     if (host.gmArcKey === key && host.gmArc) { return host.gmArc; }
     var NS = 'http://www.w3.org/2000/svg', svg = host.gmSvg;
     if (!svg) { svg = document.createElementNS(NS, 'svg'); svg.setAttribute('class', 'gm-arc ' + cls); svg.setAttribute('aria-hidden', 'true'); svg.setAttribute('focusable', 'false'); host.appendChild(svg); host.gmSvg = svg; host.gmArcId = 'gma' + (++ARCN); }
@@ -76,6 +76,7 @@
     var ra = d / 2 + 10, A1 = 170 * Math.PI / 180, lines, size = 15;
     var texts = (all && all.length) ? all : [txt];            // אותו גודל גופן לכל התוויות בעמוד: 16px אם השם הארוך ביותר נכנס ב-170°, אחרת 15px לכולן
     for (var zi = 0, zs = [16, 15]; zi < zs.length; zi++) { if (texts.every(function (t) { return meas(t, zs[zi]) <= ra * A1; })) { size = zs[zi]; break; } }
+    if (fixed) { size = fixed; }
     if (meas(txt, size) <= ra * 200 * Math.PI / 180) { lines = [txt]; }   // השם הארוך ביותר לא נכנס ב-170° גם ב-15px: קשת רחבה יותר (עד 200°), עדיין שורה אחת באותו גודל
     else {
       var w = txt.split(' ').filter(Boolean), bi = -1, bm = 1e9;

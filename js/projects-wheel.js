@@ -367,12 +367,50 @@
   }
   /* projects.html דסקטופ: עיגול / לוגו / תווית מהמשתנים המשותפים (--wheel-circle / --wheel-logo / --wheel-label); R = הקטן ביותר בלי חפיפה.
      רוחב התווית (em) נבחר כך שהשם לא נחתך והגלגל הכי נמוך שנכנס ברוחב. */
+  /* תוויות מעוגלות (≥1280, אותו GMArcLabel כמו ב-services): R הקטן ביותר כך שבשום זווית סיבוב תווית / עיגול לא נוגעים בשכנים או בלוגו.
+     כל עיגול והתווית שלו נשארים זקופים, ולכן בודקים את וקטור ההפרש בין שני שכנים בכל הזוויות. */
+  function arcGeo(d, hub, fs) {
+    wheel.style.setProperty('--d', d + 'px'); wheel.style.setProperty('--fs', fs + 'px');
+    var list = nodes.map(function (b) {
+      var nm = b.querySelector('.pj-name'), A = window.GMArcLabel(nm.parentNode, nm.textContent.trim(), d, 16, 'gm-lbl', null, Math.round(fs * 10) / 10);
+      b.gmArc = A;
+      nm.style.setProperty('width', A.w + 'px', 'important'); nm.style.setProperty('height', A.h + 'px', 'important');
+      b.style.setProperty('--lx', '0px'); b.style.setProperty('--ly', A.cyOff.toFixed(2) + 'px');
+      return A.pts;
+    });
+    var n = list.length, hr = hub / 2, SEP = 10;
+    var ok = function (R) {
+      if (R - hr - d / 2 < SEP || 2 * R * Math.sin(Math.PI / NM) < d + SEP) { return false; }
+      for (var phi = 0; phi < 360; phi += 3) {
+        var P = list.map(function (q, i) { var a = (phi + 360 / NM * i) * Math.PI / 180, x = R * Math.sin(a), y = -R * Math.cos(a); return { x: x, y: y, L: q.map(function (t) { return [x + t[0], y + t[1]]; }) }; });
+        for (var i = 0; i < n; i++) {
+          for (var u = 0; u < P[i].L.length; u++) {
+            var p = P[i].L[u];
+            if (Math.hypot(p[0], p[1]) - hr < SEP) { return false; }
+            for (var j = 0; j < n; j++) {
+              if (j === i || Math.abs(p[0] - P[j].x) > 2 * d || Math.abs(p[1] - P[j].y) > 2 * d) { continue; }
+              if (Math.hypot(p[0] - P[j].x, p[1] - P[j].y) < d / 2 + SEP) { return false; }
+              for (var v = 0; v < P[j].L.length; v++) { if (Math.abs(p[0] - P[j].L[v][0]) < 8 && Math.abs(p[1] - P[j].L[v][1]) < 8) { return false; } }
+            }
+          }
+        }
+      }
+      return true;
+    };
+    var lo = hr + d / 2 + SEP, hi = lo + 400;
+    while (hi - lo > 1) { var mid = (lo + hi) / 2; if (ok(mid)) { hi = mid; } else { lo = mid; } }
+    var R = Math.ceil(hi), ex = d / 2, up = d / 2;
+    list.forEach(function (q) { q.forEach(function (t) { ex = Math.max(ex, Math.abs(t[0])); up = Math.max(up, -t[1]); }); });
+    return { d: d, R: R, hub: hub, ww: 2 * (R + ex) + 2, wh: 2 * R + up + d / 2 + 2, cy: R + up + 1 };
+  }
   function fitShared(availW) {
     var V = wheelVars(), best = null;
     FIXEDS = false; HUBFIX = V.logo;
     var rr = right.getBoundingClientRect(), cx = rr.left + rr.width / 2, nav = document.querySelector('nav a[href="index.html"]');
     var limit = 2 * Math.min(nav.getBoundingClientRect().left - cx, cx - ads.getBoundingClientRect().right) - 4;
+    var curved = window.innerWidth >= 1280 && !!window.GMArcLabel;   // כמו ב-services: תוויות מעוגלות מ-1280
     var pick = function (d) {                                    // רוחב התווית (em): השם לא נחתך, נכנס ברוחב, והגלגל הכי נמוך
+      if (curved) { return arcGeo(d, V.logo, V.label); }
       best = null;
       [5, 6, 7, 8, 9, 11].forEach(function (em) {
         var base = { d: d, fs: V.label, gap: Math.max(3, V.circle * 0.075), em: em }, g = measureAt(1, base);
@@ -387,12 +425,14 @@
     var BIG = 110, g = pick(V.circle * BIG / 100);
     while (g.ww > limit && BIG > 100) { BIG -= 1; g = pick(V.circle * BIG / 100); }
     var k = 1;
-    while (g.ww > limit && k > 0.5) { k -= 0.01; g = measureAt(k, best.base); }
+    while (g.ww > limit && k > 0.5) { k -= 0.01; g = curved ? arcGeo(V.circle * k, V.logo * k, V.label) : measureAt(k, best.base); }   // מעוגל: התווית נשארת 15px
+    wheel.classList.toggle('pj-radial', curved);
     ['R', 'ww', 'wh', 'cy', 'hub'].forEach(function (n) { wheel.style.setProperty('--' + n, g[n] + 'px'); });
     wheel.style.setProperty('--ratio', 1);
     wheel.setAttribute('data-k', k.toFixed(3));
   }
   function fitWheel(availW, availH, dSvc, fsSvc) {
+    if (secTabs) { wheel.classList.remove('pj-radial'); }       // projects.html: מובייל / מסך צר — תוויות ישרות
     var big = !IP && isFinite(availH);                          /* projects.html דסקטופ: 84px / 15px / לוגו 130px */
     var desk = !big && window.innerWidth >= 1280 && isFinite(availH);   /* in-progress: 66px / 14px / לוגו 112px */
     var d0 = big ? 84 : desk ? 66 : dSvc, f0 = big ? 15 : desk ? 14 : fsSvc, g;   // מקטינים ביחס אחיד רק אם לא נכנס
