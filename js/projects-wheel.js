@@ -714,7 +714,34 @@
     crumb.style.left = (top.left + top.width / 2 - stage.getBoundingClientRect().left - pill.offsetLeft - pill.offsetWidth / 2) + 'px';
   }
   var actions = DIV && right.querySelector('.pj-actions'), actionsHome = actions && actions.nextSibling;
+  /* עמוד חטיבה: פקדי הקבוצות (‹ › / נקודות / מונה) בשורת הגלולות — משמאל ל"חזרה לכל השירותים" (16px); אין מקום — אחרי הגלולה הירוקה של החטיבה */
+  var divCtl = DIV && right.querySelector('.pj-groups');
+  function placeCtl() {
+    if (!divCtl || divCtl.hidden || !crumb || crumb.hidden) { return; }
+    var cur = crumb.querySelector('.pj-crumb__pill.is-current');
+    var h = parseFloat(getComputedStyle(cur, '::after').height) || (greenBack ? greenBack.offsetHeight : 34);
+    divCtl.style.setProperty('--ctl-h', h + 'px');
+    divCtl.classList.add('pj-groups--crumb');
+    crumb.appendChild(divCtl);
+    var fits = function () {
+      var c = divCtl.getBoundingClientRect(), hit = c.left < 8 || c.right > window.innerWidth - 8;
+      Array.prototype.forEach.call(document.querySelectorAll('.main-nav a, #langBtn, .header-side'), function (e) {
+        var r = e.getBoundingClientRect();
+        if (r.width && c.left < r.right + 8 && c.right > r.left - 8 && c.top < r.bottom && c.bottom > r.top) { hit = true; }
+      });
+      return !hit;
+    };
+    if (!fits()) {
+      divCtl.classList.remove('pj-groups--crumb'); divCtl.classList.add('pj-groups--inline');
+      crumb.insertBefore(divCtl, cur.nextSibling);
+      alignCrumb();
+    }
+  }
   function reset() {
+    if (divCtl) {
+      divCtl.classList.remove('pj-groups--crumb', 'pj-groups--inline'); divCtl.style.removeProperty('--ctl-h');
+      if (divCtl.parentNode !== right) { right.insertBefore(divCtl, box.nextSibling); }
+    }
     if (actions && actions.parentNode !== right) { right.insertBefore(actions, actionsHome && actionsHome.parentNode === right ? actionsHome : null); }
     if (actions) { ['left', 'top', 'width'].forEach(function (p) { actions.style.removeProperty(p); }); }
     var ctl0 = GRP && right.querySelector('.pj-groups');
@@ -781,7 +808,7 @@
     var titleH = DIV ? (right.querySelector('.pj-head') || title).getBoundingClientRect().height : title ? title.getBoundingClientRect().height : 0;
     // projects: הגלגל 24px מתחת לכותרת; in-progress: אותה חלוקת שטח כמו קודם (30px + רווחים)
     var availH = IP ? H - titleH - 30 - 2 * gapY - moreH - 14 : H - titleH - 24;
-    var ctl = GRP ? right.querySelector('.pj-groups') : null;
+    var ctl = GRP && !(DIV && headUp) ? right.querySelector('.pj-groups') : null;   // בעמוד חטיבה עם שורת גלולות — הפקדים עוברים אליה (placeCtl)
     if (ctl && !ctl.hidden) {                                   // שורת הפקדים: מרכזה על קו מרכז הכפתורים (או 20px מתחת לנגן, בגובה כפתור 38px)
       var ar = actions && actions.parentNode === stage ? actions.getBoundingClientRect() : null;
       var cy = ar && ar.height ? ar.top + ar.height / 2 : top + H + 20 + 19;
@@ -800,7 +827,7 @@
     }
     if (DIV && headUp) { availH = H - 6; }                      // הכותרת בשורת הגלולה: הגלגל מתחיל בקו העליון של גלולות הניווט
     if (box) { box.style.removeProperty('translate'); }
-    if (DIV && window.innerWidth >= 1280) { availH += Math.max(0, window.innerHeight - (top + H) - 76); }   // הגלגל גדל מטה עד 76px מתחתית החלון (שורת הפקדים)
+    if (DIV && window.innerWidth >= 1280) { availH += Math.max(0, window.innerHeight - (top + H) - (headUp ? 24 : 76)); }   // הגלגל גדל מטה עד 76px מתחתית החלון (שורת הפקדים)
     var dSvc = 0.177 * (H - (title ? title.getBoundingClientRect().height : 0) - 12);   // = עיגול החטיבה ב-services.html במסך הזה
     if (DIV) { availH -= 16; }                                  // 16px מתחת לכותרת + 6px זוהר החצים
     fitWheel(W - 12, availH, dSvc, Math.max(11, Math.min(22, dSvc * 0.1583)));
@@ -817,7 +844,7 @@
       var wb = wheel.getBoundingClientRect().bottom, cr = ctl.getBoundingClientRect(), op = ctl.offsetParent ? ctl.offsetParent.getBoundingClientRect() : { top: 0 };
       if (cr.top < wb + 20) { ctl.style.setProperty('top', (wb + 20 - op.top) + 'px'); }
     }
-    if (DIV && headUp) { alignCrumb(); }
+    if (DIV && headUp) { alignCrumb(); placeCtl(); }
     var row = PT && right.querySelector('.badges-row');
     if (row) {                                                  // partners: הגלגל בקו העליון של "דף הבית"; שתי הגלולות מתחת לנגן, ברוחבו; הפקדים מתחת לגלגל
       var pr0 = right.getBoundingClientRect(), pa0 = ads.getBoundingClientRect();
@@ -1102,7 +1129,7 @@
     var overCtrls = false;
     ctrls.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') { overCtrls = true; } });
     ctrls.addEventListener('pointerleave', function () { overCtrls = false; });
-    var kbFocus = function () { try { return !!right.querySelector(':focus-visible'); } catch (e) { return false; } };
+    var kbFocus = function () { try { return !!(right.querySelector(':focus-visible') || ctrls.querySelector(':focus-visible')); } catch (e) { return false; } };
     setInterval(function () {                                     // מתקדם רק כשאין סיבה לעצור
       if (calm() || hovering || overCtrls || kbFocus() || !visible || document.hidden || document.documentElement.classList.contains('modal-open')) { return; }
       elapsed += 250;

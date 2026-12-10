@@ -9703,6 +9703,10 @@ html.sd-split #careers .careers-row { grid-template-columns: repeat(auto-fill, m
 .pj-crumb, .pj-back { position: absolute; z-index: 4; translate: 0 -50%; margin: 0; }
 .pj-crumb { display: flex; align-items: center; gap: 12px; translate: -50% -50%; white-space: nowrap; }
 .pj-crumb[hidden], .pj-back[hidden] { display: none !important; }
+/* עמודי חטיבה: פקדי הקבוצות בשורת הגלולות, בגובה הגלולות (js/projects-wheel.js → placeCtl) */
+.pj-crumb .pj-groups { width: max-content; height: var(--ctl-h, 34px); min-height: 0; margin: 0; gap: 8px; }
+.pj-crumb .pj-groups--crumb { position: absolute; top: 50%; inset-inline-start: calc(100% + 16px); translate: 0 -50%; }
+.pj-crumb .pj-groups .pj-arrow { width: var(--ctl-h, 34px); height: var(--ctl-h, 34px); }
 html[dir] body #main .pj-crumb .section-eyebrow.page-eyebrow, html[dir] body #main .pj-back.section-eyebrow.page-eyebrow { margin: 0 !important; display: inline-flex !important; align-items: center; gap: 8px; text-decoration: none; color: inherit; cursor: pointer; }
 html[dir] body #main .pj-crumb .pj-crumb__pill.is-current { cursor: default; }
 html[dir] body #main .pj-back.section-eyebrow.page-eyebrow { position: absolute; translate: 0 -50%; }
