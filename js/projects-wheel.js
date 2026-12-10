@@ -780,10 +780,44 @@
   /* ---------- חלון הפרויקטים של קטגוריה ---------- */
   var q = function (s) { return panel && panel.querySelector(s); };            // ב-partners אין חלון קטגוריה (נפתח חלון השותף)
   var pTitle = q('.pj-panel__title'), pGrid = q('.pj-panel__grid'), pClose = q('.pj-panel__close');
+  /* projects.html: בראש החלון — שורת "הפרויקטים שלנו ← שם הקטגוריה", אותם רכיבים ועיצוב כמו בעמודי החטיבה (.pj-crumb) */
+  var panelCrumb = null;
+  function fillCrumb(name) {
+    var eb = (stage.closest('section') || document).querySelector('.page-eyebrow'), head = panel.querySelector('.pj-panel__head');
+    if (!eb || !head) { return; }
+    if (!panelCrumb) {
+      panelCrumb = el('div', 'pj-crumb'); panelCrumb.setAttribute('role', 'navigation'); panelCrumb.setAttribute('data-i18n-aria', 'crumb_aria');
+      var p1 = el('a', 'section-eyebrow page-eyebrow pj-crumb__pill'); p1.href = 'projects.html'; p1.setAttribute('data-i18n', 'proj_eyebrow');
+      p1.addEventListener('click', function (e) { e.preventDefault(); closePanel(); });
+      var ar = el('span', 'pj-crumb__arrow'); ar.setAttribute('aria-hidden', 'true');
+      ar.innerHTML = '<svg viewBox="0 0 28 24" width="34" height="28" focusable="false"><path d="M25 12H5M12 4.5L4.5 12 12 19.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      var p2 = el('span', 'section-eyebrow page-eyebrow pj-crumb__pill is-current'); p2.setAttribute('aria-current', 'page');
+      panelCrumb.appendChild(p1); panelCrumb.appendChild(ar); panelCrumb.appendChild(p2);
+      head.insertBefore(panelCrumb, head.firstChild);
+      pTitle.classList.add('pj-head-sr');                       // הכותרת נשארת לקוראי מסך בלבד
+    }
+    panelCrumb.setAttribute('aria-label', window.gmT ? window.gmT('crumb_aria', 'מיקום באתר') : 'מיקום באתר');
+    panelCrumb.firstChild.textContent = eb.textContent.trim();
+    panelCrumb.lastChild.textContent = name;
+    panelCrumb.style.color = getComputedStyle(eb).color;
+  }
+  function fitCrumb() {                                         // שם ארוך (רוסית / צרפתית) בחלון צר — מקטינים מעט את הגופן, בשורה אחת
+    if (!panelCrumb) { return; }
+    var pills = panelCrumb.querySelectorAll('.pj-crumb__pill'), max = panelCrumb.parentNode.clientWidth - pClose.offsetWidth - 28;
+    Array.prototype.forEach.call(pills, function (e) { e.style.removeProperty('font-size'); e.style.removeProperty('letter-spacing'); });
+    panelCrumb.classList.remove('is-tight');
+    if (panelCrumb.scrollWidth > max) { panelCrumb.classList.add('is-tight'); }   // קודם מצמצמים רווחים
+    var fs = parseFloat(getComputedStyle(pills[0]).fontSize);
+    for (var i = 0; i < 24 && panelCrumb.scrollWidth > max && fs > 9; i++) {
+      fs -= 0.5;
+      Array.prototype.forEach.call(pills, function (e) { e.style.setProperty('font-size', fs + 'px', 'important'); e.style.setProperty('letter-spacing', 'normal', 'important'); });
+    }
+  }
   function fillPanel() {
     var cat = IP ? { id: openCat } : CATS.filter(function (c) { return c.id === openCat; })[0];
     if (!cat) { return; }
     pTitle.textContent = IP ? moreBtn.textContent : catName(cat);
+    if (secTabs && !IP) { fillCrumb(catName(cat)); if (!panel.hidden) { fitCrumb(); } }
     pGrid.textContent = '';
     (IP ? Object.keys(DATA) : slugsOf(openCat, sector)).forEach(function (slug) {
       var d = DATA[slug], ph = photoOf(slug);
@@ -803,6 +837,7 @@
     openCat = id; lastFocus = from || null; hovering = false;
     fillPanel();
     panel.hidden = false;
+    fitCrumb();
     requestAnimationFrame(function () { panel.classList.add('is-open'); });
     syncPaused();
     pClose.focus({ preventScroll: true });

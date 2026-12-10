@@ -9727,3 +9727,11 @@ html[dir] body #main .page-eyebrow.pj-eb-off { visibility: hidden !important; po
 @media (min-width: 1024px) { html body #main #projects .page-scroll.pj-tall { overflow-x: hidden; overflow-y: auto; } }
 @media (prefers-reduced-motion: reduce) { .pj-sectors .pj-hub::after { animation: none; } }
 html.a11y-no-motion .pj-sectors .pj-hub::after { animation: none; }
+
+/* projects.html: שורת הניווט בראש חלון הקטגוריה — אותם .pj-crumb כמו בעמודי החטיבה, בתוך שורת הכותרת של החלון (מימין, בגובה ה-✕) */
+.pj-panel__head .pj-crumb { position: static; translate: none; min-width: 0; padding-inline-start: 10px; }
+.pj-panel__head .pj-panel__title.pj-head-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+html[dir] body #main .pj-panel__head .pj-crumb.is-tight .section-eyebrow.page-eyebrow { --pe-frame-x: 9px; }
+.pj-panel__head .pj-crumb.is-tight { gap: 14px; padding-inline-start: 8px; }
+.pj-panel__head .pj-crumb.is-tight .pj-crumb__arrow { margin-inline: 0; }
+.pj-panel__head .pj-crumb.is-tight .pj-crumb__arrow svg { width: 22px; }
