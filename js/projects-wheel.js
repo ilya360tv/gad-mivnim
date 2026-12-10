@@ -573,8 +573,16 @@
     crumb.style.color = getComputedStyle(eb).color;
     var oy = 0, oe = eb; while (oe) { oy += oe.offsetTop; oe = oe.offsetParent; }      // מיקום בלי טרנספורמים (אנימציית הופעה של הגלולה לא מזיזה את השורה)
     var cy = oy + eb.offsetHeight / 2 - (window.pageYOffset + sr.top);
-    crumb.style.setProperty('left', ((br.left + br.right) / 2 - sr.left) + 'px'); crumb.style.setProperty('top', cy + 'px');
+    crumb.style.removeProperty('translate'); crumb.style.setProperty('left', ((br.left + br.right) / 2 - sr.left) + 'px'); crumb.style.setProperty('top', cy + 'px');
     return true;
+  }
+  function alignCrumb() {                                       // מרכז הגלולה "השירותים שלנו" בדיוק מעל מרכז העיגול העליון של הגלגל; שאר השורה ממשיכה שמאלה
+    if (!crumb || crumb.hidden || document.documentElement.dir === 'ltr') { return; }
+    var pill = crumb.firstChild, top = null;
+    (groupLists()[shown] || []).forEach(function (b) { var c = b.querySelector('.gm-circle'), r = c && c.getBoundingClientRect(); if (r && r.width && (!top || r.top < top.top)) { top = r; } });
+    if (!top) { return; }
+    crumb.style.translate = '0 -50%';
+    crumb.style.left = (top.left + top.width / 2 - stage.getBoundingClientRect().left - pill.offsetLeft - pill.offsetWidth / 2) + 'px';
   }
   var actions = DIV && right.querySelector('.pj-actions'), actionsHome = actions && actions.nextSibling;
   function reset() {
@@ -672,6 +680,7 @@
       var wb = wheel.getBoundingClientRect().bottom, cr = ctl.getBoundingClientRect(), op = ctl.offsetParent ? ctl.offsetParent.getBoundingClientRect() : { top: 0 };
       if (cr.top < wb + 20) { ctl.style.setProperty('top', (wb + 20 - op.top) + 'px'); }
     }
+    if (DIV && headUp) { alignCrumb(); }
   }
 
   /* ---------- חלון הפרויקטים של קטגוריה ---------- */
@@ -948,6 +957,7 @@
   window.addEventListener('resize', queue);
   window.addEventListener('load', function () { queue(); watch(performance.now() + 4000); });
   if (document.fonts && document.fonts.ready) { document.fonts.ready.then(queue); }
+  if (DIV && document.fonts && document.fonts.addEventListener) { document.fonts.addEventListener('loadingdone', queue); }
   if (window.ResizeObserver) {
     var ro = new ResizeObserver(queue);
     ro.observe(stage);
