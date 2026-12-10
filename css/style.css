@@ -6372,6 +6372,10 @@ html.a11y-no-motion #partners .partners-grid.is-replaced { display: grid; }
 /* ----- חלון שותף ממורכז: החלון באמצע המסך (גם במובייל), כל התוכן על קו מרכז אחד,
          ריפוד שווה מכל הצדדים; ה-X בפינה והכותרת מרווחת ממנו באופן סימטרי ----- */
 .proj-modal.pt-modal { align-items: center; justify-content: center; }
+/* partners (דסקטופ): החלון בחצי הימני בלבד — בלי רקע מעומעם, הנגן משמאל נשאר גלוי (המיקום מ-js/script.js → placePartner) */
+.proj-modal.pt-modal.is-side { inset: auto; }
+.proj-modal.pt-modal.is-side .proj-modal__backdrop { display: none; }
+.proj-modal.pt-modal.is-side .pt-modal__box { width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; }
 .pt-modal__box {
   display: flex;
   flex-direction: column;

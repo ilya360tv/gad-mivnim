@@ -1750,6 +1750,19 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     var ptOpener = null;                                 // לאן מחזירים את המיקוד בסגירה
+    // דסקטופ: החלון יושב בחצי הימני, על אזור הגלגל (כמו חלון הקטגוריה ב-projects.html) — מהקו העליון של גלולות הניווט עד תחתית הגלולות שמתחת לנגן
+    function placePartner() {
+      var col = ptSec.querySelector('.pj-stage.pj-abs > .pj-right'), row = col && col.querySelector('.badges-row');
+      ptm.classList.toggle('is-side', !!row);
+      ['left', 'top', 'width', 'height'].forEach(function (p) { ptm.style.removeProperty(p); });
+      if (!row) { return; }                              // מובייל / מסך צר — החלון הממורכז כמו קודם
+      var c = col.getBoundingClientRect();
+      ptm.style.left = c.left + 'px'; ptm.style.top = c.top + 'px'; ptm.style.width = c.width + 'px';
+      ptm.style.height = (row.getBoundingClientRect().bottom - c.top) + 'px';
+    }
+    window.addEventListener('resize', function () {
+      if (!ptm.hidden) { setTimeout(placePartner, 150); }  // אחרי שהגלגל סידר את שני החצאים מחדש
+    });
     function openPartner(card, opener) {
       ptCard = card;
       ptOpener = opener || card;
@@ -1758,7 +1771,8 @@ document.addEventListener('DOMContentLoaded', function () {
       ptBox.scrollTop = 0;
       ptm.hidden = false;
       document.documentElement.classList.add('modal-open');
-      ptBox.focus();
+      placePartner();
+      ptBox.focus({ preventScroll: true });
       // אנימציית הפתיחה מתחילה רק אחרי שהתמונה נטענה — החלון לא "קופץ"
       var shown = false;
       var show = function () { if (shown || ptCard !== card) { return; } shown = true; void ptm.offsetWidth; ptm.classList.add('is-open'); };
