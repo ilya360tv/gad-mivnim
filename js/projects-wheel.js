@@ -672,6 +672,7 @@
     box.style.removeProperty('height');
     var t = right.querySelector('.section-title');
     if (secTabs) { box.style.removeProperty('translate'); if (t) { ['position', 'left', 'top', 'margin'].forEach(function (p) { t.style.removeProperty(p); }); } }
+    if (secTabs) { secTabs.style.removeProperty('left'); secTabs.style.removeProperty('width'); }
     if (t) { t.style.removeProperty('font-size'); t.style.removeProperty('width'); }
   }
   function layout() {
@@ -758,15 +759,20 @@
       if (cr.top < wb + 20) { ctl.style.setProperty('top', (wb + 20 - op.top) + 'px'); }
     }
     if (DIV && headUp) { alignCrumb(); }
-    if (secTabs && title) {                                     // projects: הגלגל עולה לקו העליון של "דף הבית"; מתחתיו (16px) הכותרת, ומתחתיה (12px) גלולות המגזר
-      title.style.setProperty('position', 'absolute'); title.style.setProperty('left', '0'); title.style.setProperty('margin', '0', 'important');
+    if (secTabs && title) {                                     // projects: הגלגל בקו העליון של "דף הבית"; הכותרת וגלולות המגזר מתחת לנגן הפרסומות, ברוחבו
+      title.style.setProperty('position', 'absolute'); title.style.setProperty('margin', '0', 'important');
       box.style.setProperty('translate', '0 ' + (top - wheel.getBoundingClientRect().top).toFixed(1) + 'px');
-      var rt = right.getBoundingClientRect().top, tt = wheel.getBoundingClientRect().bottom - rt + 16;
+      var rr = right.getBoundingClientRect(), ar2 = ads.getBoundingClientRect(), x = ar2.left - rr.left, tt = ar2.bottom - rr.top + 16;
+      title.style.setProperty('left', x + 'px'); title.style.setProperty('width', ar2.width + 'px'); fitTitle(title, ar2.width);
       title.style.setProperty('top', tt + 'px');
+      secTabs.style.setProperty('left', x + 'px'); secTabs.style.setProperty('width', ar2.width + 'px');
+      secTabs.classList.remove('is-tight');
+      if (secTabs.offsetHeight > 40) { secTabs.classList.add('is-tight'); }   // לא נכנס בשורה אחת ברוחב הנגן — מצמצמים מעט ריפוד וגופן
       secTabs.style.setProperty('top', (tt + title.offsetHeight + 12) + 'px');
-      if (sc) {                                                 // מסך נמוך: הגלולות מתחת לקו המסך — מאפשרים גלילה בתוך אזור התוכן
+      if (sc) {                                                 // מסך נמוך: משהו מתחת לקו המסך — מאפשרים גלילה בתוך אזור התוכן
         sc.classList.remove('pj-tall');
-        if (secTabs.getBoundingClientRect().bottom + sc.scrollTop > window.innerHeight - 4) { sc.classList.add('pj-tall'); sc.scrollTop = scY; }
+        var low = Math.max(secTabs.getBoundingClientRect().bottom, wheel.getBoundingClientRect().bottom - 1);
+        if (low + sc.scrollTop > window.innerHeight - 4) { sc.classList.add('pj-tall'); sc.scrollTop = scY; }
       }
     }
   }
