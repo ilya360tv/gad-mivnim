@@ -365,6 +365,26 @@
     document.body.removeChild(pr);
     return out;
   }
+  /* projects.html דסקטופ: עיגול / לוגו / תווית מהמשתנים המשותפים (--wheel-circle / --wheel-logo / --wheel-label); R = הקטן ביותר בלי חפיפה.
+     רוחב התווית (em) נבחר כך שהשם לא נחתך והגלגל הכי נמוך שנכנס ברוחב. */
+  function fitShared(availW) {
+    var V = wheelVars(), best = null;
+    FIXEDS = false; HUBFIX = V.logo;
+    [5, 6, 7, 8, 9, 11].forEach(function (em) {
+      var base = { d: V.circle, fs: V.label, gap: Math.max(3, V.circle * 0.075), em: em }, g = measureAt(1, base);
+      var cut = nodes.some(function (b) { var n = b.querySelector('.pj-name'); return n.scrollHeight > n.clientHeight + 1 || n.scrollWidth > n.clientWidth + 1; });
+      var score = (cut ? 1e7 : 0) + (g.ww > availW ? 1e5 + g.ww * 10 : 0) + g.wh;
+      if (!best || score < best.score) { best = { score: score, base: base }; }
+    });
+    /* רק כשפיזית אין מקום בין הנגן לעמודת הניווט (מסך צר מ-1366) — מקטינים הכל באותו יחס, כדי שלא תהיה חפיפה */
+    var rr = right.getBoundingClientRect(), cx = rr.left + rr.width / 2, nav = document.querySelector('nav a[href="index.html"]');
+    var limit = 2 * Math.min(nav.getBoundingClientRect().left - cx, cx - ads.getBoundingClientRect().right) - 4;
+    var k = 1, g = measureAt(k, best.base);
+    while (g.ww > limit && k > 0.5) { k -= 0.01; g = measureAt(k, best.base); }
+    ['R', 'ww', 'wh', 'cy', 'hub'].forEach(function (n) { wheel.style.setProperty('--' + n, g[n] + 'px'); });
+    wheel.style.setProperty('--ratio', 1);
+    wheel.setAttribute('data-k', k.toFixed(3));
+  }
   function fitWheel(availW, availH, dSvc, fsSvc) {
     var big = !IP && isFinite(availH);                          /* projects.html דסקטופ: 84px / 15px / לוגו 130px */
     var desk = !big && window.innerWidth >= 1280 && isFinite(availH);   /* in-progress: 66px / 14px / לוגו 112px */
@@ -374,7 +394,7 @@
     var WV = null, FIXED = false;
     if (big && DIV) { WV = wheelVars(); d0 = WV.circle; f0 = WV.label; HUBK = WV.logo / WV.circle; HUBFIX = WV.logo; FIXED = window.innerWidth >= 1280; }
     FIXEDS = FIXED;       /* עמודי חטיבה (דסקטופ): הגדלים האחידים מ-css/style.css (1920×1080: עיגול 92 / תווית 15 / לוגו 130 / R 229) */
-    if (big && secTabs) { d0 = 80; f0 = 14; HUBK = 125 / 80; }   // עם גלולות המגזר מתחת לנגן: 80px / 14px / לוגו 125px
+    if (big && secTabs) { fitShared(availW); return; }        // projects.html: בדיוק הגדלים של services.html, בלי הקטנה — רק הרדיוס גדל
     var fits = function (x) { return x.ww <= availW && (!isFinite(availH) || x.wh <= availH); };
     var best = null;
     (GRP ? [8, 9, 11] : [5, 7, 9]).forEach(function (em) {   // partners: שמות ארוכים — תוויות רחבות יותר, בלי "…"
@@ -600,6 +620,7 @@
     if (t) { t.style.removeProperty('font-size'); t.style.removeProperty('width'); }
   }
   function layout() {
+    var sc = secTabs && stage.closest('.page-scroll'), scY = sc ? sc.scrollTop : 0;   // reset() מקצר את התוכן לרגע — שומרים את מיקום הגלילה
     reset();
     var title = right.querySelector('.section-title');
     var gapY = 6, headUp = false;
@@ -688,6 +709,10 @@
       var rt = right.getBoundingClientRect().top, tt = wheel.getBoundingClientRect().bottom - rt + 16;
       title.style.setProperty('top', tt + 'px');
       secTabs.style.setProperty('top', (tt + title.offsetHeight + 12) + 'px');
+      if (sc) {                                                 // מסך נמוך: הגלולות מתחת לקו המסך — מאפשרים גלילה בתוך אזור התוכן
+        sc.classList.remove('pj-tall');
+        if (secTabs.getBoundingClientRect().bottom + sc.scrollTop > window.innerHeight - 4) { sc.classList.add('pj-tall'); sc.scrollTop = scY; }
+      }
     }
   }
 

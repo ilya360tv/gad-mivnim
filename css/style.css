@@ -9568,7 +9568,7 @@ html[dir] body #main .pj-stage[data-div] .pj-node.is-active .gm-circle { scale: 
 .pj-stage[data-div] .pj-node.is-active .pj-pop::before { opacity: 1; }
 .pj-stage[data-div] .pj-node .pj-name { transition: color .7s ease; }
 .pj-stage[data-div] .pj-node.is-active .pj-name { color: #fff; }
-.pj-stage[data-div] .pj-hub::after { content: ""; position: absolute; inset: 0; border-radius: 50%; pointer-events: none; box-shadow: inset 0 0 0 3px rgba(125, 211, 252, .75), inset 0 0 22px rgba(56, 189, 248, .4); opacity: .6; animation: svcBreath 4s ease-in-out infinite; }
+.pj-stage[data-div] .pj-hub::after, .pj-sectors .pj-hub::after { content: ""; position: absolute; inset: 0; border-radius: 50%; pointer-events: none; box-shadow: inset 0 0 0 3px rgba(125, 211, 252, .75), inset 0 0 22px rgba(56, 189, 248, .4); opacity: .6; animation: svcBreath 4s ease-in-out infinite; }
 .pj-wheel.is-intro .pj-hub { animation: svcLogoIn .6s ease-out backwards; }
 .pj-wheel.is-intro .pj-pop { animation: svcRise .4s ease-out backwards; animation-delay: calc(.6s + var(--i) * .15s); }
 .pj-wheel.is-intro { --arc0: max(1.5s, calc(.7s + var(--n, 4) * .15s)); }
@@ -9722,3 +9722,8 @@ html[dir] body #main .page-eyebrow.pj-eb-off { visibility: hidden !important; po
 @keyframes pjCrumbIn { from { opacity: 0; } to { opacity: 1; } }
 
 .pj-crumb .pj-crumb__back { display: inline-flex; align-items: center; justify-content: center; height: 34px; min-height: 0; margin: 0; margin-inline-start: var(--pe-frame-x, 16px); padding: 0 18px; font-size: 14px; line-height: 1; white-space: nowrap; }
+
+/* projects.html: הגלגל בגדלים של services — כשהגלולות לא נכנסות בגובה המסך, אזור התוכן נגלל (js/projects-wheel.js) */
+@media (min-width: 1024px) { html body #main #projects .page-scroll.pj-tall { overflow-x: hidden; overflow-y: auto; } }
+@media (prefers-reduced-motion: reduce) { .pj-sectors .pj-hub::after { animation: none; } }
+html.a11y-no-motion .pj-sectors .pj-hub::after { animation: none; }
