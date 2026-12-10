@@ -372,7 +372,7 @@
   function arcGeo(d, hub, fs) {
     wheel.style.setProperty('--d', d + 'px'); wheel.style.setProperty('--fs', fs + 'px');
     var list = nodes.map(function (b) {
-      var nm = b.querySelector('.pj-name'), A = window.GMArcLabel(nm.parentNode, nm.textContent.trim(), d, 16, 'gm-lbl', null, Math.round(fs * 10) / 10);
+      var nm = b.querySelector('.pj-name'), A = window.GMArcLabel(nm.parentNode, nm.textContent.trim(), d, 16, 'gm-lbl', null, fs);
       b.gmArc = A;
       nm.style.setProperty('width', A.w + 'px', 'important'); nm.style.setProperty('height', A.h + 'px', 'important');
       b.style.setProperty('--lx', '0px'); b.style.setProperty('--ly', A.cyOff.toFixed(2) + 'px');
@@ -403,14 +403,24 @@
     list.forEach(function (q) { q.forEach(function (t) { ex = Math.max(ex, Math.abs(t[0])); up = Math.max(up, -t[1]); }); });
     return { d: d, R: R, hub: hub, ww: 2 * (R + ex) + 2, wh: 2 * R + up + d / 2 + 2, cy: R + up + 1 };
   }
+  var fitHosts = null;
+  function svcScale(availW) {                                  // אותו --wheel-k ש-services.html מחשב באותו חלון (אותה פונקציה, js/services-layout.js)
+    if (!window.GMSvcFit) { return; }
+    var t = function (key, he) { return window.gmT ? window.gmT(key, he) : he; };
+    var nav = document.querySelector('nav a[href="info.html"]').getBoundingClientRect().top;
+    fitHosts = fitHosts || [0, 1, 2, 3].map(function () { return document.createElement('div'); });
+    window.GMSvcFit({ hubgap: 22, cx: right.clientWidth / 2, top: nav, lim: window.innerHeight - 24 - (54 + 20), hosts: fitHosts,   // 54 = פס הגלולות של services
+      texts: [['svc_nm1', 'תכנון והנדסה'], ['svc_nm2', 'בינוי ותשתיות'], ['svc_nm3', 'אחזקה וניהול מבנים'], ['svc_nm4', 'שותפויות נדל"ן']].map(function (n) { return t('svc_div', 'חטיבת') + ' ' + t(n[0], n[1]); }) });
+  }
   function fitShared(availW) {
+    svcScale(availW);
     var V = wheelVars(), best = null;
     FIXEDS = false; HUBFIX = V.logo;
     var rr = right.getBoundingClientRect(), cx = rr.left + rr.width / 2, nav = document.querySelector('nav a[href="index.html"]');
     var limit = 2 * Math.min(nav.getBoundingClientRect().left - cx, cx - ads.getBoundingClientRect().right) - 4;
-    var curved = window.innerWidth >= 1280 && !!window.GMArcLabel;   // כמו ב-services: תוויות מעוגלות מ-1280
+    var curved = !!window.GMArcLabel && !!window.GMSvcFit;      // כמו ב-services: תוויות מעוגלות בכל מסך דסקטופ
     var pick = function (d) {                                    // רוחב התווית (em): השם לא נחתך, נכנס ברוחב, והגלגל הכי נמוך
-      if (curved) { return arcGeo(d, V.logo, V.label); }
+      if (curved) { return arcGeo(d, V.logo, 15); }                // התווית 15px כמו ב-services (GMArcLabel)
       best = null;
       [5, 6, 7, 8, 9, 11].forEach(function (em) {
         var base = { d: d, fs: V.label, gap: Math.max(3, V.circle * 0.075), em: em }, g = measureAt(1, base);
@@ -423,7 +433,7 @@
     /* בדיוק הגדלים של services (בלי מכפיל). רק כשפיזית אין מקום בין הנגן לעמודת הניווט (מסך צר) — מקטינים, כדי שלא תהיה חפיפה */
     var g = pick(V.circle);
     var k = 1;
-    while (g.ww > limit && k > 0.5) { k -= 0.01; g = curved ? arcGeo(V.circle * k, V.logo * k, V.label) : measureAt(k, best.base); }   // מעוגל: התווית נשארת 15px
+    while (g.ww > limit && k > 0.5) { k -= 0.01; g = curved ? arcGeo(V.circle * k, V.logo * k, 15) : measureAt(k, best.base); }   // מעוגל: התווית נשארת 15px
     wheel.classList.toggle('pj-radial', curved);
     ['R', 'ww', 'wh', 'cy', 'hub'].forEach(function (n) { wheel.style.setProperty('--' + n, g[n] + 'px'); });
     wheel.style.setProperty('--ratio', 1);

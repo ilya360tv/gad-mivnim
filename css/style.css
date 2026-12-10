@@ -9667,9 +9667,9 @@ html.sd-split #careers .careers-row { grid-template-columns: repeat(auto-fill, m
    הייחוס: real-estate.html ב-1920×1080. כל הערכים תלויים רק בגודל החלון: בגדלים קטנים מ-1920×1080 הכול מתכווץ באותו יחס. ===== */
 :root {
   --wheel-k: 1;   /* מקדם הקטנה (JS, לפי גודל הקופסה האמיתית; מינימום .875) */
-  --wheel-circle: calc(96px * var(--wheel-k));
-  --wheel-logo: calc(135px * var(--wheel-k));
-  --wheel-label: calc(15px * var(--wheel-k));
+  --wheel-circle: calc(96px * min(var(--wheel-k), 1));
+  --wheel-logo: calc(135px * min(var(--wheel-k), 1));
+  --wheel-label: calc(15px * min(var(--wheel-k), 1));
   --wheel-r: 0px;   /* 0 = הרדיוס התקין הקטן ביותר; מוגדר למטה לדסקטופ */
 }
 
