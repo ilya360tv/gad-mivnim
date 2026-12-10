@@ -596,6 +596,7 @@
     [ads, right].forEach(function (e) { if (e) { ['left', 'top', 'width', 'height'].forEach(function (p) { e.style.removeProperty(p); }); } });
     box.style.removeProperty('height');
     var t = right.querySelector('.section-title');
+    if (secTabs) { box.style.removeProperty('translate'); if (t) { ['position', 'left', 'top', 'margin'].forEach(function (p) { t.style.removeProperty(p); }); } }
     if (t) { t.style.removeProperty('font-size'); t.style.removeProperty('width'); }
   }
   function layout() {
@@ -681,6 +682,13 @@
       if (cr.top < wb + 20) { ctl.style.setProperty('top', (wb + 20 - op.top) + 'px'); }
     }
     if (DIV && headUp) { alignCrumb(); }
+    if (secTabs && title) {                                     // projects: הגלגל עולה לקו העליון של "דף הבית"; מתחתיו (16px) הכותרת, ומתחתיה (12px) גלולות המגזר
+      title.style.setProperty('position', 'absolute'); title.style.setProperty('left', '0'); title.style.setProperty('margin', '0', 'important');
+      box.style.setProperty('translate', '0 ' + (top - wheel.getBoundingClientRect().top).toFixed(1) + 'px');
+      var rt = right.getBoundingClientRect().top, tt = wheel.getBoundingClientRect().bottom - rt + 16;
+      title.style.setProperty('top', tt + 'px');
+      secTabs.style.setProperty('top', (tt + title.offsetHeight + 12) + 'px');
+    }
   }
 
   /* ---------- חלון הפרויקטים של קטגוריה ---------- */
