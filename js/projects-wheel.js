@@ -82,7 +82,8 @@
   hub.appendChild(hubImg);
   var orbit = el('div', 'pj-orbit');
   /* partners: חלוקה שווה ל-2 קבוצות; קבוצה שלישית רק כשיש יותר מ-10 בקבוצה (17 → 9 + 8; 21 → 7 + 7 + 7). פחות מ-6 — קבוצה אחת */
-  function groupCount(n) { return DIV ? Math.max(1, Math.ceil(n / 5)) : n < 6 ? 1 : Math.max(2, Math.ceil(n / 10)); }   // בעמודי חטיבה: עד 5 בטבעת (14 → 5 + 5 + 4)
+  var ptMax = 10;                                             // partners: כמה עיגולים לכל היותר בטבעת; במסך נמוך יורד (fitShared) כדי שהגלגל ייכנס בלי להקטין עיגולים
+  function groupCount(n) { return DIV ? Math.max(1, Math.ceil(n / 5)) : n < 6 ? 1 : Math.max(2, Math.ceil(n / ptMax)); }   // בעמודי חטיבה: עד 5 בטבעת (14 → 5 + 5 + 4)
   function slot(i, n) {                                        // לקטגוריה ה-i: באיזו קבוצה (g), מיקום בטבעת (pos) וגודל הקבוצה (size)
     var G = groupCount(n), base = Math.floor(n / G), extra = n % G, g = 0, start = 0, size = base + (extra ? 1 : 0);
     while (g < G - 1 && i >= start + size) { start += size; g++; size = base + (g < extra ? 1 : 0); }
@@ -417,6 +418,22 @@
     window.GMSvcFit({ hubgap: 22, cx: right.clientWidth / 2, top: nav, lim: window.innerHeight - 24 - (54 + 20), hosts: fitHosts,   // 54 = פס הגלולות של services
       texts: [['svc_nm1', 'תכנון והנדסה'], ['svc_nm2', 'בינוי ותשתיות'], ['svc_nm3', 'אחזקה וניהול מבנים'], ['svc_nm4', 'שותפויות נדל"ן']].map(function (n) { return t('svc_div', 'חטיבת') + ' ' + t(n[0], n[1]); }) });
   }
+  function eyebrowBottom() {                                    // תחתית גלולת הכותרת, בלי טרנספורם של אנימציית ההופעה
+    var e = (stage.closest('section') || document).querySelector('.page-eyebrow'), y = e.offsetHeight, o = e;
+    while (o) { y += o.offsetTop; o = o.offsetParent; }
+    return y - window.pageYOffset;
+  }
+  function regroup() {                                          // partners: מספר הקבוצות השתנה — זוויות, נקודות ומונה מחדש
+    var n = groupCount(nodes.length);
+    if ((wheel.gmGroups || 2) === n) { return; }
+    wheel.gmGroups = n;
+    nodes.forEach(function (b, i) {
+      var at = slot(i, nodes.length), ang = 360 / at.size * at.pos;
+      b.style.setProperty('--a', ang + 'deg'); b.gmAng = ang;
+      b.querySelector('.pj-pop').style.setProperty('--i', at.pos);
+    });
+    group = Math.min(group, n - 1); buildDots(); mark(); enter(false);
+  }
   function fitShared(availW) {
     svcScale(availW);
     var V = wheelVars(), best = null;
@@ -438,14 +455,28 @@
       return measureAt(1, best.base);
     };
     /* בדיוק הגדלים של services (בלי מכפיל). רק כשפיזית אין מקום בין הנגן לעמודת הניווט (מסך צר) — מקטינים, כדי שלא תהיה חפיפה */
-    var g = pick(V.circle);
-    var k = 1;
-    wheel.gmDx = 0;
-    if (PT && curved) {                                          // partners (שמות ארוכים): קודם מהדקים את הטבעת, אחר כך משתמשים בכל הרווח; במסך צר מדי — מקטינים הכול ביחד, כולל התווית
+    var g, k = 1, limit0 = limit;
+    var solvePt = function () {                                  // partners (שמות ארוכים): קודם מהדקים את הטבעת, אחר כך את כל הרווח; במסך צר מדי — מקטינים הכול ביחד, כולל התווית
+      var g = pick(V.circle), k = 1;
+      wheel.gmDx = 0; limit = limit0;
       for (var sep = 9; g.ww > limit && sep >= 3; sep--) { g = arcGeo(V.circle, V.logo, 15, sep); }
       if (g.ww > limit) { wheel.gmDx = mid; limit += 2 * Math.abs(mid); }
       while (g.ww > limit && k > 0.5) { k -= 0.01; g = arcGeo(V.circle * k, V.logo * k, 15 * k, 3); }
-    }
+      return { g: g, k: k };
+    };
+    wheel.gmDx = 0;
+    if (PT && curved) {                                          // partners: הגלגל חייב להיכנס בין גלולת הכותרת (+16) לתחתית הגלולות שמתחת לנגן — אם לא, פחות עיגולים בטבעת (יותר קבוצות)
+      var avail = ads.getBoundingClientRect().bottom + 16 + 25 - (eyebrowBottom() + 18), best2 = null;
+      [10, 6, 5, 4].some(function (cap) {
+        ptMax = cap; var r = solvePt();
+        if (r.g.wh > avail) { return false; }
+        if (!best2 || r.k > best2.k) { best2 = { cap: cap, k: r.k }; }
+        return r.k === 1;
+      });
+      ptMax = best2 ? best2.cap : 4;
+      var res = solvePt(); g = res.g; k = res.k;
+      regroup();
+    } else { g = pick(V.circle); }
     while (!PT && g.ww > limit && k > 0.5) { k -= 0.01; g = curved ? arcGeo(V.circle * k, V.logo * k, 15) : measureAt(k, best.base); }   // מעוגל: התווית נשארת 15px
     wheel.classList.toggle('pj-radial', curved);
     ['R', 'ww', 'wh', 'cy', 'hub'].forEach(function (n) { wheel.style.setProperty('--' + n, g[n] + 'px'); });
@@ -687,7 +718,7 @@
     if (actions && actions.parentNode !== right) { right.insertBefore(actions, actionsHome && actionsHome.parentNode === right ? actionsHome : null); }
     if (actions) { ['left', 'top', 'width'].forEach(function (p) { actions.style.removeProperty(p); }); }
     var ctl0 = GRP && right.querySelector('.pj-groups');
-    if (ctl0) { ['position', 'left', 'width', 'top'].forEach(function (p) { ctl0.style.removeProperty(p); }); }
+    if (ctl0) { ['position', 'left', 'width', 'top', 'gap'].forEach(function (p) { ctl0.style.removeProperty(p); }); ctl0.querySelector('.pj-dots').style.removeProperty('display'); }
     if (DIV) { Array.prototype.forEach.call(right.querySelectorAll('.pj-head .section-title, .pj-head .division-slogan, .pj-head .division-extra'), function (e) { e.style.removeProperty('font-size'); }); var hd = right.querySelector('.pj-head'); if (hd) { ['position', 'left', 'width', 'top', 'margin'].forEach(function (p) { hd.style.removeProperty(p); }); } }
     stage.classList.remove('pj-abs');
     if (crumb) { crumb.hidden = true; if (greenBack && actions && greenBack.parentNode !== actions) { greenBack.classList.remove('pj-crumb__back'); actions.insertBefore(greenBack, gbHome && gbHome.parentNode === actions ? gbHome : null); } var eb0 = (stage.closest('section') || document).querySelector('.page-eyebrow'); if (eb0) { eb0.classList.remove('pj-eb-off'); } var hd0 = right.querySelector('.pj-head'); if (hd0) { hd0.classList.remove('pj-head-sr'); } }
@@ -793,9 +824,28 @@
       row.style.setProperty('position', 'absolute'); row.style.setProperty('left', (pa0.left - pr0.left) + 'px'); row.style.setProperty('width', pa0.width + 'px');
       row.style.setProperty('top', (pa0.bottom - pr0.top + 16) + 'px');
       fitRow(row);
-      box.style.setProperty('translate', (wheel.gmDx || 0).toFixed(1) + 'px ' + (top - wheel.getBoundingClientRect().top).toFixed(1) + 'px');
+      box.style.setProperty('translate', (wheel.gmDx || 0).toFixed(1) + 'px ' + (eyebrowBottom() + 18 - wheel.getBoundingClientRect().top).toFixed(1) + 'px');
       var low0 = Math.max(row.getBoundingClientRect().bottom, wheel.getBoundingClientRect().bottom - 1);
-      if (ctl && !ctl.hidden) { ctl.style.setProperty('left', (wheel.gmDx || 0) + 'px'); ctl.style.setProperty('top', (wheel.getBoundingClientRect().bottom - pr0.top + 12) + 'px'); low0 = Math.max(low0, ctl.getBoundingClientRect().bottom); }
+      if (ctl && !ctl.hidden) {                                 // הפקדים בקו הגלולות, בקצה הימני של החצי (ליד עמודת הניווט) — לצד העיגול התחתון ולא עליו
+        var rw = row.getBoundingClientRect(), dots = ctl.querySelector('.pj-dots');
+        var put = function () {
+          ctl.style.setProperty('width', 'max-content'); ctl.style.setProperty('gap', '8px'); ctl.style.setProperty('left', (rh.left - 6 - ctl.offsetWidth - pr0.left) + 'px');
+          ctl.style.setProperty('top', ((rw.top + rw.bottom) / 2 - ctl.offsetHeight / 2 - pr0.top) + 'px');
+        };
+        var hit = function () {                                 // בכמה px העיגול התחתון (בכל זווית סיבוב) נכנס לתוך הפקדים
+          var hr0 = wheel.querySelector('.pj-hub').getBoundingClientRect(), cr0 = ctl.getBoundingClientRect();
+          var Rr = parseFloat(wheel.style.getPropertyValue('--R')), half = nodes[0].querySelector('.gm-circle').offsetWidth / 2;
+          var dy = Math.max(0, cr0.top - half - (hr0.top + hr0.height / 2));
+          return dy < Rr ? hr0.left + hr0.width / 2 + Math.sqrt(Rr * Rr - dy * dy) + half + 4 - cr0.left : 0;
+        };
+        dots.style.removeProperty('display'); put();
+        var wr = wheel.getBoundingClientRect(), room = Math.max(0, wr.left - Math.max(pa0.right + 8, window.innerWidth / 2)), over = hit();
+        if (over > room) { dots.style.setProperty('display', 'none'); put(); over = hit(); }   // מסך קטן מאוד: בלי נקודות (נשארים ‹ › והמונה)
+        if (over > 0) {                                         // מזיזים מעט את הגלגל שמאלה, בתוך החצי הימני
+          box.style.setProperty('translate', ((wheel.gmDx || 0) - Math.min(over, room)).toFixed(1) + 'px ' + (eyebrowBottom() + 18 - (wr.top - parseFloat((box.style.translate.split(' ')[1]) || 0))).toFixed(1) + 'px');
+        }
+        low0 = Math.max(low0, ctl.getBoundingClientRect().bottom);
+      }
       if (sc) {                                                 // מסך נמוך: משהו מתחת לקו המסך — מאפשרים גלילה בתוך אזור התוכן
         sc.classList.remove('pj-tall');
         if (low0 + sc.scrollTop > window.innerHeight - 4) { sc.classList.add('pj-tall'); sc.scrollTop = scY; }
