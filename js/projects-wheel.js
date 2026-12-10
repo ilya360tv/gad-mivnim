@@ -420,10 +420,8 @@
       });
       return measureAt(1, best.base);
     };
-    /* projects.html בלבד: העיגולים +10% (הלוגו והתוויות כמו ב-services). אין מקום ברוחב — קודם מקטינים את התוספת,
-       ורק אם גם בלי תוספת אין מקום בין הנגן לניווט — מקטינים הכל באותו יחס, כדי שלא תהיה חפיפה */
-    var BIG = 110, g = pick(V.circle * BIG / 100);
-    while (g.ww > limit && BIG > 100) { BIG -= 1; g = pick(V.circle * BIG / 100); }
+    /* בדיוק הגדלים של services (בלי מכפיל). רק כשפיזית אין מקום בין הנגן לעמודת הניווט (מסך צר) — מקטינים, כדי שלא תהיה חפיפה */
+    var g = pick(V.circle);
     var k = 1;
     while (g.ww > limit && k > 0.5) { k -= 0.01; g = curved ? arcGeo(V.circle * k, V.logo * k, V.label) : measureAt(k, best.base); }   // מעוגל: התווית נשארת 15px
     wheel.classList.toggle('pj-radial', curved);
