@@ -49,16 +49,18 @@ function lockPage(status, message) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0b0d10">
-<title>GAD MIVNIM — האתר בבנייה</title>
+<title>GAD MIVNIM — האתר נעול</title>
 <link rel="icon" href="/favicon.ico">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{min-height:100vh;min-height:100svh;display:flex;align-items:center;justify-content:center;padding:24px;background:#0b0d10;color:#fff;font-family:Rubik,'Segoe UI',Arial,sans-serif;text-align:center}
 main{width:100%;max-width:360px}
 img{width:128px;height:128px;margin-bottom:24px}
-h1{font-size:1.25rem;line-height:1.5;margin-bottom:24px}
+h1{font-size:1.25rem;line-height:1.5;margin-bottom:8px}
+.quote{font-size:.9rem;font-style:italic;line-height:1.5;color:#7dd3fc;margin-bottom:18px}
+.hint{margin-bottom:16px;color:#c7d0d8}
 .field{position:relative;margin-bottom:14px}
-input{width:100%;height:50px;padding:0 50px;border-radius:999px;border:1px solid #2c343d;background:#151a20;color:#fff;font:inherit;font-size:1rem;text-align:center}
+input{width:100%;height:50px;padding:0 50px;border-radius:10px;border:1px solid #2c343d;background:#151a20;color:#fff;font:inherit;font-size:1rem;text-align:center}
 input:focus{outline:2px solid #23B147;outline-offset:2px}
 .eye{position:absolute;top:3px;left:4px;width:44px;height:44px;border:0;border-radius:50%;background:none;color:#9fb4c2;cursor:pointer;display:flex;align-items:center;justify-content:center}
 .eye[aria-pressed="true"]{color:#4be06f}
@@ -70,7 +72,9 @@ input:focus{outline:2px solid #23B147;outline-offset:2px}
 <body>
 <main>
 <img src="/images/gad_mivnim_logo.svg" alt="GAD MIVNIM">
-<h1>האתר בבנייה — הכניסו סיסמה</h1>
+<h1>האתר נעול</h1>
+<p class="quote">כך ייעשה לאדם שיצחק עוד פעם על איליה ועל קלוד</p>
+<p class="hint">הזינו סיסמה כדי להיכנס</p>
 <form method="post" accept-charset="utf-8">
 <div class="field">
 <input type="password" name="gm_password" id="pw" required autofocus autocomplete="current-password" autocapitalize="off" spellcheck="false" aria-label="סיסמה" placeholder="סיסמה">
