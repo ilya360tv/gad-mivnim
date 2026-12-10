@@ -9724,7 +9724,7 @@ html[dir] body #main .page-eyebrow.pj-eb-off { visibility: hidden !important; po
 .pj-crumb .pj-crumb__back { display: inline-flex; align-items: center; justify-content: center; height: 34px; min-height: 0; margin: 0; margin-inline-start: var(--pe-frame-x, 16px); padding: 0 18px; font-size: 14px; line-height: 1; white-space: nowrap; }
 
 /* projects.html: הגלגל בגדלים של services — כשהגלולות לא נכנסות בגובה המסך, אזור התוכן נגלל (js/projects-wheel.js) */
-@media (min-width: 1024px) { html body #main #projects .page-scroll.pj-tall { overflow-x: hidden; overflow-y: auto; } }
+@media (min-width: 1024px) { html body #main :is(#projects, #in-progress) .page-scroll.pj-tall { overflow-x: hidden; overflow-y: auto; } }
 @media (prefers-reduced-motion: reduce) { .pj-sectors .pj-hub::after { animation: none; } }
 html.a11y-no-motion .pj-sectors .pj-hub::after { animation: none; }
 

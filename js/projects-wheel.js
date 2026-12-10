@@ -378,11 +378,11 @@
       b.style.setProperty('--lx', '0px'); b.style.setProperty('--ly', A.cyOff.toFixed(2) + 'px');
       return A.pts;
     });
-    var n = list.length, hr = hub / 2, SEP = 10;
+    var n = list.length, hr = hub / 2, SEP = 10, M = IP ? n : NM;   // in-progress: הפיזור לפי מספר הפרויקטים בפועל — מרווחים שווים
     var ok = function (R) {
-      if (R - hr - d / 2 < SEP || 2 * R * Math.sin(Math.PI / NM) < d + SEP) { return false; }
+      if (R - hr - d / 2 < SEP || 2 * R * Math.sin(Math.PI / M) < d + SEP) { return false; }
       for (var phi = 0; phi < 360; phi += 3) {
-        var P = list.map(function (q, i) { var a = (phi + 360 / NM * i) * Math.PI / 180, x = R * Math.sin(a), y = -R * Math.cos(a); return { x: x, y: y, L: q.map(function (t) { return [x + t[0], y + t[1]]; }) }; });
+        var P = list.map(function (q, i) { var a = (phi + 360 / M * i) * Math.PI / 180, x = R * Math.sin(a), y = -R * Math.cos(a); return { x: x, y: y, L: q.map(function (t) { return [x + t[0], y + t[1]]; }) }; });
         for (var i = 0; i < n; i++) {
           for (var u = 0; u < P[i].L.length; u++) {
             var p = P[i].L[u];
@@ -440,16 +440,16 @@
     wheel.setAttribute('data-k', k.toFixed(3));
   }
   function fitWheel(availW, availH, dSvc, fsSvc) {
-    if (secTabs) { wheel.classList.remove('pj-radial'); }       // projects.html: מובייל / מסך צר — תוויות ישרות
-    var big = !IP && isFinite(availH);                          /* projects.html דסקטופ: 84px / 15px / לוגו 130px */
-    var desk = !big && window.innerWidth >= 1280 && isFinite(availH);   /* in-progress: 66px / 14px / לוגו 112px */
-    var d0 = big ? 84 : desk ? 66 : dSvc, f0 = big ? 15 : desk ? 14 : fsSvc, g;   // מקטינים ביחס אחיד רק אם לא נכנס
+    if (secTabs || IP) { wheel.classList.remove('pj-radial'); }  // projects / in-progress: מובייל / מסך צר — תוויות ישרות
+    var big = isFinite(availH);                                 /* projects / in-progress / חטיבה — דסקטופ */
+    
+    var d0 = big ? 84 : dSvc, f0 = big ? 15 : fsSvc, g;   // מקטינים ביחס אחיד רק אם לא נכנס
     HUBK = big ? 130 / 84 : 112 / 66;
     HUBFIX = 0;
     var WV = null, FIXED = false;
     if (big && DIV) { WV = wheelVars(); d0 = WV.circle; f0 = WV.label; HUBK = WV.logo / WV.circle; HUBFIX = WV.logo; FIXED = window.innerWidth >= 1280; }
     FIXEDS = FIXED;       /* עמודי חטיבה (דסקטופ): הגדלים האחידים מ-css/style.css (1920×1080: עיגול 92 / תווית 15 / לוגו 130 / R 229) */
-    if (big && secTabs) { fitShared(availW); return; }        // projects.html: בדיוק הגדלים של services.html, בלי הקטנה — רק הרדיוס גדל
+    if (big && (secTabs || IP)) { fitShared(availW); return; } // projects + in-progress: בדיוק הגדלים של services.html, בלי הקטנה — רק הרדיוס גדל
     var fits = function (x) { return x.ww <= availW && (!isFinite(availH) || x.wh <= availH); };
     var best = null;
     (GRP ? [8, 9, 11] : [5, 7, 9]).forEach(function (em) {   // partners: שמות ארוכים — תוויות רחבות יותר, בלי "…"
@@ -671,12 +671,12 @@
     [ads, right].forEach(function (e) { if (e) { ['left', 'top', 'width', 'height'].forEach(function (p) { e.style.removeProperty(p); }); } });
     box.style.removeProperty('height');
     var t = right.querySelector('.section-title');
-    if (secTabs) { box.style.removeProperty('translate'); if (t) { ['position', 'left', 'top', 'margin'].forEach(function (p) { t.style.removeProperty(p); }); } }
+    if (secTabs || IP) { box.style.removeProperty('translate'); if (t) { ['position', 'left', 'top', 'margin'].forEach(function (p) { t.style.removeProperty(p); }); } }
     if (secTabs) { secTabs.style.removeProperty('left'); secTabs.style.removeProperty('width'); }
     if (t) { t.style.removeProperty('font-size'); t.style.removeProperty('width'); }
   }
   function layout() {
-    var sc = secTabs && stage.closest('.page-scroll'), scY = sc ? sc.scrollTop : 0;   // reset() מקצר את התוכן לרגע — שומרים את מיקום הגלילה
+    var sc = (secTabs || IP) && stage.closest('.page-scroll'), scY = sc ? sc.scrollTop : 0;   // reset() מקצר את התוכן לרגע — שומרים את מיקום הגלילה
     reset();
     var title = right.querySelector('.section-title');
     var gapY = 6, headUp = false;
@@ -759,19 +759,21 @@
       if (cr.top < wb + 20) { ctl.style.setProperty('top', (wb + 20 - op.top) + 'px'); }
     }
     if (DIV && headUp) { alignCrumb(); }
-    if (secTabs && title) {                                     // projects: הגלגל בקו העליון של "דף הבית"; הכותרת וגלולות המגזר מתחת לנגן הפרסומות, ברוחבו
+    if ((secTabs || IP) && title) {                             // projects + in-progress: הגלגל בקו העליון של "דף הבית"; הכותרת וגלולות המגזר מתחת לנגן הפרסומות, ברוחבו
       title.style.setProperty('position', 'absolute'); title.style.setProperty('margin', '0', 'important');
       box.style.setProperty('translate', '0 ' + (top - wheel.getBoundingClientRect().top).toFixed(1) + 'px');
       var rr = right.getBoundingClientRect(), ar2 = ads.getBoundingClientRect(), x = ar2.left - rr.left, tt = ar2.bottom - rr.top + 16;
       title.style.setProperty('left', x + 'px'); title.style.setProperty('width', ar2.width + 'px'); fitTitle(title, ar2.width);
       title.style.setProperty('top', tt + 'px');
-      secTabs.style.setProperty('left', x + 'px'); secTabs.style.setProperty('width', ar2.width + 'px');
-      secTabs.classList.remove('is-tight');
-      if (secTabs.offsetHeight > 40) { secTabs.classList.add('is-tight'); }   // לא נכנס בשורה אחת ברוחב הנגן — מצמצמים מעט ריפוד וגופן
-      secTabs.style.setProperty('top', (tt + title.offsetHeight + 12) + 'px');
+      if (secTabs) {
+        secTabs.style.setProperty('left', x + 'px'); secTabs.style.setProperty('width', ar2.width + 'px');
+        secTabs.classList.remove('is-tight');
+        if (secTabs.offsetHeight > 40) { secTabs.classList.add('is-tight'); }   // לא נכנס בשורה אחת ברוחב הנגן — מצמצמים מעט ריפוד וגופן
+        secTabs.style.setProperty('top', (tt + title.offsetHeight + 12) + 'px');
+      }
       if (sc) {                                                 // מסך נמוך: משהו מתחת לקו המסך — מאפשרים גלילה בתוך אזור התוכן
         sc.classList.remove('pj-tall');
-        var low = Math.max(secTabs.getBoundingClientRect().bottom, wheel.getBoundingClientRect().bottom - 1);
+        var low = Math.max((secTabs || title).getBoundingClientRect().bottom, wheel.getBoundingClientRect().bottom - 1);
         if (low + sc.scrollTop > window.innerHeight - 4) { sc.classList.add('pj-tall'); sc.scrollTop = scY; }
       }
     }
