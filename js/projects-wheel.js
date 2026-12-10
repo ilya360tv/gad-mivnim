@@ -370,16 +370,23 @@
   function fitShared(availW) {
     var V = wheelVars(), best = null;
     FIXEDS = false; HUBFIX = V.logo;
-    [5, 6, 7, 8, 9, 11].forEach(function (em) {
-      var base = { d: V.circle, fs: V.label, gap: Math.max(3, V.circle * 0.075), em: em }, g = measureAt(1, base);
-      var cut = nodes.some(function (b) { var n = b.querySelector('.pj-name'); return n.scrollHeight > n.clientHeight + 1 || n.scrollWidth > n.clientWidth + 1; });
-      var score = (cut ? 1e7 : 0) + (g.ww > availW ? 1e5 + g.ww * 10 : 0) + g.wh;
-      if (!best || score < best.score) { best = { score: score, base: base }; }
-    });
-    /* רק כשפיזית אין מקום בין הנגן לעמודת הניווט (מסך צר מ-1366) — מקטינים הכל באותו יחס, כדי שלא תהיה חפיפה */
     var rr = right.getBoundingClientRect(), cx = rr.left + rr.width / 2, nav = document.querySelector('nav a[href="index.html"]');
     var limit = 2 * Math.min(nav.getBoundingClientRect().left - cx, cx - ads.getBoundingClientRect().right) - 4;
-    var k = 1, g = measureAt(k, best.base);
+    var pick = function (d) {                                    // רוחב התווית (em): השם לא נחתך, נכנס ברוחב, והגלגל הכי נמוך
+      best = null;
+      [5, 6, 7, 8, 9, 11].forEach(function (em) {
+        var base = { d: d, fs: V.label, gap: Math.max(3, V.circle * 0.075), em: em }, g = measureAt(1, base);
+        var cut = nodes.some(function (b) { var n = b.querySelector('.pj-name'); return n.scrollHeight > n.clientHeight + 1 || n.scrollWidth > n.clientWidth + 1; });
+        var score = (cut ? 1e7 : 0) + (g.ww > availW ? 1e5 + g.ww * 10 : 0) + g.wh;
+        if (!best || score < best.score) { best = { score: score, base: base }; }
+      });
+      return measureAt(1, best.base);
+    };
+    /* projects.html בלבד: העיגולים +10% (הלוגו והתוויות כמו ב-services). אין מקום ברוחב — קודם מקטינים את התוספת,
+       ורק אם גם בלי תוספת אין מקום בין הנגן לניווט — מקטינים הכל באותו יחס, כדי שלא תהיה חפיפה */
+    var BIG = 110, g = pick(V.circle * BIG / 100);
+    while (g.ww > limit && BIG > 100) { BIG -= 1; g = pick(V.circle * BIG / 100); }
+    var k = 1;
     while (g.ww > limit && k > 0.5) { k -= 0.01; g = measureAt(k, best.base); }
     ['R', 'ww', 'wh', 'cy', 'hub'].forEach(function (n) { wheel.style.setProperty('--' + n, g[n] + 'px'); });
     wheel.style.setProperty('--ratio', 1);
