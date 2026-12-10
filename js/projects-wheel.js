@@ -466,15 +466,16 @@
     };
     wheel.gmDx = 0;
     if (PT && curved) {                                          // partners: הגלגל חייב להיכנס בין גלולת הכותרת (+16) לתחתית הגלולות שמתחת לנגן — אם לא, פחות עיגולים בטבעת (יותר קבוצות)
-      var avail = ads.getBoundingClientRect().bottom + 16 + 25 - (eyebrowBottom() + 18), best2 = null;
+      var avail = ads.getBoundingClientRect().bottom + 16 + 25 - 16 - 34 - (eyebrowBottom() + 18), best2 = null;   // מתחת לעיגול התחתון: 16px + שורת הפקדים (34)
       [10, 6, 5, 4].some(function (cap) {
         ptMax = cap; var r = solvePt();
         if (r.g.wh > avail) { return false; }
         if (!best2 || r.k > best2.k) { best2 = { cap: cap, k: r.k }; }
         return r.k === 1;
       });
-      ptMax = best2 ? best2.cap : 4;
+      ptMax = best2 ? best2.cap : 6;
       var res = solvePt(); g = res.g; k = res.k;
+      if (g.wh > avail && k === 1) { g = arcGeo(V.circle, V.logo, 15, 3); }   // מסך נמוך מאוד: טבעת מהודקת (התוויות 3px מהלוגו / מהשכנים)
       regroup();
     } else { g = pick(V.circle); }
     while (!PT && g.ww > limit && k > 0.5) { k -= 0.01; g = curved ? arcGeo(V.circle * k, V.logo * k, 15) : measureAt(k, best.base); }   // מעוגל: התווית נשארת 15px
@@ -745,7 +746,7 @@
     if (actions && actions.parentNode !== right) { right.insertBefore(actions, actionsHome && actionsHome.parentNode === right ? actionsHome : null); }
     if (actions) { ['left', 'top', 'width'].forEach(function (p) { actions.style.removeProperty(p); }); }
     var ctl0 = GRP && right.querySelector('.pj-groups');
-    if (ctl0) { ['position', 'left', 'width', 'top', 'gap'].forEach(function (p) { ctl0.style.removeProperty(p); }); ctl0.querySelector('.pj-dots').style.removeProperty('display'); }
+    if (ctl0) { ['position', 'left', 'width', 'top'].forEach(function (p) { ctl0.style.removeProperty(p); }); }
     if (DIV) { Array.prototype.forEach.call(right.querySelectorAll('.pj-head .section-title, .pj-head .division-slogan, .pj-head .division-extra'), function (e) { e.style.removeProperty('font-size'); }); var hd = right.querySelector('.pj-head'); if (hd) { ['position', 'left', 'width', 'top', 'margin'].forEach(function (p) { hd.style.removeProperty(p); }); } }
     stage.classList.remove('pj-abs');
     if (crumb) { crumb.hidden = true; if (greenBack && actions && greenBack.parentNode !== actions) { greenBack.classList.remove('pj-crumb__back'); actions.insertBefore(greenBack, gbHome && gbHome.parentNode === actions ? gbHome : null); } var eb0 = (stage.closest('section') || document).querySelector('.page-eyebrow'); if (eb0) { eb0.classList.remove('pj-eb-off'); } var hd0 = right.querySelector('.pj-head'); if (hd0) { hd0.classList.remove('pj-head-sr'); } }
@@ -753,6 +754,7 @@
     box.style.removeProperty('height');
     var t = right.querySelector('.section-title');
     if (PT) {
+      var eb2 = (stage.closest('section') || document).querySelector('.page-eyebrow'); if (eb2) { eb2.style.removeProperty('translate'); }
       box.style.removeProperty('translate');
       var br0 = right.querySelector('.badges-row');
       if (br0) { ['position', 'left', 'top', 'width', 'flex-wrap', 'gap'].forEach(function (p) { br0.style.removeProperty(p); }); Array.prototype.forEach.call(br0.children, function (c) { ['flex', 'white-space', 'font-size', 'padding-inline'].forEach(function (p) { c.style.removeProperty(p); }); }); }
@@ -852,25 +854,17 @@
       row.style.setProperty('top', (pa0.bottom - pr0.top + 16) + 'px');
       fitRow(row);
       box.style.setProperty('translate', (wheel.gmDx || 0).toFixed(1) + 'px ' + (eyebrowBottom() + 18 - wheel.getBoundingClientRect().top).toFixed(1) + 'px');
+      var eb1 = (stage.closest('section') || document).querySelector('.page-eyebrow');   // גלולת הכותרת: אותה שורה, מרכזה מעל מרכז הגלגל
+      if (eb1) {
+        var er = eb1.getBoundingClientRect(), hr1 = wheel.querySelector('.pj-hub').getBoundingClientRect();
+        eb1.style.setProperty('translate', (hr1.left + hr1.width / 2 - (er.left + er.right) / 2).toFixed(1) + 'px 0');
+      }
       var low0 = Math.max(row.getBoundingClientRect().bottom, wheel.getBoundingClientRect().bottom - 1);
       if (ctl && !ctl.hidden) {                                 // הפקדים בקו הגלולות, בקצה הימני של החצי (ליד עמודת הניווט) — לצד העיגול התחתון ולא עליו
-        var rw = row.getBoundingClientRect(), dots = ctl.querySelector('.pj-dots');
-        var put = function () {
-          ctl.style.setProperty('width', 'max-content'); ctl.style.setProperty('gap', '8px'); ctl.style.setProperty('left', (rh.left - 6 - ctl.offsetWidth - pr0.left) + 'px');
-          ctl.style.setProperty('top', ((rw.top + rw.bottom) / 2 - ctl.offsetHeight / 2 - pr0.top) + 'px');
-        };
-        var hit = function () {                                 // בכמה px העיגול התחתון (בכל זווית סיבוב) נכנס לתוך הפקדים
-          var hr0 = wheel.querySelector('.pj-hub').getBoundingClientRect(), cr0 = ctl.getBoundingClientRect();
-          var Rr = parseFloat(wheel.style.getPropertyValue('--R')), half = nodes[0].querySelector('.gm-circle').offsetWidth / 2;
-          var dy = Math.max(0, cr0.top - half - (hr0.top + hr0.height / 2));
-          return dy < Rr ? hr0.left + hr0.width / 2 + Math.sqrt(Rr * Rr - dy * dy) + half + 4 - cr0.left : 0;
-        };
-        dots.style.removeProperty('display'); put();
-        var wr = wheel.getBoundingClientRect(), room = Math.max(0, wr.left - Math.max(pa0.right + 8, window.innerWidth / 2)), over = hit();
-        if (over > room) { dots.style.setProperty('display', 'none'); put(); over = hit(); }   // מסך קטן מאוד: בלי נקודות (נשארים ‹ › והמונה)
-        if (over > 0) {                                         // מזיזים מעט את הגלגל שמאלה, בתוך החצי הימני
-          box.style.setProperty('translate', ((wheel.gmDx || 0) - Math.min(over, room)).toFixed(1) + 'px ' + (eyebrowBottom() + 18 - (wr.top - parseFloat((box.style.translate.split(' ')[1]) || 0))).toFixed(1) + 'px');
-        }
+        var h1 = wheel.querySelector('.pj-hub').getBoundingClientRect();
+        var low1 = h1.top + h1.height / 2 + parseFloat(wheel.style.getPropertyValue('--R')) + nodes[0].querySelector('.gm-circle').offsetWidth / 2;   // תחתית העיגול התחתון בכל זווית סיבוב
+        ctl.style.setProperty('width', 'max-content'); ctl.style.setProperty('left', (h1.left + h1.width / 2 - ctl.offsetWidth / 2 - pr0.left) + 'px');
+        ctl.style.setProperty('top', (low1 + 16 - pr0.top) + 'px');
         low0 = Math.max(low0, ctl.getBoundingClientRect().bottom);
       }
       if (sc) {                                                 // מסך נמוך: משהו מתחת לקו המסך — מאפשרים גלילה בתוך אזור התוכן
