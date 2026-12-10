@@ -369,7 +369,7 @@
      רוחב התווית (em) נבחר כך שהשם לא נחתך והגלגל הכי נמוך שנכנס ברוחב. */
   /* תוויות מעוגלות (≥1280, אותו GMArcLabel כמו ב-services): R הקטן ביותר כך שבשום זווית סיבוב תווית / עיגול לא נוגעים בשכנים או בלוגו.
      כל עיגול והתווית שלו נשארים זקופים, ולכן בודקים את וקטור ההפרש בין שני שכנים בכל הזוויות. */
-  function arcGeo(d, hub, fs) {
+  function arcGeo(d, hub, fs, sep) {
     wheel.style.setProperty('--d', d + 'px'); wheel.style.setProperty('--fs', fs + 'px');
     var list = nodes.map(function (b) {
       var nm = b.querySelector('.pj-name'), A = window.GMArcLabel(nm.parentNode, nm.textContent.trim(), d, 16, 'gm-lbl', null, fs);
@@ -378,8 +378,10 @@
       b.style.setProperty('--lx', '0px'); b.style.setProperty('--ly', A.cyOff.toFixed(2) + 'px');
       return A.pts;
     });
-    var n = list.length, hr = hub / 2, SEP = 10, M = IP ? n : NM;   // in-progress: הפיזור לפי מספר הפרויקטים בפועל — מרווחים שווים
-    var ok = function (R) {
+    var hr = hub / 2, SEP = sep || 10;
+    var sets = PT ? groupLists().map(function (g) { return g.map(function (b) { return list[nodes.indexOf(b)]; }); }) : [list];   // partners: כל קבוצה היא טבעת בפני עצמה
+    var ok = function (R, list) {
+      var n = list.length, M = IP || PT ? n : NM;                 // in-progress / partners: הפיזור לפי מספר העיגולים בפועל — מרווחים שווים
       if (R - hr - d / 2 < SEP || 2 * R * Math.sin(Math.PI / M) < d + SEP) { return false; }
       for (var phi = 0; phi < 360; phi += 3) {
         var P = list.map(function (q, i) { var a = (phi + 360 / M * i) * Math.PI / 180, x = R * Math.sin(a), y = -R * Math.cos(a); return { x: x, y: y, L: q.map(function (t) { return [x + t[0], y + t[1]]; }) }; });
@@ -397,9 +399,12 @@
       }
       return true;
     };
-    var lo = hr + d / 2 + SEP, hi = lo + 400;
-    while (hi - lo > 1) { var mid = (lo + hi) / 2; if (ok(mid)) { hi = mid; } else { lo = mid; } }
-    var R = Math.ceil(hi), ex = d / 2, up = d / 2;
+    var R = 0, ex = d / 2, up = d / 2;
+    sets.forEach(function (set) {
+      var lo = hr + d / 2 + SEP, hi = lo + 400;
+      while (hi - lo > 1) { var mid = (lo + hi) / 2; if (ok(mid, set)) { hi = mid; } else { lo = mid; } }
+      R = Math.max(R, Math.ceil(hi));
+    });
     list.forEach(function (q) { q.forEach(function (t) { ex = Math.max(ex, Math.abs(t[0])); up = Math.max(up, -t[1]); }); });
     return { d: d, R: R, hub: hub, ww: 2 * (R + ex) + 2, wh: 2 * R + up + d / 2 + 2, cy: R + up + 1 };
   }
@@ -418,6 +423,8 @@
     FIXEDS = false; HUBFIX = V.logo;
     var rr = right.getBoundingClientRect(), cx = rr.left + rr.width / 2, nav = document.querySelector('nav a[href="index.html"]');
     var limit = 2 * Math.min(nav.getBoundingClientRect().left - cx, cx - ads.getBoundingClientRect().right) - 4;
+    var mid = 0;                                                // partners: מרכז הגלגל זז מעט כשצריך — למרכז הרווח שבין הנגן לעמודת הניווט
+    if (PT) { mid = (nav.getBoundingClientRect().left + ads.getBoundingClientRect().right) / 2 - cx; }
     var curved = !!window.GMArcLabel && !!window.GMSvcFit;      // כמו ב-services: תוויות מעוגלות בכל מסך דסקטופ
     var pick = function (d) {                                    // רוחב התווית (em): השם לא נחתך, נכנס ברוחב, והגלגל הכי נמוך
       if (curved) { return arcGeo(d, V.logo, 15); }                // התווית 15px כמו ב-services (GMArcLabel)
@@ -433,14 +440,20 @@
     /* בדיוק הגדלים של services (בלי מכפיל). רק כשפיזית אין מקום בין הנגן לעמודת הניווט (מסך צר) — מקטינים, כדי שלא תהיה חפיפה */
     var g = pick(V.circle);
     var k = 1;
-    while (g.ww > limit && k > 0.5) { k -= 0.01; g = curved ? arcGeo(V.circle * k, V.logo * k, 15) : measureAt(k, best.base); }   // מעוגל: התווית נשארת 15px
+    wheel.gmDx = 0;
+    if (PT && curved) {                                          // partners (שמות ארוכים): קודם מהדקים את הטבעת, אחר כך משתמשים בכל הרווח; במסך צר מדי — מקטינים הכול ביחד, כולל התווית
+      for (var sep = 9; g.ww > limit && sep >= 3; sep--) { g = arcGeo(V.circle, V.logo, 15, sep); }
+      if (g.ww > limit) { wheel.gmDx = mid; limit += 2 * Math.abs(mid); }
+      while (g.ww > limit && k > 0.5) { k -= 0.01; g = arcGeo(V.circle * k, V.logo * k, 15 * k, 3); }
+    }
+    while (!PT && g.ww > limit && k > 0.5) { k -= 0.01; g = curved ? arcGeo(V.circle * k, V.logo * k, 15) : measureAt(k, best.base); }   // מעוגל: התווית נשארת 15px
     wheel.classList.toggle('pj-radial', curved);
     ['R', 'ww', 'wh', 'cy', 'hub'].forEach(function (n) { wheel.style.setProperty('--' + n, g[n] + 'px'); });
     wheel.style.setProperty('--ratio', 1);
     wheel.setAttribute('data-k', k.toFixed(3));
   }
   function fitWheel(availW, availH, dSvc, fsSvc) {
-    if (secTabs || IP) { wheel.classList.remove('pj-radial'); }  // projects / in-progress: מובייל / מסך צר — תוויות ישרות
+    if (secTabs || IP || PT) { wheel.classList.remove('pj-radial'); }  // projects / in-progress / partners: מובייל / מסך צר — תוויות ישרות
     var big = isFinite(availH);                                 /* projects / in-progress / חטיבה — דסקטופ */
     
     var d0 = big ? 84 : dSvc, f0 = big ? 15 : fsSvc, g;   // מקטינים ביחס אחיד רק אם לא נכנס
@@ -449,7 +462,7 @@
     var WV = null, FIXED = false;
     if (big && DIV) { WV = wheelVars(); d0 = WV.circle; f0 = WV.label; HUBK = WV.logo / WV.circle; HUBFIX = WV.logo; FIXED = window.innerWidth >= 1280; }
     FIXEDS = FIXED;       /* עמודי חטיבה (דסקטופ): הגדלים האחידים מ-css/style.css (1920×1080: עיגול 92 / תווית 15 / לוגו 130 / R 229) */
-    if (big && (secTabs || IP)) { fitShared(availW); return; } // projects + in-progress: בדיוק הגדלים של services.html, בלי הקטנה — רק הרדיוס גדל
+    if (big && (secTabs || IP || PT)) { fitShared(availW); return; } // projects + in-progress + partners: בדיוק הגדלים של services.html, בלי הקטנה — רק הרדיוס גדל
     var fits = function (x) { return x.ww <= availW && (!isFinite(availH) || x.wh <= availH); };
     var best = null;
     (GRP ? [8, 9, 11] : [5, 7, 9]).forEach(function (em) {   // partners: שמות ארוכים — תוויות רחבות יותר, בלי "…"
@@ -612,6 +625,16 @@
     var fs = parseFloat(getComputedStyle(title).fontSize);
     for (var i = 0; i < 80 && title.scrollWidth > w + 0.5 && fs > 9; i++) { fs -= 0.5; title.style.setProperty('font-size', fs + 'px', 'important'); }
   }
+  function fitRow(row) {                                       // שתי הגלולות בשורה אחת ברוחב הנגן: אם לא נכנסות — מקטינים מעט ריפוד, ואז גופן
+    var chips = Array.prototype.slice.call(row.children);
+    row.style.setProperty('flex-wrap', 'nowrap'); row.style.setProperty('gap', '8px');
+    chips.forEach(function (c) { c.style.setProperty('flex', 'none'); c.style.setProperty('white-space', 'nowrap'); });
+    var fs = parseFloat(getComputedStyle(chips[0]).fontSize), pad = parseFloat(getComputedStyle(chips[0]).paddingLeft);
+    while (row.scrollWidth > row.clientWidth + 0.5 && (pad > 6 || fs > 9)) {
+      if (pad > 6) { pad -= 1; } else { fs -= 0.25; }
+      chips.forEach(function (c) { c.style.setProperty('padding-inline', pad + 'px', 'important'); c.style.setProperty('font-size', fs + 'px', 'important'); });
+    }
+  }
   function fitHead(head, w) {                                   // עמודי חטיבה: "שם – סלוגן" בשורה אחת; אם לא נכנס — מקטינים רק את הגופן
     var els = Array.prototype.slice.call(head.querySelectorAll('.section-title, .division-slogan'));
     els.forEach(function (e) { e.style.removeProperty('font-size'); });
@@ -671,12 +694,17 @@
     [ads, right].forEach(function (e) { if (e) { ['left', 'top', 'width', 'height'].forEach(function (p) { e.style.removeProperty(p); }); } });
     box.style.removeProperty('height');
     var t = right.querySelector('.section-title');
+    if (PT) {
+      box.style.removeProperty('translate');
+      var br0 = right.querySelector('.badges-row');
+      if (br0) { ['position', 'left', 'top', 'width', 'flex-wrap', 'gap'].forEach(function (p) { br0.style.removeProperty(p); }); Array.prototype.forEach.call(br0.children, function (c) { ['flex', 'white-space', 'font-size', 'padding-inline'].forEach(function (p) { c.style.removeProperty(p); }); }); }
+    }
     if (secTabs || IP) { box.style.removeProperty('translate'); if (t) { ['position', 'left', 'top', 'margin'].forEach(function (p) { t.style.removeProperty(p); }); } }
     if (secTabs) { secTabs.style.removeProperty('left'); secTabs.style.removeProperty('width'); }
     if (t) { t.style.removeProperty('font-size'); t.style.removeProperty('width'); }
   }
   function layout() {
-    var sc = (secTabs || IP) && stage.closest('.page-scroll'), scY = sc ? sc.scrollTop : 0;   // reset() מקצר את התוכן לרגע — שומרים את מיקום הגלילה
+    var sc = (secTabs || IP || PT) && stage.closest('.page-scroll'), scY = sc ? sc.scrollTop : 0;   // reset() מקצר את התוכן לרגע — שומרים את מיקום הגלילה
     reset();
     var title = right.querySelector('.section-title');
     var gapY = 6, headUp = false;
@@ -759,6 +787,20 @@
       if (cr.top < wb + 20) { ctl.style.setProperty('top', (wb + 20 - op.top) + 'px'); }
     }
     if (DIV && headUp) { alignCrumb(); }
+    var row = PT && right.querySelector('.badges-row');
+    if (row) {                                                  // partners: הגלגל בקו העליון של "דף הבית"; שתי הגלולות מתחת לנגן, ברוחבו; הפקדים מתחת לגלגל
+      var pr0 = right.getBoundingClientRect(), pa0 = ads.getBoundingClientRect();
+      row.style.setProperty('position', 'absolute'); row.style.setProperty('left', (pa0.left - pr0.left) + 'px'); row.style.setProperty('width', pa0.width + 'px');
+      row.style.setProperty('top', (pa0.bottom - pr0.top + 16) + 'px');
+      fitRow(row);
+      box.style.setProperty('translate', (wheel.gmDx || 0).toFixed(1) + 'px ' + (top - wheel.getBoundingClientRect().top).toFixed(1) + 'px');
+      var low0 = Math.max(row.getBoundingClientRect().bottom, wheel.getBoundingClientRect().bottom - 1);
+      if (ctl && !ctl.hidden) { ctl.style.setProperty('left', (wheel.gmDx || 0) + 'px'); ctl.style.setProperty('top', (wheel.getBoundingClientRect().bottom - pr0.top + 12) + 'px'); low0 = Math.max(low0, ctl.getBoundingClientRect().bottom); }
+      if (sc) {                                                 // מסך נמוך: משהו מתחת לקו המסך — מאפשרים גלילה בתוך אזור התוכן
+        sc.classList.remove('pj-tall');
+        if (low0 + sc.scrollTop > window.innerHeight - 4) { sc.classList.add('pj-tall'); sc.scrollTop = scY; }
+      }
+    }
     if ((secTabs || IP) && title) {                             // projects + in-progress: הגלגל בקו העליון של "דף הבית"; הכותרת וגלולות המגזר מתחת לנגן הפרסומות, ברוחבו
       title.style.setProperty('position', 'absolute'); title.style.setProperty('margin', '0', 'important');
       box.style.setProperty('translate', '0 ' + (top - wheel.getBoundingClientRect().top).toFixed(1) + 'px');
