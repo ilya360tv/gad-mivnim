@@ -19,8 +19,10 @@
   var IP = !!(stage && stage.hasAttribute('data-ip'));        // in-progress.html: כל עיגול = פרויקט בביצוע (אותו גלגל, אותם גדלים)
   var PT = !!(stage && stage.hasAttribute('data-pt'));        // partners.html: קטגוריות שותפים בקבוצות
   var DIV = !!(stage && stage.hasAttribute('data-div'));       // עמודי חטיבה: עיגולי השירותים
+  var GAL = !!(stage && stage.hasAttribute('data-gal'));       // gallery.html: כמו partners (data-pt), אבל לחיצה פותחת חלון תמונות (js/gallery-wheel.js)
+  var lbOpen = function () { return !!document.querySelector('#lightbox.is-open'); };
   var GRP = PT || DIV;                                         // המקור = כרטיסים מוסתרים בעמוד; קבוצות מתחלפות
-  var SRC = PT ? '#partners .partners-grid .pt-item' : '#division .pj-legacy .gm-item';
+  var SRC = GAL ? '#gallery .gal-src .pt-item' : PT ? '#partners .partners-grid .pt-item' : '#division .pj-legacy .gm-item';
   var MAXN = 9, moreBtn = stage && stage.querySelector('.pj-more');
   var DATA = window.PROJECTS_DATA || {}, CATS = window.PROJECT_CATEGORIES || [], CAT_OF = window.PROJECT_CATEGORY_OF || {};
   if (IP) { DATA = window.IN_PROGRESS_DATA || {}; CATS = ipList(); }
@@ -764,6 +766,10 @@
     var t = right.querySelector('.section-title');
     if (PT) {
       box.style.removeProperty('translate');
+      if (GAL) {
+        panel.style.removeProperty('bottom');
+        var gt0 = right.querySelector('.section-title'); ['position', 'left', 'top', 'width', 'white-space', 'font-size'].forEach(function (p) { gt0.style.removeProperty(p); });
+      }
       var br0 = right.querySelector('.badges-row');
       if (br0) { ['position', 'left', 'top', 'width', 'flex-wrap', 'gap'].forEach(function (p) { br0.style.removeProperty(p); }); Array.prototype.forEach.call(br0.children, function (c) { ['flex', 'white-space', 'font-size', 'padding-inline'].forEach(function (p) { c.style.removeProperty(p); }); }); }
     }
@@ -855,12 +861,15 @@
       if (cr.top < wb + 20) { ctl.style.setProperty('top', (wb + 20 - op.top) + 'px'); }
     }
     if (DIV && headUp) { alignCrumb(); placeCtl(); }
-    var row = PT && right.querySelector('.badges-row');
+    var row = PT && right.querySelector(GAL ? '.section-title' : '.badges-row');
     if (row) {                                                  // partners: הגלגל בקו העליון של "דף הבית"; שתי הגלולות מתחת לנגן, ברוחבו; הפקדים מתחת לגלגל
       var pr0 = right.getBoundingClientRect(), pa0 = ads.getBoundingClientRect();
       row.style.setProperty('position', 'absolute'); row.style.setProperty('left', (pa0.left - pr0.left) + 'px'); row.style.setProperty('width', pa0.width + 'px');
       row.style.setProperty('top', (pa0.bottom - pr0.top + 16) + 'px');
-      fitRow(row);
+      if (GAL) {
+        row.style.setProperty('white-space', 'nowrap'); fitTitle(row, pa0.width);
+        panel.style.setProperty('bottom', -(16 + row.offsetHeight) + 'px');   // החלון: מהקו העליון עד תחתית המשפט שמתחת לנגן
+      } else { fitRow(row); }
       box.style.setProperty('translate', (wheel.gmDx || 0).toFixed(1) + 'px ' + (eyebrowBottom() + 18 - wheel.getBoundingClientRect().top).toFixed(1) + 'px');
       centerTitle();
       var low0 = Math.max(row.getBoundingClientRect().bottom, wheel.getBoundingClientRect().bottom - 1);
@@ -907,7 +916,7 @@
     if (!eb || !head) { return; }
     if (!panelCrumb) {
       panelCrumb = el('div', 'pj-crumb'); panelCrumb.setAttribute('role', 'navigation'); panelCrumb.setAttribute('data-i18n-aria', 'crumb_aria');
-      var p1 = el('a', 'section-eyebrow page-eyebrow pj-crumb__pill'); p1.href = 'projects.html'; p1.setAttribute('data-i18n', 'proj_eyebrow');
+      var p1 = el('a', 'section-eyebrow page-eyebrow pj-crumb__pill'); p1.href = GAL ? 'gallery.html' : 'projects.html'; p1.setAttribute('data-i18n', GAL ? 'gal_title' : 'proj_eyebrow');
       p1.addEventListener('click', function (e) { e.preventDefault(); closePanel(); });
       var ar = el('span', 'pj-crumb__arrow'); ar.setAttribute('aria-hidden', 'true');
       ar.innerHTML = '<svg viewBox="0 0 28 24" width="34" height="28" focusable="false"><path d="M25 12H5M12 4.5L4.5 12 12 19.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -937,8 +946,20 @@
     var cat = IP ? { id: openCat } : CATS.filter(function (c) { return c.id === openCat; })[0];
     if (!cat) { return; }
     pTitle.textContent = IP ? moreBtn.textContent : catName(cat);
-    if (secTabs && !IP) { fillCrumb(catName(cat)); if (!panel.hidden) { fitCrumb(); } }
+    if ((secTabs && !IP) || GAL) { fillCrumb(catName(cat)); if (!panel.hidden) { fitCrumb(); } }
     pGrid.textContent = '';
+    if (GAL) {                                                  // כל תמונות הקטגוריה; לחיצה — אותו lightbox (הקודמת / הבאה / Esc)
+      var shots = window.GM_GALLERY.images(openCat);
+      shots.forEach(function (p, i) {
+        var b = el('button', 'pj-card pj-shot'); b.type = 'button'; b.setAttribute('aria-label', p.alt);
+        var box1 = el('span', 'pj-card__img'), pic = document.createElement('img');
+        pic.src = p.src; pic.alt = p.alt; pic.loading = 'lazy'; pic.decoding = 'async';
+        box1.appendChild(pic); b.appendChild(box1);
+        b.addEventListener('click', function () { if (window.openImageLightbox) { window.openImageLightbox(shots, i); } });
+        pGrid.appendChild(b);
+      });
+      return;
+    }
     (IP ? Object.keys(DATA) : slugsOf(openCat, sector)).forEach(function (slug) {
       var d = DATA[slug], ph = photoOf(slug);
       var a;
@@ -953,7 +974,7 @@
     });
   }
   function openPanel(id, from) {
-    if (!IP && !slugsOf(id, sector).length) { return; }
+    if (!IP && !GAL && !slugsOf(id, sector).length) { return; }
     openCat = id; lastFocus = from || null; hovering = false;
     fillPanel();
     panel.hidden = false;
@@ -973,7 +994,7 @@
     lastFocus = null;
   }
   if (pClose) { pClose.addEventListener('click', closePanel); }
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && openCat !== null) { e.stopPropagation(); closePanel(); } }, true);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && openCat !== null && !lbOpen()) { e.stopPropagation(); closePanel(); } }, true);
 
   /* ---------- השהיה: ריחוף / חלון פתוח / מחוץ למסך / טאב מוסתר ---------- */
   function syncPaused() {
@@ -985,7 +1006,9 @@
     b.addEventListener('focus', function () { if (skipFocus) { return; } if (IP || GRP) { var fv = false; try { fv = b.matches(':focus-visible'); } catch (e) {} if (!fv) { return; } } hovering = true; syncPaused(); });
     b.addEventListener('blur', function () { hovering = false; syncPaused(); });
     if (DIV) { return; }                                          // קישור רגיל / עיגול לא לחיץ
-    if (PT) {
+    if (GAL) {
+      b.addEventListener('click', function () { openPanel(b.getAttribute('data-cat'), b); });
+    } else if (PT) {
       b.addEventListener('click', function () {
         var c = CATS[nodes.indexOf(b)];
         if (c && window.gadOpenPartner) { hovering = false; window.gadOpenPartner(c.card, b); }
@@ -1111,7 +1134,7 @@
     var rtl = function () { return document.documentElement.getAttribute('dir') !== 'ltr'; };
     document.addEventListener('keydown', function (e) {
       if ((e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') || groups() < 2) { return; }
-      if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || document.documentElement.classList.contains('modal-open')) { return; }
+      if (e.defaultPrevented || openCat !== null || lbOpen() || e.altKey || e.ctrlKey || e.metaKey || document.documentElement.classList.contains('modal-open')) { return; }
       var t = e.target;
       if (t && t.closest && t.closest('input, textarea, select, .pj-ads, .gmpr-root, .a11y-panel, .lang-switch')) { return; }
       e.preventDefault();
@@ -1130,7 +1153,7 @@
     ctrls.addEventListener('pointerleave', function () { overCtrls = false; });
     var kbFocus = function () { try { return !!(right.querySelector(':focus-visible') || ctrls.querySelector(':focus-visible')); } catch (e) { return false; } };
     setInterval(function () {                                     // מתקדם רק כשאין סיבה לעצור
-      if (calm() || hovering || overCtrls || kbFocus() || !visible || document.hidden || document.documentElement.classList.contains('modal-open')) { return; }
+      if (calm() || openCat !== null || lbOpen() || hovering || overCtrls || kbFocus() || !visible || document.hidden || document.documentElement.classList.contains('modal-open')) { return; }
       elapsed += 250;
       if (elapsed >= EVERY) { go(group + 1); }
     }, 250);

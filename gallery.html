@@ -18,7 +18,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Gveret+Levin&family=Rubik:wght@300;400;500;700;900&display=swap" rel="stylesheet">
 
   <!-- העיצוב שלנו -->
-  <link rel="stylesheet" href="css/style.css?v=20261201circ">
+  <link rel="stylesheet" href="css/style.css?v=20261210gal">
   <link rel="stylesheet" href="css/field-select.css?v=2">
   <meta name="theme-color" content="#0b0d10">
   <link rel="icon" href="/favicon.ico" sizes="any">
@@ -134,16 +134,29 @@
   <section id="gallery" class="section gallery">
     <div class="container">
       <span class="section-eyebrow page-eyebrow reveal" data-i18n="gal_title">גלריה / השראות</span>
-      <h1 class="section-title reveal reveal-d1" data-i18n="gal_h2">בנייה ועיצובים — לחלום ולהגשים !</h1>
-      <!-- נגן הפרסומות: משמאל בדסקטופ (js/side-split.js), מתחת לכותרת בטאבלט / מובייל -->
-      <div class="sd-ads" data-ads-slot></div>
-
-      <!-- שני פסים נעים מתמונות הפרויקטים האמיתיים — נבנים מ-js/projects-data.js (המקור היחיד) -->
-      <div class="gal-strips">
-        <div class="gal-marquee" data-row="1" role="region" data-i18n-aria="nav_gallery_short" aria-label="גלריה / השראות" hidden><div class="gal-track"></div></div>
-        <div class="gal-marquee" data-row="2" role="region" data-i18n-aria="nav_gallery_short" aria-label="גלריה / השראות" hidden><div class="gal-track"></div></div>
-        <div class="gal-grid gm-row"></div>
+      <!-- כמו projects / partners: שמאל — נגן הפרסומות והמשפט מתחתיו; ימין — גלגל קטגוריות הגלריה (js/projects-wheel.js, data-gal) -->
+      <div class="pj-stage" data-pt data-gal>
+        <div class="pj-right">
+          <h1 class="section-title reveal reveal-d1" data-i18n="gal_h2">בנייה ועיצובים — לחלום ולהגשים !</h1>
+          <div class="pj-wheel-box">
+            <div class="pj-wheel" role="group" data-i18n-aria="nav_gallery_short" aria-label="גלריה / השראות"></div>
+          </div>
+          <div class="pj-groups" hidden>
+            <button type="button" class="pj-arrow" data-step="-1" data-i18n-aria="lb_prev" aria-label="הקודמת"></button>
+            <div class="pj-dots"></div>
+            <span class="pj-count" dir="ltr" aria-live="polite"></span>
+            <button type="button" class="pj-arrow" data-step="1" data-i18n-aria="lb_next" aria-label="הבאה"></button>
+          </div>
+          <div class="pj-panel" role="dialog" aria-modal="false" hidden>
+            <div class="pj-panel__head"><h3 class="pj-panel__title"></h3><button type="button" class="pj-panel__close" aria-label="סגירה" data-i18n-aria="lb_close">&times;</button></div>
+            <div class="pj-panel__grid"></div>
+          </div>
+        </div>
+        <div class="pj-ads" data-ads-slot></div>
       </div>
+
+      <!-- הקטגוריות (שם + תמונה) — נבנות ע"י js/gallery-wheel.js; מקור הנתונים לגלגל -->
+      <div class="pj-legacy gal-src" inert aria-hidden="true"></div>
     </div>
   </section>
 
@@ -259,8 +272,10 @@
   <script src="js/projects-data.js?v=1"></script>
   <script src="js/cms-data.js?v=4"></script>
   <script src="js/script.js?v=20261129c"></script>
+  <script src="js/gallery-wheel.js?v=1"></script>
+  <script src="js/services-layout.js?v=5"></script>
+  <script src="js/projects-wheel.js?v=29"></script>
   <script src="js/a11y.js?v=20261118fab1"></script>
   <script src="js/nav-3d.js?v=3"></script>
-  <script src="js/side-split.js?v=2"></script>
 </body>
 </html>
