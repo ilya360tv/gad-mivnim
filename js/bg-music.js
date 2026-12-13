@@ -88,7 +88,7 @@
   function play(fade) {
     ensureAudio();
     var p = audio.play();
-    var ok = function () { blocked = false; st.on = true; sync(); save(); ramp(target(), fade === false ? 0 : 1200); };
+    var ok = function () { blocked = false; st.on = true; sync(); save(); ramp(target(), fade === false ? 300 : 1200); };
     if (p && p.then) { p.then(ok, function () { if (st.on) { blocked = true; sync(); } }); } else { ok(); }
   }
   function setOn(on) {
@@ -150,13 +150,15 @@
     slider.addEventListener('input', function () { st.vol = slider.value / 100; if (audio) { ramp(target(), 0); } save(); });
 
     /* שמירת מיקום, וחידוש אחרי מעבר דף */
-    setInterval(function () { if (audio && st.on && !blocked && !audio.paused) { st.t = audio.currentTime; save(); } }, 1000);
-    window.addEventListener('pagehide', function () { if (audio && st.on) { st.t = audio.currentTime; } save(); });
+    setInterval(function () { if (audio && st.on && !blocked && !audio.paused) { st.t = audio.currentTime; save(); } }, 500);
+    var keep = function () { if (audio && st.on && !blocked) { st.t = audio.currentTime; } save(); };
+    window.addEventListener('pagehide', keep); document.addEventListener('visibilitychange', function () { if (document.hidden) { keep(); } });
     sync();
     if (st.on) {
       play(false); /* ננסה לחדש; אם הדפדפן חוסם — הכפתור מפעפע "▶ להמשך" */
-      var kick = function () { document.removeEventListener('pointerdown', kick, true); document.removeEventListener('keydown', kick, true); if (st.on && blocked) { play(true); } };
-      document.addEventListener('pointerdown', kick, true); document.addEventListener('keydown', kick, true);
+      var evs = ['click', 'touchend', 'keydown'];
+      var kick = function () { if (!st.on) { evs.forEach(function (ev) { document.removeEventListener(ev, kick, true); }); return; } if (blocked) { evs.forEach(function (ev) { document.removeEventListener(ev, kick, true); }); play(false); } };
+      evs.forEach(function (ev) { document.addEventListener(ev, kick, true); });
     }
     addStatement();
     document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('.js-a11y-statement')) { setTimeout(addStatement, 0); } });
