@@ -9762,3 +9762,11 @@ html[dir] body #main .pj-panel__head .pj-crumb.is-tight .section-eyebrow.page-ey
 @media (min-width: 1024px) {
   :root { --fab-top: max(calc(var(--pill-last-b) + 24px), calc(100vh - 32px - 56px - 56px - 14px)); }
 }
+
+/* ===== שער טעינה: אלמנטים שממוקמים ב-JS (גלגלים, תוויות מעוקלות, נגן הפרסומות, חלוקת הצד...) נשארים מוסתרים עד שהגופנים נטענו והמיקום הסופי חושב,
+   ואז מופיעים ב-fade של .25s — כך שום דבר לא קופץ. js/a11y.js מוסיף html.gm-ready. רשת ביטחון: אם משהו נתקע, מתגלה אחרי 1.8s. ===== */
+html.has-js:not(.gm-ready) #main { visibility: hidden; opacity: 0; animation: gmGateFailsafe 0s linear 1.8s forwards; }
+html.has-js.gm-ready #main { animation: gmGateIn .25s ease both; }
+@keyframes gmGateIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes gmGateFailsafe { to { visibility: visible; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { html.has-js.gm-ready #main { animation: none; } }

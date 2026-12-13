@@ -291,3 +291,23 @@
 
 /* מוזיקת רקע (opt-in) — js/bg-music.js */
 ;(function(){if(/(admin|manage|studio)/i.test(location.pathname)){return;}var s=document.createElement("script");s.src="js/bg-music.js?v=20261213m";s.defer=true;document.head.appendChild(s);})();
+
+/* שער טעינה (ראו css/style.css "שער טעינה"): מגלה את העמוד אחרי שהגופנים נטענו, כל הסקריפטים סיימו למקם, והמיקום התייצב */
+;(function () {
+  var root = document.documentElement, done = false;
+  function reveal() { if (done) { return; } done = true; root.classList.add('gm-ready'); }
+  function settle() {
+    // ממתינים עד שהמיקום התייצב: אותו מדד (גובה/רוחב של אזור התוכן והכותרת) בשתי בדיקות רצופות
+    var last = '', same = 0, n = 0;
+    (function tick() {
+      var m = document.getElementById('main'), h = null;
+      var sig = [m ? m.scrollHeight : 0, m ? m.scrollWidth : 0, h ? h.getBoundingClientRect().height : 0, document.querySelectorAll('.pj-wheel-box svg,.page-scroll').length].join('|');
+      same = sig === last ? same + 1 : 0; last = sig; n++;
+      if (same >= 2 || n > 40) { requestAnimationFrame(function () { requestAnimationFrame(reveal); }); } else { setTimeout(tick, 50); }
+    })();
+  }
+  var fonts = (document.fonts && document.fonts.ready) ? document.fonts.ready : Promise.resolve();
+  var loaded = document.readyState === 'complete' ? Promise.resolve() : new Promise(function (r) { window.addEventListener('load', r, { once: true }); });
+  Promise.all([fonts, loaded]).then(settle, reveal);
+  setTimeout(reveal, 1700);
+})();
