@@ -288,3 +288,6 @@
   for (var key in CLASS_MAP) { root.classList.toggle(CLASS_MAP[key], !!state[key]); }
 
 })();
+
+/* מוזיקת רקע (opt-in) — js/bg-music.js */
+;(function(){if(/(admin|manage|studio)/i.test(location.pathname)){return;}var s=document.createElement("script");s.src="js/bg-music.js?v=20261213m";s.defer=true;document.head.appendChild(s);})();
