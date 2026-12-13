@@ -226,6 +226,14 @@
   'use strict';
   var ring = document.querySelector('.svc-ring');
   var stage = document.querySelector('.svc-stage');
+  /* מיקום הגלולה לפי הפריסה (offset*), לא לפי getBoundingClientRect: אנימציית הכניסה של הגלולות (translate/scale) לא משנה את החישוב — הנגן נולד במקומו הסופי */
+  function lrect(el) {
+    var l = 0, t = 0, n = el, top = el;
+    while (n) { l += n.offsetLeft; t += n.offsetTop; top = n; n = n.offsetParent; }
+    if (getComputedStyle(top).position !== 'fixed') { l -= window.pageXOffset; t -= window.pageYOffset; }
+    var w = el.offsetWidth, h = el.offsetHeight;
+    return { left: l, top: t, width: w, height: h, right: l + w, bottom: t + h };
+  }
   var ads = document.querySelector('.svc-ads');
   var svg = ring && ring.querySelector('.svc-arcs');
   if (!ring || !stage || !svg) { return; }
@@ -264,7 +272,7 @@
     var h = document.querySelector('nav a[href="index.html"]');
     var eb = document.querySelector('#services .page-eyebrow');
     if (!a || !b || !h) { return; }
-    var ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect(), rh = h.getBoundingClientRect();
+    var ra = lrect(a), rb = lrect(b), rh = lrect(h);
     if (!ra.height || !rb.height || ra.left > window.innerWidth / 2 || rh.left < window.innerWidth / 2) { return; }
     var re = eb && eb.getBoundingClientRect();
     var C = re && re.width ? (re.left + re.right) / 2 : window.innerWidth / 2;       // מרכז הגלולה "השירותים שלנו"

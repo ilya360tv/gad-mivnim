@@ -14,6 +14,14 @@
   if (!slot || !container) { return; }
   var eyebrow = container.querySelector(':scope > .page-eyebrow');
   var wide = window.matchMedia('(min-width: 1280px)');
+  /* מיקום הגלולה לפי הפריסה (offset*), לא לפי getBoundingClientRect: אנימציית הכניסה של הגלולות (translate/scale) לא משנה את החישוב — הנגן נולד במקומו הסופי */
+  function lrect(el) {
+    var l = 0, t = 0, n = el, top = el;
+    while (n) { l += n.offsetLeft; t += n.offsetTop; top = n; n = n.offsetParent; }
+    if (getComputedStyle(top).position !== 'fixed') { l -= window.pageXOffset; t -= window.pageYOffset; }
+    var w = el.offsetWidth, h = el.offsetHeight;
+    return { left: l, top: t, width: w, height: h, right: l + w, bottom: t + h };
+  }
   var SIDE = 24, MID = 16;
 
   function reset() {
@@ -34,7 +42,7 @@
     }
     var a = document.querySelector('nav a[href="info.html"]'), b = document.querySelector('nav a[href="contact.html"]'), h = document.querySelector('nav a[href="index.html"]');
     if (!a || !b || !h || !eyebrow) { return; }
-    var ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect(), rh = h.getBoundingClientRect(), re = eyebrow.getBoundingClientRect();
+    var ra = lrect(a), rb = lrect(b), rh = lrect(h), re = eyebrow.getBoundingClientRect();
     if (!ra.height || !rb.height || !re.width || ra.left > window.innerWidth / 2 || rh.left < window.innerWidth / 2) { return; }
     var C = (re.left + re.right) / 2, L = Math.max(ra.right, rb.right), Rg = rh.left;
     var top = Math.min(ra.top, rb.top), H = Math.max(ra.bottom, rb.bottom) - top;

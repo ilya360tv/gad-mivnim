@@ -301,7 +301,7 @@
     var last = '', same = 0, n = 0;
     (function tick() {
       var m = document.getElementById('main'), h = null;
-      var sig = [m ? m.scrollHeight : 0, m ? m.scrollWidth : 0, h ? h.getBoundingClientRect().height : 0, document.querySelectorAll('.pj-wheel-box svg,.page-scroll').length].join('|');
+      var sig = [m ? m.scrollHeight : 0, m ? m.scrollWidth : 0, h ? h.getBoundingClientRect().height : 0, document.querySelectorAll('.pj-wheel-box svg,.page-scroll').length, (function () { var e = document.querySelector('.svc-ads,.pj-ads,.sd-ads,.contact-ads,.contact-grid'); if (!e) { return 0; } var r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round).join(','); })()].join('|');
       same = sig === last ? same + 1 : 0; last = sig; n++;
       if (same >= 2 || n > 40) { requestAnimationFrame(function () { requestAnimationFrame(reveal); }); } else { setTimeout(tick, 50); }
     })();

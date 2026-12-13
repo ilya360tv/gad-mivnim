@@ -45,17 +45,25 @@
     if (footer && footerHome) { footerHome.parent.insertBefore(footer, footerHome.next); }
   }
 
+  /* מיקום הגלולה לפי הפריסה (offset*), לא לפי getBoundingClientRect: אנימציית הכניסה של הגלולות (translate/scale) לא משנה את החישוב — הנגן נולד במקומו הסופי */
+  function lrect(el) {
+    var l = 0, t = 0, n = el, top = el;
+    while (n) { l += n.offsetLeft; t += n.offsetTop; top = n; n = n.offsetParent; }
+    if (getComputedStyle(top).position !== 'fixed') { l -= window.pageXOffset; t -= window.pageYOffset; }
+    var w = el.offsetWidth, h = el.offsetHeight;
+    return { left: l, top: t, width: w, height: h, right: l + w, bottom: t + h };
+  }
   function place() {
     var a = pill('info.html');
     var b = pill('contact.html');
     if (!MQ.matches || !a || !b || !a.offsetWidth || !b.offsetWidth) { leave(); return; }
     enter();
-    var ra = a.getBoundingClientRect();
-    var rb = b.getBoundingClientRect();
+    var ra = lrect(a);
+    var rb = lrect(b);
     // עמודות הגלולות: הקצה הפנימי של כל עמודה
     var mid = window.innerWidth / 2, inL = 0, inR = window.innerWidth;
     Array.prototype.forEach.call(document.querySelectorAll('#mainNav a'), function (p) {
-      var r = p.getBoundingClientRect();
+      var r = lrect(p);
       if (!r.width) { return; }
       if (r.right <= mid) { inL = Math.max(inL, r.right); } else if (r.left >= mid) { inR = Math.min(inR, r.left); }
     });
