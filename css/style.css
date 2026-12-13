@@ -9770,3 +9770,32 @@ html.has-js.gm-ready #main { animation: gmGateIn .25s ease both; }
 @keyframes gmGateIn { from { opacity: 0; } to { opacity: 1; } }
 @keyframes gmGateFailsafe { to { visibility: visible; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { html.has-js.gm-ready #main { animation: none; } }
+
+/* ==========================================================================
+   נגן הפרסומות השמאלי — תיבה אחת משותפת לכל העמודים (services, 4 החטיבות, projects, in-progress, partners, teams, info, podcast,
+   gallery, careers, tenders, app, contact; לא about). גבול עליון = ראש הגלולה "מידע לאזרח ולבונה" (2×--side-top + --side-circle),
+   גבול תחתון = תחתית "שירות לקוחות" (--pill-last-b), קצה שמאלי = הקצה הפנימי של עמודת הגלולות + 24px, קצה ימני = מרכז העמוד − 16px.
+   מוגדר ב-CSS בלבד — נכון כבר בציור הראשון, ללא JS שמזיז אותו.
+   ========================================================================== */
+@media (min-width: 1024px) {
+  :root {
+    --gm-ads-left: calc(var(--side-w) - var(--side-pad) + 24px);
+    --gm-ads-top: calc(2 * var(--side-top) + var(--side-circle));
+    --gm-ads-w: calc(50vw - 16px - var(--gm-ads-left));
+    --gm-ads-h: calc(var(--pill-last-b) - var(--gm-ads-top));
+  }
+  html body .svc-stage > .svc-ads,
+  html body .pj-stage > .pj-ads {
+    position: fixed !important; left: var(--gm-ads-left) !important; top: var(--gm-ads-top) !important;
+    width: var(--gm-ads-w) !important; height: var(--gm-ads-h) !important; margin: 0 !important; aspect-ratio: auto !important;
+  }
+}
+@media (min-width: 1280px) {
+  html body .sd-ads {
+    position: fixed !important; z-index: 3; left: var(--gm-ads-left) !important; top: var(--gm-ads-top) !important;
+    width: var(--gm-ads-w) !important; height: var(--gm-ads-h) !important; margin: 0 !important; aspect-ratio: auto !important;
+  }
+  html body .sd-ads[hidden] { display: none !important; }
+  html body .contact-ads { width: var(--gm-ads-w) !important; max-width: none !important; justify-self: start; }
+  html body .contact-grid { left: var(--gm-ads-left) !important; top: var(--gm-ads-top) !important; height: var(--gm-ads-h) !important; }
+}

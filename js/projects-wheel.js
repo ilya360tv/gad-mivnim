@@ -809,10 +809,7 @@
     var top = Math.min(ra.top, rb.top), H = Math.max(ra.bottom, rb.bottom) - top;
     var sr = stage.getBoundingClientRect();
     stage.classList.add('pj-abs');
-    ads.style.setProperty('left', (L + SIDE - sr.left) + 'px');
-    ads.style.setProperty('width', (C - MID - (L + SIDE)) + 'px');
-    ads.style.setProperty('top', (top - sr.top) + 'px');
-    ads.style.setProperty('height', H + 'px');
+    /* מיקום הנגן ומידותיו נקבעים ב-CSS (משתני --gm-ads-*), זהים בכל העמודים — לא ב-JS */
     var W = Rg - SIDE - (C + MID);
     right.style.setProperty('left', (C + MID - sr.left) + 'px');
     right.style.setProperty('width', W + 'px');

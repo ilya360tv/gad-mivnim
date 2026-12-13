@@ -48,10 +48,7 @@
     var top = Math.min(ra.top, rb.top), H = Math.max(ra.bottom, rb.bottom) - top;
     // שמאל: הנגן (בין גלולות השמאל למרכז)
     slot.classList.add('sd-fixed');
-    slot.style.setProperty('left', (L + SIDE) + 'px');
-    slot.style.setProperty('width', (C - MID - (L + SIDE)) + 'px');
-    slot.style.setProperty('top', top + 'px');
-    slot.style.setProperty('height', H + 'px');
+    /* מיקום הנגן ומידותיו נקבעים ב-CSS (משתני --gm-ads-*), זהים בכל העמודים — לא ב-JS */
     // ימין: התוכן — החצי הימני בין המרכז לגלולות הימין
     container.classList.add('sd-on');
     container.style.setProperty('max-width', 'none', 'important'); container.style.setProperty('width', 'auto', 'important');
