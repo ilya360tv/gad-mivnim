@@ -295,7 +295,8 @@
 /* שער טעינה (ראו css/style.css "שער טעינה"): מגלה את העמוד אחרי שהגופנים נטענו, כל הסקריפטים סיימו למקם, והמיקום התייצב */
 ;(function () {
   var root = document.documentElement, done = false;
-  function reveal() { if (done) { return; } done = true; root.classList.add('gm-ready'); }
+  var onReveal = null;
+  function reveal() { if (done) { return; } done = true; root.classList.add('gm-ready'); if (onReveal) { var f = onReveal; onReveal = null; f(); } }
   function settle() {
     // ממתינים עד שהמיקום התייצב: אותו מדד (גובה/רוחב של אזור התוכן והכותרת) בשתי בדיקות רצופות
     var last = '', same = 0, n = 0;
@@ -310,6 +311,11 @@
   var loaded = document.readyState === 'complete' ? Promise.resolve() : new Promise(function (r) { window.addEventListener('load', r, { once: true }); setTimeout(r, 900); });   // לא מחכים לתמונות כבדות — מקסימום 900ms
   Promise.all([fonts, loaded]).then(settle, reveal);
   setTimeout(reveal, 1500);
+  /* ניווט רך (js/soft-nav.js): מפעיל מחדש את השער אחרי החלפת התוכן ומחזיר Promise שמסתיים כשהתוכן נחשף */
+  window.GMGate = { restart: function () {
+    done = false; root.classList.remove('gm-ready');
+    return new Promise(function (res) { onReveal = res; var g = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve(); g.then(settle, reveal); setTimeout(reveal, 1500); });
+  } };
 })();
 
 /* טעינה מראש (Speculation Rules): עמודי האתר הפנימיים נטענים ברקע כשהמבקר מרחף / לוחץ על קישור. בלי עמודי ניהול. */

@@ -66,6 +66,7 @@ const ADS_VER = '26';
 function adsBlock() {
   const boot = read('js/promo-boot.js').replace(/\/\*[\s\S]*?\*\//, '').trim();   // בלי הערת הכותרת (חוסך משקל בכל עמוד)
   return '  <!-- gm-ads:start — חלון פרסומות משותף (נבנה ע"י tools/build-pages.js; לא עורכים ידנית) -->\n' +
+    '  <script src="js/soft-nav.js?v=1"></script>\n' +
     '  <link rel="preconnect" href="https://sihttuieondsukpjdsvv.supabase.co" crossorigin>\n' +
     '  <script>\n' + boot + '\n  </script>\n' +
     '  <link rel="stylesheet" href="css/promo.css?v=' + ADS_VER + '" media="print" onload="this.media=\'all\'">\n' +
