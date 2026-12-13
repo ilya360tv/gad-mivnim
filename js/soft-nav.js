@@ -100,6 +100,9 @@
     rec.nodes.forEach(function (n) { try { if (n.parentNode) { n.parentNode.removeChild(n); } } catch (e) { /* ignore */ } });
     rec.cls.forEach(function (c) { try { if (c[1] !== 'gm-ready') { c[0].classList.remove(c[1]); } } catch (e) { /* ignore */ } });
     rec.props.forEach(function (p) { try { p[0].removeProperty(p[1]); } catch (e) { /* ignore */ } });
+    Object.keys(window).forEach(function (k) {   // נתוני עמוד שדלפו מהעמוד הקודם (למשל GM_CMS_PARTNERS הסתיר את כרטיסי הגלריה)
+      if (/^(GM_CMS_|PROJECT_|GALLERY_ITEMS$|GM_GALLERY$|GAD_PAGE_TITLE$|[A-Z][A-Z_]*_DATA$)/.test(k)) { try { delete window[k]; } catch (e) { /* ignore */ } }
+    });
     rec.listeners = []; rec.timers = []; rec.observers = []; rec.nodes = []; rec.cls = []; rec.props = [];
   }
 
@@ -139,6 +142,9 @@
     document.querySelectorAll('#main .svc-ads, #main .pj-ads, #main .sd-ads, #main .contact-ads').forEach(function (p) { p.hidden = false; p.classList.add('has-ads'); });
   }
   function sync(doc) {
+    var h = document.documentElement, nh = doc.documentElement;     // data-* של <html> (למשל data-title-key שממנו i18n בונה את הכותרת)
+    Array.prototype.slice.call(h.attributes).forEach(function (at) { if (/^data-/.test(at.name) && !nh.hasAttribute(at.name)) { h.removeAttribute(at.name); } });
+    Array.prototype.slice.call(nh.attributes).forEach(function (at) { if (/^data-/.test(at.name)) { h.setAttribute(at.name, at.value); } });
     document.title = doc.title;
     ['meta[name="description"]', 'link[rel="canonical"]', 'meta[property^="og:"]', 'meta[name^="twitter:"]'].forEach(function (sel) {
       document.querySelectorAll(sel).forEach(function (e) { e.remove(); });
@@ -186,7 +192,9 @@
         pendingDCL.forEach(function (f) { try { f.call(document, ev); } catch (e) { if (window.console) { console.error(e); } } });
         pendingLoad.forEach(function (f) { try { f.call(window, lv); } catch (e) { if (window.console) { console.error(e); } } });
         pendingDCL = []; pendingLoad = [];
-        var done = function () { window.scrollTo(0, 0); announce(); };
+        var relayout = function () { window.dispatchEvent(new Event('resize')); };
+        relayout(); st(relayout, 250); st(relayout, 900);   // פריסות JS של העמוד מחשבות מחדש אחרי שהכול במקומו
+        var done = function () { relayout(); window.scrollTo(0, 0); announce(); };
         if (window.GMGate && window.GMGate.restart) { window.GMGate.restart().then(done); } else { root.classList.add('gm-ready'); done(); }
       });
     });
