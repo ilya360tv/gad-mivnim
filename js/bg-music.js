@@ -43,16 +43,16 @@
       'html:not(.a11y-no-motion) .music-fab.is-blocked{animation:musicPulse 1.1s ease-in-out infinite}' +
       '@media (prefers-reduced-motion:reduce){.music-fab.is-blocked{animation:none!important}}' +
       /* מובייל / טאבלט: הנגישות ו"חזרה למעלה" עולים 68px כדי לפנות מקום לכפתור המוזיקה מתחתיהם */
-      '@media (max-width:1023.98px){html.has-music .a11y-fab{bottom:90px}html.has-music .back-top{bottom:calc(22px + 56px + 12px + 68px)}html.has-music .a11y-panel{bottom:156px}' +
+      '@media (max-width:1023.98px){' +
       '.music-arrow{right:14px;bottom:62px}.music-panel{right:90px;bottom:22px}}' +
-      '@media (max-width:560px){.music-fab{width:48px;height:48px;bottom:16px;font-size:22px}html.has-music .a11y-fab{bottom:76px}html.has-music .back-top{bottom:calc(16px + 48px + 12px + 60px)}.music-arrow{bottom:54px}.music-panel{right:80px;bottom:16px}}' +
+      '@media (max-width:560px){.music-fab{width:48px;height:48px;bottom:16px;font-size:22px}.music-arrow{bottom:54px}.music-panel{right:80px;bottom:16px}}' +
       /* דסקטופ: בעמודה השמאלית, ישר מתחת לכפתור הנגישות; כל הערימה עולה 68px כדי להישאר בתוך המסך */
-      '@media (min-width:1024px){html.has-music{--fab-top:max(calc(var(--pill-last-b) + 24px),calc(100vh - 32px - 56px - 68px))}' +
-      '.music-fab{left:calc((var(--side-w) - 56px)/2);right:auto;bottom:auto;top:calc(var(--fab-top) + 56px + 12px)}' +
+      '@media (min-width:1024px){' +
+      '.music-fab{left:calc((var(--side-w) - 56px)/2);right:auto;bottom:auto;top:calc(var(--fab-top) + 56px + 14px)}' +
       '.music-fab::after{bottom:auto;right:auto;left:calc(100% + 10px);top:50%;transform:translateY(-50%)}.music-fab:hover::after,.music-fab:focus-visible::after{transform:translateY(-50%)}' +
       '.music-fab .music-go{top:auto;left:calc(100% + 8px)}' +
-      '.music-arrow{left:calc((var(--side-w) - 56px)/2 + 40px);right:auto;bottom:auto;top:calc(var(--fab-top) + 56px + 12px + 38px)}' +
-      '.music-panel{left:calc(var(--side-w) + 12px);right:auto;bottom:auto;top:calc(var(--fab-top) + 56px + 12px - 40px)}}' +
+      '.music-arrow{left:calc((var(--side-w) - 56px)/2 + 40px);right:auto;bottom:auto;top:calc(var(--fab-top) + 56px + 14px + 38px)}' +
+      '.music-panel{left:calc(var(--side-w) + 12px);right:auto;bottom:auto;top:calc(var(--fab-top) + 56px + 14px - 40px)}}' +
       'html.nav-open .music-fab,html.nav-open .music-arrow{visibility:hidden}';
     document.head.appendChild(s);
   }
@@ -131,7 +131,6 @@
     nameEl = panel.querySelector('#musicName'); playBtn = panel.querySelector('#musicPlay'); slider = panel.querySelector('#musicVol');
     nameEl.textContent = list[Math.min(Math.max(st.idx, 0), list.length - 1)].title;
     slider.value = Math.round(st.vol * 100);
-    root.classList.add('has-music');
 
     var pressTimer = 0, longDone = false;
     function togglePanel(open) { var o = open === undefined ? !panel.classList.contains('is-open') : open; panel.classList.toggle('is-open', o); arrow.setAttribute('aria-expanded', o ? 'true' : 'false'); }

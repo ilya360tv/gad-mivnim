@@ -9747,3 +9747,18 @@ html[dir] body #main .pj-panel__head .pj-crumb.is-tight .section-eyebrow.page-ey
 /* gallery.html: חלון הקטגוריה מכסה את הגלגל והפקדים; כל כרטיס = תמונה */
 #gallery .pj-right:has(.pj-panel:not([hidden])) :is(.pj-wheel-box, .pj-groups) { visibility: hidden; }
 .pj-card.pj-shot { border: 0; cursor: pointer; font: inherit; }
+
+/* ===== כפתור הנגישות עלה לצמיתות כדי לפנות מקום לכפתור המוזיקה (🔊) מתחתיו, רווח 14px; כפתור המוזיקה במקום הישן של הנגישות ===== */
+@media (max-width: 1023.98px) {
+  .a11y-fab { bottom: calc(22px + 56px + 14px); }
+  .back-top { bottom: calc(22px + 56px + 14px + 56px + 12px); }
+  .a11y-panel { bottom: calc(88px + 70px); }
+}
+@media (max-width: 560px) {
+  .a11y-fab { bottom: calc(16px + 48px + 14px); }
+  .back-top { bottom: calc(16px + 48px + 14px + 48px + 12px); }
+  .a11y-panel { bottom: 0; }
+}
+@media (min-width: 1024px) {
+  :root { --fab-top: max(calc(var(--pill-last-b) + 24px), calc(100vh - 32px - 56px - 56px - 14px)); }
+}
