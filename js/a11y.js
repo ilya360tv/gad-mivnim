@@ -303,11 +303,26 @@
       var m = document.getElementById('main'), h = null;
       var sig = [m ? m.scrollHeight : 0, m ? m.scrollWidth : 0, h ? h.getBoundingClientRect().height : 0, document.querySelectorAll('.pj-wheel-box svg,.page-scroll').length, (function () { var e = document.querySelector('.svc-ads,.pj-ads,.sd-ads,.contact-ads,.contact-grid'); if (!e) { return 0; } var r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round).join(','); })()].join('|');
       same = sig === last ? same + 1 : 0; last = sig; n++;
-      if (same >= 2 || n > 40) { requestAnimationFrame(function () { requestAnimationFrame(reveal); }); } else { setTimeout(tick, 50); }
+      if (same >= 2 || n > 24) { requestAnimationFrame(function () { requestAnimationFrame(reveal); }); } else { setTimeout(tick, 50); }
     })();
   }
   var fonts = (document.fonts && document.fonts.ready) ? document.fonts.ready : Promise.resolve();
-  var loaded = document.readyState === 'complete' ? Promise.resolve() : new Promise(function (r) { window.addEventListener('load', r, { once: true }); });
+  var loaded = document.readyState === 'complete' ? Promise.resolve() : new Promise(function (r) { window.addEventListener('load', r, { once: true }); setTimeout(r, 900); });   // לא מחכים לתמונות כבדות — מקסימום 900ms
   Promise.all([fonts, loaded]).then(settle, reveal);
-  setTimeout(reveal, 1700);
+  setTimeout(reveal, 1500);
+})();
+
+/* טעינה מראש (Speculation Rules): עמודי האתר הפנימיים נטענים ברקע כשהמבקר מרחף / לוחץ על קישור. בלי עמודי ניהול. */
+;(function () {
+  try {
+    if (!HTMLScriptElement.supports || !HTMLScriptElement.supports('speculationrules')) { return; }
+    if (/(admin|manage|quotes|inquiries|content|visit|resubmit|consultant-pricing)/i.test(location.pathname)) { return; }
+    var t = document.createElement('script'); t.type = 'speculationrules';
+    t.textContent = JSON.stringify({ prerender: [{ eagerness: 'moderate', where: { and: [
+      { href_matches: '/*.html' },
+      { not: { href_matches: ['/admin.html', '/manage.html', '/quotes.html', '/inquiries.html', '/content.html', '/visit.html', '/resubmit.html', '/consultant-pricing.html'] } },
+      { not: { selector_matches: '[target=_blank], [download], [rel~=nofollow]' } }
+    ] } }] });
+    document.head.appendChild(t);
+  } catch (e) { /* ignore */ }
 })();

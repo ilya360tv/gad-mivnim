@@ -9763,13 +9763,16 @@ html[dir] body #main .pj-panel__head .pj-crumb.is-tight .section-eyebrow.page-ey
   :root { --fab-top: max(calc(var(--pill-last-b) + 24px), calc(100vh - 32px - 56px - 56px - 14px)); }
 }
 
-/* ===== שער טעינה: אלמנטים שממוקמים ב-JS (גלגלים, תוויות מעוקלות, נגן הפרסומות, חלוקת הצד...) נשארים מוסתרים עד שהגופנים נטענו והמיקום הסופי חושב,
-   ואז מופיעים ב-fade של .25s — כך שום דבר לא קופץ. js/a11y.js מוסיף html.gm-ready. רשת ביטחון: אם משהו נתקע, מתגלה אחרי 1.8s. ===== */
-html.has-js:not(.gm-ready) #main { visibility: hidden; opacity: 0; animation: gmGateFailsafe 0s linear 1.8s forwards; }
-html.has-js.gm-ready #main { animation: gmGateIn .25s ease both; }
+/* ===== שער טעינה: רק החלקים שממוקמים ב-JS בצד הימני (כותרת, גלגלים, תוכן...) מוסתרים עד שהגופנים נטענו והמיקום הסופי חושב, ואז מופיעים ב-fade של .25s.
+   העמודות, ההדר, הכפתורים והנגן (ממוקם ב-CSS) נראים מהציור הראשון — אף פעם לא מסתירים את כל העמוד. js/a11y.js מוסיף html.gm-ready; רשת ביטחון: 1.8s. ===== */
+html.has-js:not(.gm-ready):has(body[data-page]:not([data-page="hero"])) #main { visibility: hidden; animation: gmGateFailsafe 0s linear 1.8s forwards; }
+html.has-js:not(.gm-ready):has(body[data-page="hero"]) .hero-content { visibility: hidden; animation: gmGateFailsafe 0s linear 1.8s forwards; }
+html.has-js:not(.gm-ready) #main :is(.svc-ads, .pj-ads, .sd-ads, .contact-ads) { visibility: visible; }
+html.has-js.gm-ready :is(.page-scroll, .contact-grid, .svc-stage, .pj-stage) > :not(.svc-stage, .pj-stage, .svc-ads, .pj-ads, .sd-ads, .contact-ads),
+html.has-js.gm-ready .hero-content { animation: gmGateIn .25s ease both; }
 @keyframes gmGateIn { from { opacity: 0; } to { opacity: 1; } }
-@keyframes gmGateFailsafe { to { visibility: visible; opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { html.has-js.gm-ready #main { animation: none; } }
+@keyframes gmGateFailsafe { to { visibility: visible; } }
+@media (prefers-reduced-motion: reduce) { html.has-js.gm-ready :is(.page-scroll, .contact-grid, .svc-stage, .pj-stage) > *, html.has-js.gm-ready .hero-content { animation: none; } }
 
 /* ==========================================================================
    נגן הפרסומות השמאלי — תיבה אחת משותפת לכל העמודים (services, 4 החטיבות, projects, in-progress, partners, teams, info, podcast,
@@ -9798,4 +9801,34 @@ html.has-js.gm-ready #main { animation: gmGateIn .25s ease both; }
   html body .sd-ads[hidden] { display: none !important; }
   html body .contact-ads { width: var(--gm-ads-w) !important; max-width: none !important; justify-self: start; }
   html body .contact-grid { left: var(--gm-ads-left) !important; top: var(--gm-ads-top) !important; height: var(--gm-ads-h) !important; }
+}
+
+/* ==========================================================================
+   מעבר חלק בין עמודים (View Transitions בין מסמכים): העמודות, הלוגו, השפות, הנגן והכפתורים הצפים נשארים במקומם בדיוק —
+   רק שאר התוכן (הצד הימני) עושה cross-fade של .25s. דפדפן שלא תומך — ניווט רגיל.
+   ========================================================================== */
+@view-transition { navigation: auto; }
+::view-transition-group(root) { animation-duration: .25s; }
+html .site-header .logo { view-transition-name: vt-logo; }
+html .site-header .header-side { view-transition-name: vt-lang; }
+html .site-header .main-nav li:nth-child(1) > a { view-transition-name: vt-nav1; }
+html .site-header .main-nav li:nth-child(2) > a { view-transition-name: vt-nav2; }
+html .site-header .main-nav li:nth-child(3) > a { view-transition-name: vt-nav3; }
+html .site-header .main-nav li:nth-child(4) > a { view-transition-name: vt-nav4; }
+html .site-header .main-nav li:nth-child(5) > a { view-transition-name: vt-nav5; }
+html .site-header .main-nav li:nth-child(6) > a { view-transition-name: vt-nav6; }
+html .site-header .main-nav li:nth-child(7) > a { view-transition-name: vt-nav7; }
+html .site-header .main-nav li:nth-child(8) > a { view-transition-name: vt-nav8; }
+html .site-header .main-nav li:nth-child(9) > a { view-transition-name: vt-nav9; }
+html .site-header .main-nav li:nth-child(10) > a { view-transition-name: vt-nav10; }
+html .site-header .main-nav li:nth-child(11) > a { view-transition-name: vt-nav11; }
+html .site-header .main-nav li:nth-child(12) > a { view-transition-name: vt-nav12; }
+html .site-header .main-nav li:nth-child(13) > a { view-transition-name: vt-nav13; }
+html .site-header .main-nav li:nth-child(14) > a { view-transition-name: vt-nav14; }
+html .a11y-fab { view-transition-name: vt-a11y; }
+html #musicFab { view-transition-name: vt-music; }
+html .music-arrow { view-transition-name: vt-music-arrow; }
+html body .svc-ads, html body .pj-ads, html body .sd-ads, html body .contact-ads { view-transition-name: vt-ads; }
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
 }

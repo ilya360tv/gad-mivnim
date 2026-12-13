@@ -1,6 +1,7 @@
 /* GAD MIVNIM — מוזיקת רקע (opt-in בלבד, אף פעם לא מתחיל לבד). נטען מתוך a11y.js, רק בדפים הציבוריים.
    רשימת השמעה: media/music/playlist.json (נבנה ע"י node tools/build-playlist.js). אין קבצים — אין כפתור. */
 (function () {
+  function init() {
   'use strict';
   if (window.__gadMusic) { return; }
   window.__gadMusic = true;
@@ -199,4 +200,7 @@
     if (st.idx >= list.length || st.idx < 0) { st.idx = 0; st.t = 0; }
     if (document.body) { build(); } else { document.addEventListener('DOMContentLoaded', build); }
   }).catch(function () {});
+  }
+  /* עמוד שנטען מראש (prerender) מחכה להפעלה, כדי לקרוא את מצב המוזיקה העדכני (שיר/שנייה) ולא ישן */
+  if (document.prerendering) { document.addEventListener('prerenderingchange', init, { once: true }); } else { init(); }
 })();

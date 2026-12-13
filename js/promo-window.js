@@ -69,7 +69,7 @@
     .then(function (rows) {
       var ads = (Array.isArray(rows) ? rows : []).filter(function (a) { return a && a.media_path && (a.media_type === 'image' || a.media_type === 'video'); });
       if (!ads.length) { noAds(); return; }                         // אין פרסומות פעילות — לא מופיע כלום
-      start(ads);
+      if (document.prerendering) { document.addEventListener('prerenderingchange', function () { start(ads); }, { once: true }); } else { start(ads); }   // עמוד שנטען מראש: מתחילים רק בהפעלה — כך הנגן ממשיך מהשנייה העדכנית
     })
     .catch(function (e) { noAds(); if (window.console) { console.warn('promo window: לא נטענו פרסומות', e && e.message); } });
 
