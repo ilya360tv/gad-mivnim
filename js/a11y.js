@@ -317,24 +317,3 @@
     return new Promise(function (res) { onReveal = res; var g = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve(); g.then(settle, reveal); setTimeout(reveal, 1500); });
   } };
 })();
-
-/* טעינה מראש (Speculation Rules): עמודי האתר הפנימיים נטענים ברקע כשהמבקר מרחף / לוחץ על קישור. בלי עמודי ניהול. */
-;(function () {
-  try {
-    if (!HTMLScriptElement.supports || !HTMLScriptElement.supports('speculationrules')) { return; }
-    if (/(admin|manage|quotes|inquiries|content|visit|resubmit|consultant-pricing)/i.test(location.pathname)) { return; }
-    var t = document.createElement('script'); t.type = 'speculationrules';
-    t.textContent = JSON.stringify({ prerender: [{ eagerness: 'moderate', where: { and: [
-      { href_matches: '/*.html' },
-      { not: { href_matches: ['/admin.html', '/manage.html', '/quotes.html', '/inquiries.html', '/content.html', '/visit.html', '/resubmit.html', '/consultant-pricing.html'] } },
-      { not: { selector_matches: '[target=_blank], [download], [rel~=nofollow]' } }
-    ] } }] });
-    document.head.appendChild(t);
-  } catch (e) { /* ignore */ }
-})();
-
-/* מעבר בין עמודים (View Transition): מונע שגיאת "InvalidStateError ... already revealed" כשהעמוד הספיק להיצבע לפני שהמעבר התחיל (עמוד איטי) */
-;(function () {
-  function quiet(e) { var vt = e && e.viewTransition; if (!vt) { return; } ['ready', 'finished', 'updateCallbackDone'].forEach(function (k) { if (vt[k] && vt[k].catch) { vt[k].catch(function () {}); } }); }
-  window.addEventListener('pagereveal', quiet); window.addEventListener('pageswap', quiet);
-})();

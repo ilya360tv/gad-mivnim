@@ -9803,32 +9803,4 @@ html.has-js.gm-ready .hero-content { animation: gmGateIn .25s ease both; }
   html body .contact-grid { left: var(--gm-ads-left) !important; top: var(--gm-ads-top) !important; height: var(--gm-ads-h) !important; }
 }
 
-/* ==========================================================================
-   מעבר חלק בין עמודים (View Transitions בין מסמכים): העמודות, הלוגו, השפות, הנגן והכפתורים הצפים נשארים במקומם בדיוק —
-   רק שאר התוכן (הצד הימני) עושה cross-fade של .25s. דפדפן שלא תומך — ניווט רגיל.
-   ========================================================================== */
-@view-transition { navigation: auto; }
-::view-transition-group(root) { animation-duration: .25s; }
-html .site-header .logo { view-transition-name: vt-logo; }
-html .site-header .header-side { view-transition-name: vt-lang; }
-html .site-header .main-nav li:nth-child(1) > a { view-transition-name: vt-nav1; }
-html .site-header .main-nav li:nth-child(2) > a { view-transition-name: vt-nav2; }
-html .site-header .main-nav li:nth-child(3) > a { view-transition-name: vt-nav3; }
-html .site-header .main-nav li:nth-child(4) > a { view-transition-name: vt-nav4; }
-html .site-header .main-nav li:nth-child(5) > a { view-transition-name: vt-nav5; }
-html .site-header .main-nav li:nth-child(6) > a { view-transition-name: vt-nav6; }
-html .site-header .main-nav li:nth-child(7) > a { view-transition-name: vt-nav7; }
-html .site-header .main-nav li:nth-child(8) > a { view-transition-name: vt-nav8; }
-html .site-header .main-nav li:nth-child(9) > a { view-transition-name: vt-nav9; }
-html .site-header .main-nav li:nth-child(10) > a { view-transition-name: vt-nav10; }
-html .site-header .main-nav li:nth-child(11) > a { view-transition-name: vt-nav11; }
-html .site-header .main-nav li:nth-child(12) > a { view-transition-name: vt-nav12; }
-html .site-header .main-nav li:nth-child(13) > a { view-transition-name: vt-nav13; }
-html .site-header .main-nav li:nth-child(14) > a { view-transition-name: vt-nav14; }
-html .a11y-fab { view-transition-name: vt-a11y; }
-html #musicFab { view-transition-name: vt-music; }
-html .music-arrow { view-transition-name: vt-music-arrow; }
-html body .svc-ads, html body .pj-ads, html body .sd-ads, html body .contact-ads { view-transition-name: vt-ads; }
-@media (prefers-reduced-motion: reduce) {
-  @view-transition { navigation: none; }
-}
+/* View Transitions בין מסמכים הוסרו: הניווט הרך (js/soft-nav.js) משאיר את הנגן והמוזיקה חיים; בטעינה מלאה אין אנימציית מעבר. */
