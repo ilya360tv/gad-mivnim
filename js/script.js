@@ -2618,7 +2618,7 @@ document.addEventListener('DOMContentLoaded', function () {
       iqTrack.innerHTML = '';
       var first = iqItem(); iqTrack.appendChild(first);
       var w = first.getBoundingClientRect().width || 600;
-      var vw = iqBox.clientWidth || window.innerWidth;
+      var vw = Math.max(iqBox.clientWidth, window.innerWidth);   // לא תלוי ברגע המדידה (הקופסה עוד צרה לפני הפריסה) — אותו מספר עותקים בכל טעינה
       var reps = Math.max(1, Math.ceil((vw + w) / w));
       iqTrack.innerHTML = '';
       for (var k = 0; k < reps * 2; k++) { iqTrack.appendChild(iqItem()); }

@@ -187,14 +187,21 @@
         reinit = true; pendingDCL = []; pendingLoad = [];
         return scripts.reduce(function (p, s) { return p.then(function () { return loadScript(new URL(s.getAttribute('src'), target.href).href); }); }, Promise.resolve());
       }).then(function () {
-        reinit = false;
         var ev = new Event('DOMContentLoaded'), lv = new Event('load');
         pendingDCL.forEach(function (f) { try { f.call(document, ev); } catch (e) { if (window.console) { console.error(e); } } });
-        pendingLoad.forEach(function (f) { try { f.call(window, lv); } catch (e) { if (window.console) { console.error(e); } } });
+        reinit = false;
+        var L = pendingLoad, g0 = gen;                      // כמו בטעינה רגילה: 'load' נורה אחרי שהפריסה הראשונה כבר התיישבה
+        var fireLoad = function () { if (g0 === gen) { L.forEach(function (f) { try { f.call(window, lv); } catch (e) { if (window.console) { console.error(e); } } }); } };
         pendingDCL = []; pendingLoad = [];
         var relayout = function () { window.dispatchEvent(new Event('resize')); };
-        relayout(); st(relayout, 250); st(relayout, 900);   // פריסות JS של העמוד מחשבות מחדש אחרי שהכול במקומו
-        var done = function () { relayout(); window.scrollTo(0, 0); announce(); };
+        relayout(); st(relayout, 250); st(relayout, 900);
+        var g1 = gen, quiet = function (n) {              // אחרי שכל אנימציות הכניסה/המעבר הסתיימו — פריסה אחרונה על מצב סטטי (כמו בטעינה רגילה אחרי שהכול התיישב)
+          if (g1 !== gen) { return; }
+          var run = document.getAnimations ? document.getAnimations().filter(function (a) { return a.playState === 'running' && a.effect && a.effect.getTiming().iterations !== Infinity && !(a.effect.target && a.effect.target.closest && a.effect.target.closest('.gm-ads-persist, .gmpr-card')); }).length : 0;
+          if (run && n < 40) { st(function () { quiet(n + 1); }, 100); } else { relayout(); st(relayout, 120); }
+        };
+        st(function () { quiet(0); }, 300);   // פריסות JS של העמוד מחשבות מחדש אחרי שהכול במקומו
+        var done = function () { fireLoad(); relayout(); window.scrollTo(0, 0); announce(); };
         if (window.GMGate && window.GMGate.restart) { window.GMGate.restart().then(done); } else { root.classList.add('gm-ready'); done(); }
       });
     });

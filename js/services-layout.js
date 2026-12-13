@@ -67,7 +67,7 @@
      host = האלמנט שמכיל את העיגול והתווית (אותה עוגנה כמו התווית הרגילה). מחזיר: pts (נקודות הקשת יחסית למרכז העיגול), ro (גובה מעל המרכז), w, h, cyOff (מרכז התיבה מעל המרכז). */
   var ARCN = 0;
   window.GMArcLabel = function (host, txt, d, fs, cls, all, fixed) {   // fixed: גודל גופן קבוע (projects.html = 15px כמו ב-services)
-    var key = [txt, d.toFixed(1), (all || []).join('~'), fixed || ''].join('|');
+    var key = [txt, d.toFixed(1), (all || []).join('~'), fixed || '', document.fonts && document.fonts.check && document.fonts.check('700 15px Rubik') ? 'f' : ''].join('|');   // כולל מצב הגופן: מדידה לפני טעינת Rubik לא נשארת במטמון
     if (host.gmArcKey === key && host.gmArc) { return host.gmArc; }
     var NS = 'http://www.w3.org/2000/svg', svg = host.gmSvg;
     if (!svg) { svg = document.createElementNS(NS, 'svg'); svg.setAttribute('class', 'gm-arc ' + cls); svg.setAttribute('aria-hidden', 'true'); svg.setAttribute('focusable', 'false'); host.appendChild(svg); host.gmSvg = svg; host.gmArcId = 'gma' + (++ARCN); }
@@ -389,13 +389,14 @@
     if (dTop > 0) { ring.style.setProperty('margin-top', (-dTop) + 'px'); }   // התווית העליונה על קו הגלולות העליון (הכותרת בשורת הגלולה)
     ring.style.setProperty('width', ring.parentNode.clientWidth + 'px');   // התוויות מחוץ לטבעת — הקופסה ברוחב כל העמודה הימנית
     var labs = NAMES.map(function (n) { return ring.querySelector('.svc-' + n + ' .svc-name'); });
-    var fit = window.GMSvcFit({ hubgap: HUBGAP, cx: ring.offsetWidth / 2, top: ring.getBoundingClientRect().top,
+    labs.forEach(function (lb) { lb.style.removeProperty('width'); lb.style.removeProperty('height'); });   // מידות מהפריסה הקודמת לא משפיעות על החישוב — אותה תוצאה בכל כניסה לעמוד
+    var fit = window.GMSvcFit({ hubgap: HUBGAP, cx: ring.offsetWidth / 2, top: lrect(ring).top,
       lim: window.innerHeight - 24 - (pills ? pills.offsetHeight + 20 : 0), labs: labs,
       hosts: NAMES.map(function (n) { return ring.querySelector('.svc-' + n); }),
       texts: labs.map(function (lb) { return [].map.call(lb.children.length ? lb.children : [lb], function (e) { return e.textContent.trim(); }).join(' '); }) });
     var R = fit.R, d = fit.V.circle, cx = ring.offsetWidth / 2, dirs = [[0, -1], [-1, 0], [0, 1], [1, 0]];
     var info = fit.info; svcGapA = fit.gapA;
-    var rt = ring.getBoundingClientRect().top, pt = pills ? pills.getBoundingClientRect().top : window.innerHeight;
+    var rt = lrect(ring).top, pt = pills ? lrect(pills).top : window.innerHeight;   // לפי הפריסה: אנימציית ה-reveal של הגלולות (translate) לא משנה את החישוב
     var cy = R + info[0].A.ro;
     info.forEach(function (it, i) {
       it.nd.style.setProperty('left', (cx + dirs[i][0] * R) + 'px');
