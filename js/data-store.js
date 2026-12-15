@@ -692,6 +692,41 @@
     publicUrl: function (path) { return path ? String(CFG.url || '').replace(/\/+$/, '') + '/storage/v1/object/public/site-ads/' + path : ''; }
   };
 
+  /* ---------- מוזיקת רקע (מנהל / מנהל תוכן) ----------
+     הטבלה public.music_tracks (RLS: הציבור רואה רק פעילים). הקבצים החדשים בבאקט הציבורי site-music עד שה-Action השעתי מעביר אותם ל-Vercel.
+     העלאה: /api/upload-url (music-sign → העלאה חתומה → music-verify בודק MAGIC BYTES וגודל). file_path שמתחיל ב-media/ כבר מוגש מ-Vercel. */
+  var music = {
+    list: function () {
+      return client().then(function (sb) {
+        return sb.from('music_tracks').select('*').order('sort_order', { ascending: true }).order('created_at', { ascending: true }).then(unwrap);
+      });
+    },
+    add: function (row) { return client().then(function (sb) { return sb.from('music_tracks').insert(row).select().single().then(unwrap); }); },
+    update: function (id, patch) { return client().then(function (sb) { return sb.from('music_tracks').update(patch).eq('id', id).select().single().then(unwrap); }); },
+    del: function (id) { return client().then(function (sb) { return sb.from('music_tracks').delete().eq('id', id).then(unwrap); }); },
+    reorder: function (ids) {
+      return client().then(function (sb) {
+        return Promise.all(ids.map(function (id, i) { return sb.from('music_tracks').update({ sort_order: i + 1 }).eq('id', id).then(unwrap); }));
+      });
+    },
+    // מחזיר את הנתיב בבאקט אחרי שהשרת אישר שזה באמת MP3 / M4A עד 15MB
+    upload: function (file) {
+      var ext = extOf(file.name);
+      return uploadStep('sign', callApi('/api/upload-url', { action: 'music-sign', ext: ext, size: file.size })).then(function (r) {
+        return uploadStep('storage', client().then(function (sb) {
+          return sb.storage.from('site-music').uploadToSignedUrl(r.path, r.token, file, { contentType: ext === 'm4a' ? 'audio/mp4' : 'audio/mpeg', cacheControl: '31536000' }).then(unwrap);
+        })).then(function () { return uploadStep('verify', callApi('/api/upload-url', { action: 'music-verify', path: r.path })); });
+      });
+    },
+    removeFiles: function (paths) { return callApi('/api/upload-url', { action: 'music-remove', paths: paths }); },
+    // כתובת להשמעה: media/... = Vercel; music/... = הבאקט (עד שהקובץ יעבור ל-Vercel)
+    url: function (path) {
+      if (!path) { return ''; }
+      if (/^media\//.test(path)) { return '/' + encodeURI(path); }
+      return String(CFG.url || '').replace(/\/+$/, '') + '/storage/v1/object/public/site-music/' + path;
+    }
+  };
+
   /* ---------- CMS (סטודיו תוכן): כל הטבלאות דרך RLS — רק מנהל ומנהל תוכן כותבים; מחיקה = סל מחזור (deleted_at); כל שמירה שומרת גרסה (טריגר) ---------- */
   var CMS_TABLES = ['podcast_episodes', 'projects', 'in_progress', 'partners', 'info_articles', 'job_roles', 'gallery_items', 'page_blocks'];
   var cms = {
@@ -949,6 +984,6 @@
     checkFile: checkFile, rateLimited: rateLimited, submitApplicant: submitApplicant,
     signInContractor: signInContractor, currentContractor: currentContractor, signInAdmin: signInAdmin, currentAdmin: currentAdmin, signInEditor: signInEditor, currentEditor: currentEditor, activeEditor: activeEditor,
     signOut: signOut, changePassword: changePassword, adminReset: adminReset,
-    uploadReason: uploadReason, tenders: tenders, applications: applications, applicants: applicants, contractors: contractors, contractorJoin: contractorJoin, ads: ads, editors: editors, cms: cms, consultantPrices: consultantPrices
+    uploadReason: uploadReason, tenders: tenders, applications: applications, applicants: applicants, contractors: contractors, contractorJoin: contractorJoin, ads: ads, music: music, editors: editors, cms: cms, consultantPrices: consultantPrices
   };
 })();

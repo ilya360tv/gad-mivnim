@@ -114,6 +114,11 @@
 .st-main strong { color: #fff; overflow-wrap: anywhere; }
 .st-row .adm-acts { max-width: none; flex-wrap: wrap; justify-content: flex-end; }
 .st-bin { grid-template-columns: minmax(0, 1fr) auto; }
+/* מוזיקה: שורה בלי תמונה — אחיזה | שם | מתג | פעולות */
+.st-row.mu-row { grid-template-columns: auto minmax(0, 1fr) auto auto; }
+.mu-row.is-playing { border-color: var(--lb); }
+.mu-warn { color: #fbbf24; font-size: .85rem; font-weight: 700; }
+.mu-row .adm-switch span { min-width: 2.6em; }
 
 .st-blocks { display: flex; flex-direction: column; gap: 8px; }
 .st-block { padding: 0; }
@@ -171,6 +176,8 @@
   .ct-side { display: none; position: static; max-height: 60vh; }
   .ct-side.is-open { display: block; }
   .st-row { grid-template-columns: 70px minmax(0, 1fr); }
+  .st-row.mu-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .st-row.mu-row .adm-acts { grid-column: 1 / -1; justify-content: flex-start; }
   .st-grip { display: none; }
   .st-thumb { width: 70px; height: 45px; }
   .st-row .st-stat, .st-row .adm-acts { grid-column: 1 / -1; }

@@ -40,6 +40,7 @@
     { id: 'gallery', label: 'גלריה', page: 'gallery', file: 'gallery.html', table: 'gallery_items' },
     { id: 'careers', label: 'דרושים', page: 'careers', file: 'careers.html', table: 'job_roles' },
     { id: 'ads', label: 'פרסומות', special: 'ads' },
+    { id: 'music', label: 'מוזיקה', special: 'music' },
     { id: 'more', label: 'עמודים נוספים', group: true, children: [
       { id: 'tenders', label: 'מכרזים / מנויים', page: 'tenders', file: 'tenders.html' },
       { id: 'app', label: 'אפליקציה / מנויים', page: 'app', file: 'app.html' },
@@ -175,6 +176,7 @@
     if (!m) { panel.innerHTML = ''; return; }
     if (m.special === 'media') { return renderMedia(); }
     if (m.special === 'bin') { return renderBin(); }
+    if (m.special === 'music') { panel.onclick = null; return window.StudioMusic ? window.StudioMusic.render(panel, ctx) : undefined; }
     curTab = m.table ? 'list' : 'texts';
     renderSection();
   };

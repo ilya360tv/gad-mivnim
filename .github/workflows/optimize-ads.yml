@@ -1,4 +1,5 @@
-# כיווץ אוטומטי של פרסומות חדשות (במקום להריץ את tools/optimize-ads.js ביד).
+# כיווץ אוטומטי של פרסומות חדשות (במקום להריץ את tools/optimize-ads.js ביד) — ושל שירים חדשים מלשונית "מוזיקה" (tools/optimize-music.js:
+# MP3 ‏128kbps → media/music/ + media/music/music-map.json).
 # פעם בשעה: בודק אם יש פרסומת חדשה או שנמחקה במערכת התוכן. אם כן — מוריד אותה מ-Supabase פעם אחת, מכווץ
 # (סרטון H.264 ‏720p, תמונה WebP), שומר ב-media/ads/ + js/ads-media.js ודוחף ל-main → Vercel מפרסם לבד,
 # והנגן מגיש את הקובץ מ-Vercel (לא מ-Supabase).
@@ -31,6 +32,8 @@ jobs:
             tools/optimize-ads.js
             js/ads-media.js
             js/supabase-config.js
+            tools/optimize-music.js
+            media/music/music-map.json
           sparse-checkout-cone-mode: false
 
       - name: Anything new?
@@ -39,9 +42,15 @@ jobs:
           ADS_MAP_ONLY: '1'
         run: node tools/optimize-ads.js --check
 
-      # מכאן — רק כשיש פרסומת חדשה / שנמחקה
+      - name: Anything new? (music)
+        id: music
+        env:
+          ADS_MAP_ONLY: '1'
+        run: node tools/optimize-music.js --check
+
+      # מכאן — רק כשיש פרסומת חדשה / שנמחקה, או שיר חדש / שנמחק
       - name: Full checkout + ffmpeg
-        if: steps.check.outputs.changed == 'true'
+        if: steps.check.outputs.changed == 'true' || steps.music.outputs.music_changed == 'true'
         run: |
           git sparse-checkout disable
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
@@ -50,14 +59,19 @@ jobs:
         if: steps.check.outputs.changed == 'true'
         run: node tools/optimize-ads.js
 
+      - name: Compress new songs
+        if: steps.music.outputs.music_changed == 'true'
+        run: node tools/optimize-music.js
+
       - name: Commit and push
-        if: steps.check.outputs.changed == 'true'
+        if: steps.check.outputs.changed == 'true' || steps.music.outputs.music_changed == 'true'
         run: |
           git add -A media/ads js/ads-media.js
+          git add -A media/music
           if git diff --cached --quiet; then echo "nothing to commit"; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Ads: compress new ads automatically (served from Vercel)"
+          git commit -m "Ads/music: compress new files automatically (served from Vercel)"
           for i in 1 2 3; do
             git pull --rebase -q origin main && git push -q origin HEAD:main && exit 0
             sleep 5

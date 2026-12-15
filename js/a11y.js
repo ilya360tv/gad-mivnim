@@ -290,7 +290,7 @@
 })();
 
 /* מוזיקת רקע (opt-in) — js/bg-music.js */
-;(function(){if(/(admin|manage|studio)/i.test(location.pathname)){return;}var s=document.createElement("script");s.src="js/bg-music.js?v=20261213m";s.defer=true;document.head.appendChild(s);})();
+;(function(){if(/(admin|manage|studio)/i.test(location.pathname)){return;}var s=document.createElement("script");s.src="js/bg-music.js?v=20261215m";s.defer=true;document.head.appendChild(s);})();
 
 /* שער טעינה (ראו css/style.css "שער טעינה"): מגלה את העמוד אחרי שהגופנים נטענו, כל הסקריפטים סיימו למקם, והמיקום התייצב */
 ;(function () {

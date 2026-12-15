@@ -1,5 +1,7 @@
 /* GAD MIVNIM — מוזיקת רקע (opt-in בלבד, אף פעם לא מתחיל לבד). נטען מתוך a11y.js, רק בדפים הציבוריים.
-   רשימת השמעה: media/music/playlist.json (נבנה ע"י node tools/build-playlist.js). אין קבצים — אין כפתור. */
+   רשימת השמעה: הטבלה music_tracks (פעילים, לפי sort_order) דרך cms_public — מנוהלת בלשונית "מוזיקה" ב-content.html.
+   גיבוי: media/music/playlist.json (נבנה ע"י node tools/build-playlist.js) — רק אם המסד לא ענה / הטבלה עוד לא קיימת. אין שירים — אין כפתור.
+   מקור הקובץ: file_path שמתחיל ב-media/ = Vercel; אחרת media/music/music-map.json (נכתב ע"י ה-Action השעתי) → Vercel, ועד אז הבאקט site-music. */
 (function () {
   function init() {
   'use strict';
@@ -81,7 +83,7 @@
   }
   function load(i, t) {
     st.idx = ((i % list.length) + list.length) % list.length;
-    audio.src = 'media/music/' + encodeURIComponent(list[st.idx].file);
+    audio.src = list[st.idx].src;
     if (t > 0) { audio.addEventListener('loadedmetadata', function f() { audio.removeEventListener('loadedmetadata', f); try { audio.currentTime = t; } catch (e) {} }); }
     nameEl.textContent = list[st.idx].title; fitName();
   }
@@ -194,8 +196,32 @@
     document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('.js-a11y-statement')) { setTimeout(addStatement, 0); } });
   }
 
-  fetch('media/music/playlist.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : []; }).then(function (j) {
-    list = (Array.isArray(j) ? j : []).filter(function (x) { return x && x.file; }).map(function (x) { return { title: String(x.title || x.file), file: String(x.file) }; });
+  var CFG = window.GM_SUPABASE || { url: 'https://sihttuieondsukpjdsvv.supabase.co', key: 'sb_publishable_LHWYdDvkw_uK83ZE8RyxPQ_1G5vClXN' };   // מפתח ציבורי, כמו ב-cms-data.js
+  function fromFallback() {
+    return fetch('media/music/playlist.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : []; }).then(function (j) {
+      return (Array.isArray(j) ? j : []).filter(function (x) { return x && x.file; }).map(function (x) { return { title: String(x.title || x.file), src: 'media/music/' + encodeURIComponent(String(x.file)) }; });
+    });
+  }
+  function fromDb() {
+    if (!CFG || !CFG.url || !CFG.key) { return Promise.reject(new Error('no config')); }
+    var rpc = fetch(CFG.url + '/rest/v1/rpc/cms_public', {
+      method: 'POST', cache: 'no-store', headers: { apikey: CFG.key, Authorization: 'Bearer ' + CFG.key, 'Content-Type': 'application/json' }, body: '{}'
+    }).then(function (r) { if (!r.ok) { throw new Error('rpc'); } return r.json(); });
+    var map = fetch('media/music/music-map.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; });
+    return Promise.all([rpc, map]).then(function (res) {
+      var rows = res[0] && res[0].music_tracks, map2 = res[1] || {};
+      if (!Array.isArray(rows)) { throw new Error('no music_tracks'); }      // הטבלה עוד לא קיימת → גיבוי
+      return rows.filter(function (x) { return x && x.file_path; }).map(function (x) {
+        var p = String(x.file_path), src;
+        if (/^media\//.test(p)) { src = p.split('/').map(encodeURIComponent).join('/'); }
+        else if (map2[p] && /^media\/music\//.test(map2[p])) { src = map2[p].split('/').map(encodeURIComponent).join('/'); }
+        else { src = CFG.url.replace(/\/+$/, '') + '/storage/v1/object/public/site-music/' + p; }
+        return { title: String(x.title || ''), src: src };
+      });
+    });
+  }
+  fromDb().catch(fromFallback).then(function (l) {
+    list = l;
     if (!list.length) { return; }
     if (st.idx >= list.length || st.idx < 0) { st.idx = 0; st.t = 0; }
     if (document.body) { build(); } else { document.addEventListener('DOMContentLoaded', build); }
