@@ -2,6 +2,7 @@
 window.GM_ADS_MEDIA = {
   "ads/01aacd03-d3f0-494d-bbbf-1f91d6aad70c.jpg": "media/ads/01aacd03-d3f0-494d-bbbf-1f91d6aad70c-bbbc34ab2b.webp",
   "ads/043942ef-d13e-41ab-8780-3dcb33c2cf32.mp4": "media/ads/043942ef-d13e-41ab-8780-3dcb33c2cf32-df2698b69f.mp4",
+  "ads/09002e07-1b98-42ff-978c-a4f80635122b.jpg": "media/ads/09002e07-1b98-42ff-978c-a4f80635122b-a0b8ea48c4.webp",
   "ads/09b0e71b-aac1-4cfc-aa28-223ecdd6bed7.jpg": "media/ads/09b0e71b-aac1-4cfc-aa28-223ecdd6bed7-a218db3569.webp",
   "ads/0c16062b-cbc3-45b5-a544-e73effa5a2bb.jpg": "media/ads/0c16062b-cbc3-45b5-a544-e73effa5a2bb-808974c24e.webp",
   "ads/132ea3cd-0dc3-4ab2-95ea-47052e6fabb4.mp4": "media/ads/132ea3cd-0dc3-4ab2-95ea-47052e6fabb4-fcf3f6ebfd.mp4",
@@ -35,6 +36,7 @@ window.GM_ADS_MEDIA = {
   "ads/889ad093-cf54-41e3-9ac9-25fbb0a278ba.jpg": "media/ads/889ad093-cf54-41e3-9ac9-25fbb0a278ba-99c3a168ad.webp",
   "ads/88e1c911-d395-480d-b0c4-706f157a5abd.jpg": "media/ads/88e1c911-d395-480d-b0c4-706f157a5abd-d420d54dbf.webp",
   "ads/8a92a7d4-c361-4c1b-a273-d05719950235.mp4": "media/ads/8a92a7d4-c361-4c1b-a273-d05719950235-011eff9546.mp4",
+  "ads/8ca41f3a-054f-4f43-a723-e17212ee0deb.jpg": "media/ads/8ca41f3a-054f-4f43-a723-e17212ee0deb-48eab32c27.webp",
   "ads/8dff9b3d-964e-4017-a07f-e91f0108fd30.jpg": "media/ads/8dff9b3d-964e-4017-a07f-e91f0108fd30-205ef119c4.webp",
   "ads/90bc5f26-ad2c-4a4d-899b-cf9dc46a7e44.jpg": "media/ads/90bc5f26-ad2c-4a4d-899b-cf9dc46a7e44-9b0941e3aa.webp",
   "ads/947bb300-97dd-4897-9a8b-52fb038f77d6.mp4": "media/ads/947bb300-97dd-4897-9a8b-52fb038f77d6-d56448381c.mp4",
@@ -44,6 +46,7 @@ window.GM_ADS_MEDIA = {
   "ads/a343af10-e5f6-43cf-a6d1-1d59b45ea3d2.mp4": "media/ads/a343af10-e5f6-43cf-a6d1-1d59b45ea3d2-9122a9ad61.mp4",
   "ads/a4592787-a97d-42c0-af4d-b61efcd7e322.mp4": "media/ads/a4592787-a97d-42c0-af4d-b61efcd7e322-4a444a6763.mp4",
   "ads/b4c9939b-75ae-4b72-8883-c80aad7152fb.mp4": "media/ads/b4c9939b-75ae-4b72-8883-c80aad7152fb-03d0c1199b.mp4",
+  "ads/b68cfea2-2b94-4e5f-b0d4-850fe88ef14d.jpg": "media/ads/b68cfea2-2b94-4e5f-b0d4-850fe88ef14d-7e155d4b7b.webp",
   "ads/b7397817-c984-4c3a-a9d5-52b620d27df4.mp4": "media/ads/b7397817-c984-4c3a-a9d5-52b620d27df4-fda772410c.mp4",
   "ads/bbd9752f-d106-46db-abe5-bf4e9d0b5729.mp4": "media/ads/bbd9752f-d106-46db-abe5-bf4e9d0b5729-904d98450f.mp4",
   "ads/c20bc9c4-99e5-4494-a69c-d62f83f20cf9.jpg": "media/ads/c20bc9c4-99e5-4494-a69c-d62f83f20cf9-7a42224298.webp",
